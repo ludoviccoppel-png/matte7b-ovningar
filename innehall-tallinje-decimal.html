@@ -93,6 +93,14 @@ h1 mark{background:linear-gradient(transparent 55%,var(--marker) 55%,var(--marke
 .tog button[aria-pressed="true"]{background:var(--ink);color:#fff}
 .info{margin-top:8px;background:var(--acc-soft);border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;font:700 17px var(--display);min-height:48px}
 .lineName{font:700 14px var(--display);color:var(--muted);margin:10px 0 0}
+.lineName i{display:inline-block;width:12px;height:12px;border-radius:50%;margin:0 4px -1px 0;vertical-align:baseline}
+.cd{margin-top:10px;border:2px dashed var(--acc);border-radius:14px;padding:4px 14px 12px;background:#fffaf6}
+.cd h3{font:800 17px var(--display);margin:8px 0 2px;color:var(--acc)}
+.status{margin-top:8px;border-radius:12px;padding:10px 14px;font:700 16px var(--display);background:#f7f8fc;border:1.5px solid var(--line)}
+.status.ok{background:var(--good-soft);border-color:#b9e3c8;color:#105c34}
+.tipbox{margin-top:8px;font-size:15px;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;display:none}
+.tipbox.show{display:block}
+.tipbox b{color:var(--acc)}
 
 </style>
 </head>
@@ -149,6 +157,7 @@ function drawLine(L,id){
  s+='<path d="M'+(X1+25)+' '+(ay-8*K)+' L'+(X1+25+13*K)+' '+ay+' L'+(X1+25)+' '+(ay+8*K)+'" fill="var(--ink)"/>';
  for(var i=0;i<=L.N;i++){var x=xOf(L,i),mj=L.major&&L.major[i];s+='<line class="tk'+(mj?' maj':'')+'" x1="'+x+'" x2="'+x+'" y1="'+(ay-(mj?16:10)*K)+'" y2="'+(ay+(mj?16:10)*K)+'" style="stroke-width:'+(mj?3:2)*Math.min(K,1.5)+'"/>';
   if(L.labels&&L.labels[i])s+=labelSvg(x,ay+44*K,L.labels[i],!mj);}
+ (L.dots||[]).forEach(function(d){var x=X0+(X1-X0)*d.pos,y=ay+(d.below?22:-22)*K;s+=d.missing?'<g><circle cx="'+x+'" cy="'+y+'" r="'+7*K+'" fill="#fff" stroke="var(--bad)" stroke-width="'+2.5*K+'"/><line x1="'+x+'" x2="'+x+'" y1="'+(ay-10*K)+'" y2="'+(ay+10*K)+'" stroke="var(--bad)" stroke-width="2" stroke-dasharray="3 3"/></g>':'<circle cx="'+x+'" cy="'+y+'" r="'+6*K+'" fill="'+d.color+'"/>';});
  (L.marks||[]).forEach(function(m){var x=xOf(L,m.i);s+='<g class="mk"><path d="M'+x+' '+(ay-6)+' L'+(x-13*K)+' '+(ay-30*K)+' L'+(x+13*K)+' '+(ay-30*K)+' Z" fill="'+(m.color||"var(--acc)")+'" stroke="#fff" stroke-width="2"/>'+(m.label?'<text class="lab" x="'+x+'" y="'+(ay-38*K)+'" style="font-size:'+Math.round(18*K)+'px;fill:'+(m.color||"var(--acc)")+'">'+m.label+'</text>':'')+'</g>';});
  if(L.interactive)s+='<g id="'+id+'-pin" style="display:none"><path d="M0 '+(ay-6)+' L'+(-14*K)+' '+(ay-32*K)+' L'+(14*K)+' '+(ay-32*K)+' Z" fill="var(--ink)" stroke="#fff" stroke-width="2"/><circle cx="0" cy="'+ay+'" r="'+7*K+'" fill="var(--ink)"/></g><rect class="hit" x="0" y="0" width="1000" height="'+H+'"/>';
  return s+'</svg>';
