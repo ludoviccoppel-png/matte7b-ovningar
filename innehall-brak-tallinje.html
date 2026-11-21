@@ -210,54 +210,68 @@ var GEN={
    after:[{line:0,marks:[{i:p,color:"var(--good)",label:p+"/"+q}]},{line:1,marks:[{i:r,color:"var(--good)",label:r+"/"+s}]}]};}
 };
 function lcm(a,b){return a/gcd(a,b)*b;}
+function jumpsSvg(a,b,N,prog,common){
+ var H=230*K,ay=115*K,hA=62*K,hB=62*K,CA="#1f4fd1",CB="#17824a";
+ function x(v){return X0+(X1-X0)*v/N;}
+ var s='<svg class="nl" viewBox="0 0 1000 '+H+'" role="img" aria-label="Tallinje från 0 till '+N+' med hopp på '+a+' och '+b+'">';
+ s+='<line class="axis" x1="'+(X0-20)+'" x2="'+(X1+22)+'" y1="'+ay+'" y2="'+ay+'" style="stroke-width:'+3*K+'"/><path d="M'+(X1+22)+' '+(ay-8*K)+' L'+(X1+22+13*K)+' '+ay+' L'+(X1+22)+' '+(ay+8*K)+'" fill="var(--ink)"/>';
+ for(var v=0;v<=N;v++){var mj=v%a===0||v%b===0;s+='<line class="tk" x1="'+x(v)+'" x2="'+x(v)+'" y1="'+(ay-(mj?9:5)*K)+'" y2="'+(ay+(mj?9:5)*K)+'" style="stroke-width:'+(mj?2.5:1.2)*Math.min(K,1.5)+'"/>';}
+ for(var v=0;v+a<=N;v+=a){if(v+a>prog)break;s+='<path d="M'+x(v)+' '+ay+' Q '+x(v+a/2)+' '+(ay-2*hA)+' '+x(v+a)+' '+ay+'" fill="none" stroke="'+CA+'" stroke-width="'+3*K+'"/>';}
+ for(var v=0;v+b<=N;v+=b){if(v+b>prog)break;s+='<path d="M'+x(v)+' '+ay+' Q '+x(v+b/2)+' '+(ay+2*hB)+' '+x(v+b)+' '+ay+'" fill="none" stroke="'+CB+'" stroke-width="'+3*K+'"/>';}
+ var lab=function(v,y,c,bold){return '<text x="'+x(v)+'" y="'+y+'" text-anchor="middle" style="font:'+(bold?800:700)+' '+Math.round((bold?19:15)*K)+'px var(--display);fill:'+c+';paint-order:stroke;stroke:#fff;stroke-width:'+5*K+'px">'+v+'</text>';};
+ s+=lab(0,ay+30*K,"var(--ink)");
+ for(var v=a;v<=N;v+=a)if(v<=prog&&v%b!==0)s+=lab(v,ay-14*K,CA);
+ for(var v=b;v<=N;v+=b)if(v<=prog&&v%a!==0)s+=lab(v,ay+30*K,CB);
+ common.forEach(function(v){if(v<=prog)s+='<circle cx="'+x(v)+'" cy="'+ay+'" r="'+11*K+'" fill="var(--marker)" stroke="var(--ink)" stroke-width="'+2.5*K+'"/>'+lab(v,ay-20*K,"var(--ink)",true);});
+ if(prog<N)s+='<circle cx="'+x(Math.max(0,prog))+'" cy="'+ay+'" r="'+5*K+'" fill="var(--acc)"/>';
+ return s+'</svg>';}
 function EXPLORE(root){
  var MAX=24,CA="#1f4fd1",CB="#17824a";
- var st={a:4,b:6,c:10,U:1,sel:null,tip:false};
+ var st={a:4,b:6,U:1,sel:null,prog:0,timer:null,show:null};
  function sameOn(i,d,o){var j=i*o/d;return Number.isInteger(j)?j:null;}
+ function stop(){if(st.timer){clearInterval(st.timer);st.timer=null;}}
  function info(){if(!st.sel)return "Klicka på ett streck på någon av tallinjerna för att se vilket bråk det är.";
-  var ds=[st.a,st.b,st.c],names=["övre","mellersta","nedre"],L=st.sel.line,i=st.sel.i,d=ds[L];
+  var ds=[st.a,st.b],L=st.sel.line,i=st.sel.i,d=ds[L],o=ds[1-L];
   var txt=mixH(i,d)+(i%d&&i>d?" = "+frH(i,d):"")+" "+dec2(i,d).replace(/^(?!≈)/,"= ");
   var g=gcd(i,d);if(g>1&&i%d)txt+=" = "+frH(i/g,d/g)+" (förkortat)";
-  [0,1,2].forEach(function(k){if(k===L)return;var j=sameOn(i,d,ds[k]);txt+="<br>På den "+names[k]+" linjen: "+(j===null?"inget streck på exakt samma ställe.":mixH(j,ds[k])+(j%ds[k]&&j>ds[k]?" = "+frH(j,ds[k]):""));});
+  var j=sameOn(i,d,o);txt+="<br>På den "+(L===0?"nedre":"övre")+" linjen: "+(j===null?"inget streck på exakt samma ställe.":mixH(j,o)+(j%o&&j>o?" = "+frH(j,o):""));
   return txt;}
- function status(){
-  var a=st.a,b=st.b,c=st.c,U=st.U,hitA=0,hitB=0,totA=a*U-1,totB=b*U-1;
-  for(var i=1;i<a*U;i++)if(sameOn(i,a,c)!==null)hitA++;
-  for(var i=1;i<b*U;i++)if(sameOn(i,b,c)!==null)hitB++;
-  var both=c%a===0&&c%b===0,L=lcm(a,b);
-  var h='<span style="color:'+CA+'">●</span> Den övre linjens streck som finns på den nedre: <b>'+hitA+' av '+totA+'</b><br><span style="color:'+CB+'">●</span> Den mellersta linjens streck som finns på den nedre: <b>'+hitB+' av '+totB+'</b>';
-  if(both){h+='<br>✔ Alla streck finns med! <b>'+c+'</b> är en gemensam nämnare för '+a+' och '+b+', eftersom '+c+' = '+(c/a)+' · '+a+' = '+(c/b)+' · '+b+'.';
-   h+=c===L?' Det är den <b>minsta gemensamma nämnaren</b>.':' Men det finns en mindre gemensam nämnare. Hittar du den?';}
-  else h+='<br>Röda ringar visar var streck saknas. Ändra antalet delar på den nedre linjen.';
-  return {h:h,ok:both};}
  function render(){
-  var a=st.a,b=st.b,c=st.c,U=st.U;
-  var T=fracLine(a,U,{all:a*U<=16}),M=fracLine(b,U,{all:b*U<=16}),B=fracLine(c,U,{all:c*U<=16});
-  [T,M,B].forEach(function(L){L.interactive=true;L.h=160;});
-  T.dots=[];for(var i=1;i<a*U;i++)T.dots.push({pos:i/(a*U),color:CA,below:false});
-  M.dots=[];for(var i=1;i<b*U;i++)M.dots.push({pos:i/(b*U),color:CB,below:false});
-  B.dots=[];for(var i=1;i<a*U;i++){var ok=sameOn(i,a,c)!==null;B.dots.push({pos:i/(a*U),color:CA,below:false,missing:!ok});}
-  for(var i=1;i<b*U;i++){var ok2=sameOn(i,b,c)!==null;B.dots.push({pos:i/(b*U),color:CB,below:true,missing:!ok2});}
-  if(st.sel){var ds=[a,b,c],Ls=[T,M,B],d=ds[st.sel.line];[0,1,2].forEach(function(k){if(k===st.sel.line)return;var j=sameOn(st.sel.i,d,ds[k]);if(j!==null)Ls[k].marks=[{i:j,color:"var(--acc)"}];});}
-  var S=status();
+  var a=st.a,b=st.b,U=st.U,L=lcm(a,b),N=Math.min(48,Math.max(24,2*L));
+  var common=[];for(var v=L;v<=N;v+=L)common.push(v);
+  var T=fracLine(a,U,{all:a*U<=16}),M=fracLine(b,U,{all:b*U<=16});T.interactive=true;M.interactive=true;T.h=M.h=160;
+  if(st.sel){var ds=[a,b],Ls=[T,M],j=sameOn(st.sel.i,ds[st.sel.line],ds[1-st.sel.line]);if(j!==null)Ls[1-st.sel.line].marks=[{i:j,color:"var(--acc)"}];}
   function stepper(k,label){return '<span class="step">'+label+' <button type="button" data-k="'+k+'" data-d="-1" aria-label="Färre delar">−</button><output>'+st[k]+'</output><button type="button" data-k="'+k+'" data-d="1" aria-label="Fler delar">+</button> delar</span>';}
-  var mA=[],mB=[];for(var x=1;x<=6;x++){mA.push(a*x);mB.push(b*x);}
-  var hl=function(arr,other){return arr.map(function(v){return other.indexOf(v)>=0?"<b>"+v+"</b>":v;}).join(", ")+" …";};
-  var h='<p class="q">Utforska: jämför bråk och hitta en gemensam nämnare</p><p class="hint">Välj hur många delar varje helt steg ska delas i. Klicka på ett streck för att se bråket. Längst ner: hitta en linje där <b>alla</b> streck från de två översta linjerna finns med.</p>'+
-   '<div class="exp-ctrl">'+stepper("a","Övre:")+stepper("b","Mellersta:")+'<span class="tog" role="group" aria-label="Längd på tallinjen"><button type="button" data-u="1" aria-pressed="'+(U===1)+'">0 till 1</button><button type="button" data-u="2" aria-pressed="'+(U===2)+'">0 till 2</button></span></div>'+
+  var h='<p class="q">Utforska: bråk på två tallinjer</p><p class="hint">Välj hur många delar varje helt steg ska delas i. Klicka på ett streck för att se bråket och om samma punkt finns på den andra linjen.</p>'+
+   '<div class="exp-ctrl">'+stepper("a","Övre:")+stepper("b","Nedre:")+'<span class="tog" role="group" aria-label="Längd på tallinjen"><button type="button" data-u="1" aria-pressed="'+(U===1)+'">0 till 1</button><button type="button" data-u="2" aria-pressed="'+(U===2)+'">0 till 2</button></span></div>'+
    '<p class="lineName"><i style="background:'+CA+'"></i>Varje helt steg delat i '+a+' delar</p>'+drawLine(T,"ex0")+
    '<p class="lineName"><i style="background:'+CB+'"></i>Varje helt steg delat i '+b+' delar</p>'+drawLine(M,"ex1")+
-   '<div class="info" id="exinfo">'+info()+'</div>'+
-   '<div class="cd"><h3>Gemensam nämnare</h3><div class="exp-ctrl" style="margin-top:6px">'+stepper("c","Nedre linjen:")+' <button class="btn ghost" type="button" id="tipb" style="padding:6px 14px;font-size:14px">'+(st.tip?"Dölj tips":"Tips")+'</button></div>'+
-   '<p class="lineName">Varje helt steg delat i '+c+' delar. Blå prickar ovanför och gröna under visar var de andra linjernas streck hamnar.</p>'+drawLine(B,"ex2")+
-   '<div class="status'+(S.ok?' ok':'')+'" id="exstatus" role="status" aria-live="polite">'+S.h+'</div>'+
-   '<div class="tipbox'+(st.tip?' show':'')+'">Antalet delar på den nedre linjen måste gå att dela jämnt med både '+a+' och '+b+'. Jämför tabellerna:<br>'+a+':ans tabell: '+hl(mA,mB)+'<br>'+b+':ans tabell: '+hl(mB,mA)+'</div></div>';
+   '<div class="info" id="exinfo">'+info()+'</div>';
+  // Common denominator via jumps
+  var done=st.prog>=N;
+  h+='<div class="cd"><h3>Vilken nämnare passar både '+a+' och '+b+'?</h3>'+
+   '<p class="hint" style="margin:2px 0 6px">För att jämföra eller addera '+frH(1,a)+' och '+frH(1,b)+' behövs en <b>gemensam nämnare</b>: ett tal som både '+a+' och '+b+' går jämnt upp i. Hoppa '+a+' steg i taget <span style="color:'+CA+';font-weight:700">(blått, ovanför)</span> och '+b+' steg i taget <span style="color:'+CB+';font-weight:700">(grönt, under)</span>. Var landar båda?</p>'+
+   '<div class="exp-ctrl"><button class="btn acc" type="button" id="jgo">'+(st.prog>0?"Hoppa igen":"Hoppa!")+'</button><button class="btn ghost" type="button" id="jall">Visa direkt</button></div>'+
+   jumpsSvg(a,b,N,st.prog,common);
+  if(done){
+   var la=[],lb=[];for(var v=a;v<=N;v+=a)la.push(common.indexOf(v)>=0?"<b>"+v+"</b>":v);for(var v=b;v<=N;v+=b)lb.push(common.indexOf(v)>=0?"<b>"+v+"</b>":v);
+   h+='<div class="status ok" role="status"><span style="color:'+CA+'">'+a+'-hoppen</span> landar på '+la.join(", ")+'.<br><span style="color:'+CB+'">'+b+'-hoppen</span> landar på '+lb.join(", ")+'.<br>'+
+    (common.length?'Båda landar på <b>'+common.join(" och ")+'</b>. De talen är gemensamma nämnare för '+a+' och '+b+'. Den minsta gemensamma nämnaren är <b>'+L+'</b>'+(a*b!==L?' (inte '+a+' · '+b+' = '+a*b+', även om '+a*b+' också fungerar).':' ('+a+' · '+b+' = '+L+').'):'')+
+    '</div><div class="exp-ctrl" style="margin-top:10px"><span class="step">Prova att dela ett helt steg i:</span>'+common.map(function(v){return '<button class="btn ghost" type="button" data-show="'+v+'" style="padding:6px 14px;font-size:15px">'+v+' delar</button>';}).join("")+'</div>';
+   if(st.show){var c=st.show,B=fracLine(c,1,{all:c<=16});B.h=150;B.dots=[];for(var i=1;i<a;i++)B.dots.push({pos:i/a,color:CA});for(var i=1;i<b;i++)B.dots.push({pos:i/b,color:CB,below:true});
+    var ex=[];for(var i=1;i<a;i++)ex.push(frH(i,a)+" = "+frH(i*c/a,c));var ey=[];for(var i=1;i<b;i++)ey.push(frH(i,b)+" = "+frH(i*c/b,c));
+    h+='<p class="lineName">Ett helt steg delat i '+c+' delar. Alla <span style="color:'+CA+'">'+a+'-delar</span> och <span style="color:'+CB+'">'+b+'-delar</span> hamnar på ett streck:</p>'+drawLine(B,"ex2")+
+     '<div class="info" style="font-size:16px"><span style="color:'+CA+'">'+ex.join(" &nbsp; ")+'</span><br><span style="color:'+CB+'">'+ey.join(" &nbsp; ")+'</span></div>';}
+  }
+  h+='</div>';
   root.innerHTML=h;
-  root.querySelectorAll(".step button").forEach(function(btn){btn.addEventListener("click",function(){var k=btn.dataset.k;st[k]=Math.max(1,Math.min(MAX,st[k]+(+btn.dataset.d)));st.sel=null;render();});});
+  root.querySelectorAll(".step button").forEach(function(btn){btn.addEventListener("click",function(){stop();var k=btn.dataset.k;st[k]=Math.max(1,Math.min(MAX,st[k]+(+btn.dataset.d)));st.sel=null;st.prog=0;st.show=null;render();});});
   root.querySelectorAll(".tog button").forEach(function(btn){btn.addEventListener("click",function(){st.U=+btn.dataset.u;st.sel=null;render();});});
-  document.getElementById("tipb").addEventListener("click",function(){st.tip=!st.tip;render();});
-  var Ls=[T,M,B],cs=[];
-  Ls.forEach(function(L,k){cs.push(hookLine(L,"ex"+k,function(i){if(!st.sel||st.sel.line!==k||st.sel.i!==i){st.sel={line:k,i:i};render();}}));});
+  root.querySelectorAll("[data-show]").forEach(function(btn){btn.addEventListener("click",function(){st.show=+btn.dataset.show;render();});});
+  document.getElementById("jgo").addEventListener("click",function(){stop();st.prog=0;st.show=null;render();st.timer=setInterval(function(){st.prog++;if(st.prog>=N){st.prog=N;stop();}render();},Math.max(90,4000/N));});
+  document.getElementById("jall").addEventListener("click",function(){stop();st.prog=N;render();});
+  var Ls=[T,M],cs=[];
+  Ls.forEach(function(Lx,k){cs.push(hookLine(Lx,"ex"+k,function(i){if(!st.sel||st.sel.line!==k||st.sel.i!==i){st.sel={line:k,i:i};render();}}));});
   if(st.sel)cs[st.sel.line].set(st.sel.i);
  }
  render();
