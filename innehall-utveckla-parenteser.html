@@ -136,12 +136,80 @@
     input.term{width:78px;font-size:19px}
     .prow{font-size:20px}
   }
+
+/* ===== Matte 7B skin ===== */
+:root{--s-paper:#f5f7fb;--s-grid:#dfe6f2;--s-ink:#18223d;--s-muted:#56627f;--s-line:#cdd6e8;--s-marker:#ffe24d;--s-acc:#6a3fc8;--s-acc-soft:#eee8fb;--s-good:#17824a;--s-good-soft:#e2f4e8;--s-bad:#c2352b;--s-bad-soft:#fbe7e4;
+ --s-display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;--s-body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif}
+html,body{background-color:var(--s-paper)!important;background-image:linear-gradient(var(--s-grid) 1px,transparent 1px),linear-gradient(90deg,var(--s-grid) 1px,transparent 1px)!important;background-size:22px 22px!important;color:var(--s-ink)}
+body{font-family:var(--s-body);font-size:15px;line-height:1.45}
+.s-wrap{max-width:900px;margin:0 auto;padding:22px 14px 40px}
+.s-h1{font-family:var(--s-display);font-weight:800;font-size:clamp(30px,6vw,46px);line-height:1;margin:0;letter-spacing:-.02em;color:var(--s-ink)}
+.s-h1 mark{background:linear-gradient(transparent 55%,var(--s-marker) 55%,var(--s-marker) 92%,transparent 92%);color:inherit;padding:0 .1em}
+.s-sub{color:var(--s-muted);margin:6px 0 0;font-size:15px;font-family:var(--s-body)}
+.s-head{margin-bottom:14px}
+.s-pills{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 12px}
+.s-pill{font:700 14px var(--s-display);border:1.5px solid var(--s-line);background:#fff;border-radius:999px;padding:7px 14px;cursor:pointer;color:var(--s-ink);text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.s-pill[aria-pressed="true"],.s-pill.on{background:var(--s-acc);border-color:var(--s-acc);color:#fff}
+.s-card{background:#fff;border:2px solid var(--s-ink);border-radius:16px;overflow:hidden}
+.s-task{background:var(--s-ink);color:#fff;padding:10px 16px;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.s-task .s-lbl{font:700 12px var(--s-display);letter-spacing:.08em;text-transform:uppercase;color:#c9cfee}
+.s-body{padding:16px 18px 18px}
+.s-theory{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.s-theory>div{background:#fff;border:1.5px solid var(--s-line);border-left:5px solid var(--s-acc);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--s-ink)}
+.s-theory h3{font:800 15px var(--s-display);margin:0 0 4px;color:var(--s-acc)}
+.s-theory p{margin:0}
+.s-btn{font:700 15px var(--s-display);border-radius:12px;padding:9px 16px;cursor:pointer;border:2px solid var(--s-ink);background:#fff;color:var(--s-ink)}
+.s-btn.acc{background:var(--s-acc);border-color:var(--s-acc);color:#fff}
+.s-hud{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.s-hud .s-stat{background:#fff;border:1.5px solid var(--s-line);border-radius:999px;padding:5px 12px;font:700 14px var(--s-display)}
+.s-hud .s-stat b{color:var(--s-acc)}
+
+:root{--bg:var(--s-paper);--paper:#fff;--ink:var(--s-ink);--muted:var(--s-muted);--line:var(--s-line);--board:var(--s-ink);--accent:var(--s-acc);--accent-d:var(--s-acc);--ok:var(--s-good)}
+body{font-family:var(--s-body);font-size:16px}
+h1,h2,h3,.lvl .t,.lvl .num,.stephead .n,.total,.btn,.key,.m,.grid .h,.grid .corner,input.term,.fb b.h{font-family:var(--s-display)!important}
+.m sup{font-family:var(--s-display)}
+.wrap{max-width:900px;padding:22px 14px 40px}
+header{margin-bottom:6px;align-items:flex-start}
+.logo{display:block;font-family:var(--s-display);cursor:pointer}
+.logo h1{font-size:clamp(30px,6vw,46px);font-weight:800;line-height:1;margin:0;letter-spacing:-.02em}
+.logo h1 mark{background:linear-gradient(transparent 55%,var(--s-marker) 55%,var(--s-marker) 92%,transparent 92%);color:inherit;padding:0 .1em}
+.logo .s-sub{display:block;font-weight:400}
+.toggle{color:var(--s-ink);font-family:var(--s-display)}
+.toggle input:checked{background:var(--s-acc)}
+.hero h1{display:none}
+.hero .lead{font-weight:400}
+.card{border:2px solid var(--s-line);border-radius:16px;box-shadow:none}
+.btn{border-radius:12px;box-shadow:none;border:2px solid var(--s-acc);font-size:16px;font-weight:700}
+.btn:active{transform:none;box-shadow:none}
+.btn.ghost{border:2px solid var(--s-ink);box-shadow:none}
+.lvl{background:#fff;border:2px solid var(--s-line);border-radius:16px;box-shadow:none}
+.lvl:hover{transform:none;border-color:var(--s-acc)}
+.lvl .num{background:var(--s-acc);color:#fff;border-radius:10px}
+.total{border:1.5px solid var(--s-line);border-radius:999px;font-size:17px;padding:6px 14px}
+.board{background:var(--s-ink);background-image:none;border:2px solid var(--s-ink);border-radius:16px;box-shadow:none}
+.board .lbl{color:#c9cfee;opacity:1;font-family:var(--s-display);font-size:12px;letter-spacing:.08em}
+.x-btn{border:2px solid var(--s-ink);border-radius:10px}
+.bar{height:10px;background:#e3e8f3}
+.bar>div{background:var(--s-acc)}
+.miss{border:1.5px solid var(--s-line);border-radius:999px;font-family:var(--s-display);color:var(--s-ink)}
+.stephead .n{background:var(--s-acc);color:#fff}
+.stephead.done .n{background:var(--s-good)}
+.grid .h{background:var(--s-acc-soft)}
+.grid .corner{background:var(--s-ink)}
+input.term{border:2px solid var(--s-ink);border-radius:10px}
+input.term:focus{outline:3px solid var(--s-marker);outline-offset:1px;box-shadow:none;border-color:var(--s-ink)}
+.now{background:#f3f6fc}
+.key{box-shadow:none;border:2px solid var(--s-line)}
+.tip{background:#fff8d6;border-color:#f0d58a}
+.lvl .gr{top:42px;right:14px;margin-top:0}
+
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:wght@600;700;800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="logo" id="logo"><span class="badge">(a+b)(c+d)</span> Parentesverkstan <small>åk 7–8</small></div>
+    <div class="logo" id="logo"><h1>Parentes<mark>verkstan</mark></h1><span class="s-sub">Multiplicera in parenteser och förenkla, åk 7–8.</span></div>
     <div class="toggles">
       <label class="toggle" title="Visar mellanstegen: multiplicera in först, förenkla sedan"><input type="checkbox" id="supToggle" checked> Med stöd</label>
       <label class="toggle" title="Färglägger x², x och tal i olika färger"><input type="checkbox" id="colToggle" checked> Färghjälp</label>
@@ -187,6 +255,7 @@
       <div class="row"><button class="btn" id="dNext">Nästa nivå ▶</button><button class="btn ghost" id="dAgain">Spela igen</button><button class="btn ghost" data-go="map">Till nivåerna</button></div>
     </div>
   </section>
+<div class="s-theory"><div><h3>Tal gånger parentes</h3><p>Multiplicera talet framför med <b>alla</b> termer i parentesen: 3(x + 4) = 3x + 12.</p></div><div><h3>Minus framför parentes</h3><p>Minus framför parentesen byter tecken på alla termer inuti: −(2x − 3) = −2x + 3.</p></div><div><h3>Förenkla</h3><p>Samla lika termer: x²-termer för sig, x-termer för sig och tal för sig. 2x + 6 + 3x − 3 = 5x + 3.</p></div><div><h3>Parentes gånger parentes</h3><p>Varje term i första parentesen gånger varje term i den andra: (x + 2)(x + 3) = x² + 3x + 2x + 6 = x² + 5x + 6.</p></div></div>
 </div>
 
 <script>

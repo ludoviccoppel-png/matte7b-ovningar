@@ -177,7 +177,73 @@
     .steps .note{grid-column:1/-1;justify-self:center;font-size:13px;margin:0 0 4px}
     .steps .note.empty{display:none}
   }
+
+/* ===== Matte 7B skin ===== */
+:root{--s-paper:#f5f7fb;--s-grid:#dfe6f2;--s-ink:#18223d;--s-muted:#56627f;--s-line:#cdd6e8;--s-marker:#ffe24d;--s-acc:#6a3fc8;--s-acc-soft:#eee8fb;--s-good:#17824a;--s-good-soft:#e2f4e8;--s-bad:#c2352b;--s-bad-soft:#fbe7e4;
+ --s-display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;--s-body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif}
+html,body{background-color:var(--s-paper)!important;background-image:linear-gradient(var(--s-grid) 1px,transparent 1px),linear-gradient(90deg,var(--s-grid) 1px,transparent 1px)!important;background-size:22px 22px!important;color:var(--s-ink)}
+body{font-family:var(--s-body);font-size:15px;line-height:1.45}
+.s-wrap{max-width:900px;margin:0 auto;padding:22px 14px 40px}
+.s-h1{font-family:var(--s-display);font-weight:800;font-size:clamp(30px,6vw,46px);line-height:1;margin:0;letter-spacing:-.02em;color:var(--s-ink)}
+.s-h1 mark{background:linear-gradient(transparent 55%,var(--s-marker) 55%,var(--s-marker) 92%,transparent 92%);color:inherit;padding:0 .1em}
+.s-sub{color:var(--s-muted);margin:6px 0 0;font-size:15px;font-family:var(--s-body)}
+.s-head{margin-bottom:14px}
+.s-pills{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 12px}
+.s-pill{font:700 14px var(--s-display);border:1.5px solid var(--s-line);background:#fff;border-radius:999px;padding:7px 14px;cursor:pointer;color:var(--s-ink);text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.s-pill[aria-pressed="true"],.s-pill.on{background:var(--s-acc);border-color:var(--s-acc);color:#fff}
+.s-card{background:#fff;border:2px solid var(--s-ink);border-radius:16px;overflow:hidden}
+.s-task{background:var(--s-ink);color:#fff;padding:10px 16px;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.s-task .s-lbl{font:700 12px var(--s-display);letter-spacing:.08em;text-transform:uppercase;color:#c9cfee}
+.s-body{padding:16px 18px 18px}
+.s-theory{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.s-theory>div{background:#fff;border:1.5px solid var(--s-line);border-left:5px solid var(--s-acc);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--s-ink)}
+.s-theory h3{font:800 15px var(--s-display);margin:0 0 4px;color:var(--s-acc)}
+.s-theory p{margin:0}
+.s-btn{font:700 15px var(--s-display);border-radius:12px;padding:9px 16px;cursor:pointer;border:2px solid var(--s-ink);background:#fff;color:var(--s-ink)}
+.s-btn.acc{background:var(--s-acc);border-color:var(--s-acc);color:#fff}
+.s-hud{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.s-hud .s-stat{background:#fff;border:1.5px solid var(--s-line);border-radius:999px;padding:5px 12px;font:700 14px var(--s-display)}
+.s-hud .s-stat b{color:var(--s-acc)}
+
+.wrap{max-width:900px;padding:22px 14px 40px}
+header{display:block;margin-bottom:10px}
+header .scale{display:none}
+header h1{font-family:var(--s-display)!important;font-weight:800;font-size:clamp(30px,6vw,46px)}
+header p{color:var(--s-muted);font-size:15px}
+.gradebar{margin:12px 0 4px}
+.grade{font-family:var(--s-display);border-color:var(--s-line)}
+.grade[aria-pressed="true"]{background:var(--s-acc);border-color:var(--s-acc)}
+.levels{display:flex!important;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+.lvl{border-radius:999px;padding:7px 14px;font-family:var(--s-display);display:inline-flex;align-items:center}
+.lvl .n{font-size:14px;gap:8px}
+.lvl .d{display:none}
+.lvl .stars{color:#b08a00}
+.lvl[aria-pressed="true"]{background:var(--s-acc);border-color:var(--s-acc);color:#fff}
+.lvl[aria-pressed="true"] .stars{color:var(--s-marker)}
+.sheet{background:#fff!important;border:2px solid var(--s-ink);border-radius:16px;box-shadow:none;padding:0;overflow:hidden}
+.sheet-top{background:var(--s-ink);padding:10px 16px;margin:0}
+.sheet-top .tag{background:transparent;color:#c9cfee;font-family:var(--s-display);font-size:12px;letter-spacing:.08em}
+.sheet-top .btn{background:transparent;border-color:#5b6488;color:#fff;padding:6px 12px;font-family:var(--s-display)}
+.sheet-top .btn:hover{background:#2a3456}
+.steps{padding:14px 18px 6px;background-color:#fbfcff;background-image:linear-gradient(var(--s-grid) 1px,transparent 1px),linear-gradient(90deg,var(--s-grid) 1px,transparent 1px);background-size:22px 22px;border-bottom:1.5px solid var(--s-line)}
+.panel{margin:0;padding:14px 18px 18px}
+.opbox{box-shadow:none;padding:0}
+.opbox label{font-family:var(--s-display)}
+.inrow input{border:2px solid var(--s-ink);border-radius:12px}
+.inrow input:focus{outline:3px solid var(--s-marker);outline-offset:1px;border-color:var(--s-ink)}
+.btn{font-family:var(--s-display);border-radius:12px}
+.btn.primary{background:var(--s-acc);border-color:var(--s-acc)}
+.btn.primary:hover{filter:brightness(.92);background:var(--s-acc)}
+.key{border-radius:10px}
+.expq{box-shadow:none;border-color:var(--s-acc)}
+.done{box-shadow:none}
+.done h2{font-family:var(--s-display)}
+.msg.hint{background:var(--s-acc-soft);color:#3d2380}
+.steps .note{color:var(--s-acc);border-left-color:var(--s-acc)}
+.steps .note.soft{color:var(--s-muted)}
+
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:wght@600;700;800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
 </head>
 <body>
 <div class="wrap">
@@ -195,7 +261,7 @@
       </g>
     </svg>
     <div>
-      <h1>Balansmetoden</h1>
+      <h1>Balans<mark style="background:linear-gradient(transparent 55%,var(--s-marker) 55%,var(--s-marker) 92%,transparent 92%);color:inherit;padding:0 .1em">metoden</mark></h1>
       <p>Gör alltid samma sak i båda leden – då väger vågen jämnt och likheten gäller.</p>
     </div>
   </header>
@@ -212,8 +278,6 @@
       <button class="btn ghost" id="newBtn" title="Ny ekvation på samma nivå">↻ Ny ekvation</button>
     </div>
     <div class="steps" id="steps" aria-live="polite"></div>
-  </section>
-
   <section class="panel">
     <div class="opbox" id="opbox">
       <label for="opInput">Vad gör du i båda leden? <span>t.ex. −4, +2x, −x², ·3 eller /5</span></label>
@@ -235,17 +299,11 @@
     <div class="msg" id="msg" role="status"></div>
     <div class="done" id="done"></div>
   </section>
+  </section>
 
-  <details class="help">
-    <summary>Hur fungerar appen?</summary>
-    <ul>
-      <li>Skriv vad du vill göra i <b>båda leden</b> och tryck <i>Gör i båda leden</i> (eller Enter). Exempel: <code>−4</code> drar bort 4, <code>+3x</code> lägger till 3x, <code>−x²</code> tar bort x², <code>·2</code> multiplicerar och <code>/5</code> delar med 5.</li>
-      <li><b>Multiplicera in i parentesen</b> när det finns en parentes. Då får du välja vilken utveckling som är rätt, t.ex. att 4(2 + x) blir 8 + 4x och (x − 4)(x + 2) blir x² + 2x − 4x − 8.</li>
-      <li>Nivå 1–2 är för åk 7. Tryck på <b>Jag går i 8A</b> för att även få nivå 3 och 4.</li>
-      <li><b>Förenkla</b> slår ihop termer av samma sort: x²-termer för sig, x-termer för sig och tal för sig.</li>
-      <li>Målet är att få <i>x</i> ensamt i ena ledet. Fastnar du – tryck på <b>Ledtråd</b>.</li>
-    </ul>
-  </details>
+
+
+  <div class="s-theory"><div><h3>Balansmetoden</h3><p>Gör alltid samma sak i <b>båda leden</b>. Då väger vågen jämnt och likheten gäller. Målet är att få <i>x</i> ensamt i ena ledet.</p></div><div><h3>Skriv vad du gör</h3><p><b>−4</b> drar bort 4, <b>+3x</b> lägger till 3x, <b>·2</b> multiplicerar och <b>/5</b> delar med 5. Tryck sedan <b>Förenkla</b>.</p></div><div><h3>Parenteser</h3><p>Tryck <b>Multiplicera in i parentesen</b> och välj rätt utveckling: 4(2 + x) = 8 + 4x.</p></div><div><h3>Nivåer</h3><p>Nivå 1–2 är för åk 7. Tryck på <b>Jag går i 8A</b> för att även få nivå 3 och 4. Fastnar du? Tryck på <b>Ledtråd</b>.</p></div></div>
 </div>
 
 <script>

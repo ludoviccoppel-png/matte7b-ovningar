@@ -143,12 +143,82 @@
     .pill{padding:4px 5px}
     .pill em{display:none}
   }
+
+/* ===== Matte 7B skin ===== */
+:root{--s-paper:#f5f7fb;--s-grid:#dfe6f2;--s-ink:#18223d;--s-muted:#56627f;--s-line:#cdd6e8;--s-marker:#ffe24d;--s-acc:#6a3fc8;--s-acc-soft:#eee8fb;--s-good:#17824a;--s-good-soft:#e2f4e8;--s-bad:#c2352b;--s-bad-soft:#fbe7e4;
+ --s-display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;--s-body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif}
+html,body{background-color:var(--s-paper)!important;background-image:linear-gradient(var(--s-grid) 1px,transparent 1px),linear-gradient(90deg,var(--s-grid) 1px,transparent 1px)!important;background-size:22px 22px!important;color:var(--s-ink)}
+body{font-family:var(--s-body);font-size:15px;line-height:1.45}
+.s-wrap{max-width:900px;margin:0 auto;padding:22px 14px 40px}
+.s-h1{font-family:var(--s-display);font-weight:800;font-size:clamp(30px,6vw,46px);line-height:1;margin:0;letter-spacing:-.02em;color:var(--s-ink)}
+.s-h1 mark{background:linear-gradient(transparent 55%,var(--s-marker) 55%,var(--s-marker) 92%,transparent 92%);color:inherit;padding:0 .1em}
+.s-sub{color:var(--s-muted);margin:6px 0 0;font-size:15px;font-family:var(--s-body)}
+.s-head{margin-bottom:14px}
+.s-pills{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 12px}
+.s-pill{font:700 14px var(--s-display);border:1.5px solid var(--s-line);background:#fff;border-radius:999px;padding:7px 14px;cursor:pointer;color:var(--s-ink);text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.s-pill[aria-pressed="true"],.s-pill.on{background:var(--s-acc);border-color:var(--s-acc);color:#fff}
+.s-card{background:#fff;border:2px solid var(--s-ink);border-radius:16px;overflow:hidden}
+.s-task{background:var(--s-ink);color:#fff;padding:10px 16px;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.s-task .s-lbl{font:700 12px var(--s-display);letter-spacing:.08em;text-transform:uppercase;color:#c9cfee}
+.s-body{padding:16px 18px 18px}
+.s-theory{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.s-theory>div{background:#fff;border:1.5px solid var(--s-line);border-left:5px solid var(--s-acc);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--s-ink)}
+.s-theory h3{font:800 15px var(--s-display);margin:0 0 4px;color:var(--s-acc)}
+.s-theory p{margin:0}
+.s-btn{font:700 15px var(--s-display);border-radius:12px;padding:9px 16px;cursor:pointer;border:2px solid var(--s-ink);background:#fff;color:var(--s-ink)}
+.s-btn.acc{background:var(--s-acc);border-color:var(--s-acc);color:#fff}
+.s-hud{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.s-hud .s-stat{background:#fff;border:1.5px solid var(--s-line);border-radius:999px;padding:5px 12px;font:700 14px var(--s-display)}
+.s-hud .s-stat b{color:var(--s-acc)}
+
+:root{--bg:var(--s-paper);--paper:#fff;--ink:var(--s-ink);--muted:var(--s-muted);--line:var(--s-line);--board:var(--s-ink);--accent:var(--s-acc);--accent-d:var(--s-acc);--ok:var(--s-good);--blue:#1f4fd1}
+body{font-family:var(--s-body);font-size:16px}
+h1,h2,h3,.prob .t,.stephead .n,.btn,.m,.q,.mopt.math,.sline,.crow .ex,.crow input,.fb b.h,.pill span,.sstep b{font-family:var(--s-display)!important}
+.wrap{max-width:1000px;padding:22px 14px 40px}
+header{margin-bottom:12px}
+.logo{display:block;cursor:pointer}
+.logo h1{font-size:clamp(30px,6vw,46px);font-weight:800;line-height:1;margin:0;letter-spacing:-.02em}
+.logo h1 mark{background:linear-gradient(transparent 55%,var(--s-marker) 55%,var(--s-marker) 92%,transparent 92%);color:inherit;padding:0 .1em}
+.logo .s-sub{display:block;font-weight:400}
+.hero h1{font-size:24px}
+.lead{font-weight:400}
+.card{border:2px solid var(--s-line);border-radius:16px;box-shadow:none}
+.btn{border-radius:12px;box-shadow:none;border:2px solid var(--s-acc);font-size:16px;font-weight:700}
+.btn:active{transform:none;box-shadow:none}
+.btn.ghost{border:2px solid var(--s-ink);box-shadow:none}
+.sstep{border:1.5px solid var(--s-line);border-left:5px solid var(--s-acc);border-radius:12px;font-weight:400}
+.sstep b{color:var(--s-acc)}
+.key{background:#fff;color:var(--s-ink);border:2px solid var(--s-ink);border-radius:16px;box-shadow:none;padding:0;overflow:hidden}
+.key h3{background:var(--s-ink);color:#c9cfee;margin:0;padding:10px 16px;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.key table{margin:6px 0;}
+.key td{border-bottom:1px dashed var(--s-line);padding:6px 16px}
+.key td:last-child{color:var(--s-acc);font-weight:800}
+.prob{background:#fff;border:2px solid var(--s-line);border-radius:16px;box-shadow:none}
+.prob:hover{transform:none;border-color:var(--s-acc)}
+.x-btn{border:2px solid var(--s-ink);border-radius:10px}
+.pill{border:1.5px solid var(--s-line);font-family:var(--s-display)}
+.pill.cur{border-color:var(--s-acc)}
+.pill.cur span{background:var(--s-acc)}
+.miss{border:1.5px solid var(--s-line);border-radius:999px;font-family:var(--s-display);color:var(--s-ink)}
+.stephead .n{background:var(--s-acc);color:#fff}
+.think{background:#fff8d6}
+.mopt{border:2px solid var(--s-line);box-shadow:none}
+.mopt:hover:not(:disabled){border-color:var(--s-acc);background:var(--s-acc-soft)}
+.mopt.right{box-shadow:none}.mopt.wrong{box-shadow:none}.mopt.altc{box-shadow:none}
+.solve{background:var(--s-ink);border:2px solid var(--s-ink);border-radius:16px;box-shadow:none}
+.crow{border:1.5px solid var(--s-line)}
+.crow input{border:2px solid var(--s-ink)}
+.nb{border:2px solid var(--s-ink);box-shadow:none}
+.nb .e.sec{color:var(--s-acc)}
+.ptext{border:2px solid var(--s-ink)}
+
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:wght@600;700;800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="logo" id="logo"><span class="badge">x = ?</span> Ekvationsdetektiven <small>åk 7–8</small></div>
+    <div class="logo" id="logo"><h1>Ekvations<mark>detektiven</mark></h1><span class="s-sub">Lös problem med ekvationer steg för steg, åk 7–8.</span></div>
   </header>
 
   <!-- HOME -->
