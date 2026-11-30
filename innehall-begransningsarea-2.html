@@ -1,4 +1,5 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:wght@600;700;800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+</head><body>
 <title>Vik ut kroppen</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -117,12 +118,48 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
 
 .note { font-size: 14px; color: var(--muted); margin: 0; }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+
+/* ===== Matte 7B skin ===== */
+:root{--s-paper:#f5f7fb;--s-grid:#dfe6f2;--s-ink:#18223d;--s-muted:#56627f;--s-line:#cdd6e8;--s-marker:#ffe24d;--s-acc:#17824a;--s-acc-soft:#e2f4e8;--s-good:#17824a;--s-good-soft:#e2f4e8;--s-bad:#c2352b;--s-bad-soft:#fbe7e4;
+ --s-display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;--s-body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif}
+html,body{background-color:var(--s-paper)!important;background-image:linear-gradient(var(--s-grid) 1px,transparent 1px),linear-gradient(90deg,var(--s-grid) 1px,transparent 1px)!important;background-size:22px 22px!important;color:var(--s-ink)}
+body{font-family:var(--s-body);font-size:15px;line-height:1.45}
+.s-wrap{max-width:900px;margin:0 auto;padding:22px 14px 40px}
+.s-h1{font-family:var(--s-display);font-weight:800;font-size:clamp(30px,6vw,46px);line-height:1;margin:0;letter-spacing:-.02em;color:var(--s-ink)}
+.s-h1 mark{background:linear-gradient(transparent 55%,var(--s-marker) 55%,var(--s-marker) 92%,transparent 92%);color:inherit;padding:0 .1em}
+.s-sub{color:var(--s-muted);margin:6px 0 0;font-size:15px;font-family:var(--s-body)}
+.s-head{margin-bottom:14px}
+.s-pills{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 12px}
+.s-pill{font:700 14px var(--s-display);border:1.5px solid var(--s-line);background:#fff;border-radius:999px;padding:7px 14px;cursor:pointer;color:var(--s-ink);text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.s-pill[aria-pressed="true"],.s-pill.on{background:var(--s-acc);border-color:var(--s-acc);color:#fff}
+.s-card{background:#fff;border:2px solid var(--s-ink);border-radius:16px;overflow:hidden}
+.s-task{background:var(--s-ink);color:#fff;padding:10px 16px;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.s-task .s-lbl{font:700 12px var(--s-display);letter-spacing:.08em;text-transform:uppercase;color:#c9cfee}
+.s-body{padding:16px 18px 18px}
+.s-theory{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.s-theory>div{background:#fff;border:1.5px solid var(--s-line);border-left:5px solid var(--s-acc);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--s-ink)}
+.s-theory h3{font:800 15px var(--s-display);margin:0 0 4px;color:var(--s-acc)}
+.s-theory p{margin:0}
+.s-btn{font:700 15px var(--s-display);border-radius:12px;padding:9px 16px;cursor:pointer;border:2px solid var(--s-ink);background:#fff;color:var(--s-ink)}
+.s-btn.acc{background:var(--s-acc);border-color:var(--s-acc);color:#fff}
+.s-hud{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.s-hud .s-stat{background:#fff;border:1.5px solid var(--s-line);border-radius:999px;padding:5px 12px;font:700 14px var(--s-display)}
+.s-hud .s-stat b{color:var(--s-acc)}
+
+h1{font-family:var(--s-display)!important;font-weight:800!important;font-size:clamp(30px,6vw,46px)!important;line-height:1!important;letter-spacing:-.02em!important;color:var(--s-ink)}
+
+:root,:root[data-theme="light"]{--ink:#18223d;--muted:#56627f;--accent:#17824a;--accent-soft:#e2f4e8;--line:#cdd6e8}
+.wrap{max-width:1100px;padding:22px 14px 40px}
+.eyebrow{color:var(--s-acc)}
+.stage,.panel{border:2px solid var(--s-ink)!important;border-radius:16px!important;box-shadow:none!important}
+button{border-radius:12px}
+
 </style>
 
 <div class="wrap">
   <header>
     <span class="eyebrow">Diagnos Geometri 7B · Uppgift 6b</span>
-    <h1>Vik ut kroppen</h1>
+    <h1>Vik ut <mark style="background:linear-gradient(transparent 55%,#ffe24d 55%,#ffe24d 92%,transparent 92%);color:inherit;padding:0 .1em">kroppen</mark></h1>
     <p class="lead">Dra i reglaget för att vika ut kroppen till en plan figur. Varje sida har en egen färg. Räkna ut arean för varje sida och lägg ihop dem till begränsningsytans area.</p>
   </header>
 

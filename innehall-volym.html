@@ -1,4 +1,5 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:wght@600;700;800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+</head><body>
 <title>Volymverkstaden</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -87,12 +88,83 @@ svg.fig{width:100%;max-width:440px;height:auto;display:block;overflow:visible}
 .missed li{border-top:1px dashed var(--line);padding-top:8px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .missed .a{color:var(--good);font-family:var(--mono)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== Matte 7B skin ===== */
+:root{--s-paper:#f5f7fb;--s-grid:#dfe6f2;--s-ink:#18223d;--s-muted:#56627f;--s-line:#cdd6e8;--s-marker:#ffe24d;--s-acc:#17824a;--s-acc-soft:#e2f4e8;--s-good:#17824a;--s-good-soft:#e2f4e8;--s-bad:#c2352b;--s-bad-soft:#fbe7e4;
+ --s-display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;--s-body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif}
+html,body{background-color:var(--s-paper)!important;background-image:linear-gradient(var(--s-grid) 1px,transparent 1px),linear-gradient(90deg,var(--s-grid) 1px,transparent 1px)!important;background-size:22px 22px!important;color:var(--s-ink)}
+body{font-family:var(--s-body);font-size:15px;line-height:1.45}
+.s-wrap{max-width:900px;margin:0 auto;padding:22px 14px 40px}
+.s-h1{font-family:var(--s-display);font-weight:800;font-size:clamp(30px,6vw,46px);line-height:1;margin:0;letter-spacing:-.02em;color:var(--s-ink)}
+.s-h1 mark{background:linear-gradient(transparent 55%,var(--s-marker) 55%,var(--s-marker) 92%,transparent 92%);color:inherit;padding:0 .1em}
+.s-sub{color:var(--s-muted);margin:6px 0 0;font-size:15px;font-family:var(--s-body)}
+.s-head{margin-bottom:14px}
+.s-pills{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 12px}
+.s-pill{font:700 14px var(--s-display);border:1.5px solid var(--s-line);background:#fff;border-radius:999px;padding:7px 14px;cursor:pointer;color:var(--s-ink);text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.s-pill[aria-pressed="true"],.s-pill.on{background:var(--s-acc);border-color:var(--s-acc);color:#fff}
+.s-card{background:#fff;border:2px solid var(--s-ink);border-radius:16px;overflow:hidden}
+.s-task{background:var(--s-ink);color:#fff;padding:10px 16px;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.s-task .s-lbl{font:700 12px var(--s-display);letter-spacing:.08em;text-transform:uppercase;color:#c9cfee}
+.s-body{padding:16px 18px 18px}
+.s-theory{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.s-theory>div{background:#fff;border:1.5px solid var(--s-line);border-left:5px solid var(--s-acc);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--s-ink)}
+.s-theory h3{font:800 15px var(--s-display);margin:0 0 4px;color:var(--s-acc)}
+.s-theory p{margin:0}
+.s-btn{font:700 15px var(--s-display);border-radius:12px;padding:9px 16px;cursor:pointer;border:2px solid var(--s-ink);background:#fff;color:var(--s-ink)}
+.s-btn.acc{background:var(--s-acc);border-color:var(--s-acc);color:#fff}
+.s-hud{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.s-hud .s-stat{background:#fff;border:1.5px solid var(--s-line);border-radius:999px;padding:5px 12px;font:700 14px var(--s-display)}
+.s-hud .s-stat b{color:var(--s-acc)}
+
+:root{--bp:#f5f7fb;--bp2:#ffffff;--grid:#dfe6f2;--face:#cfeedd;--face2:#a8dfc0;--ink:#18223d;--muted:#56627f;--line:#cdd6e8;--amber:#17824a;--water:#5ab8f0;--water2:#2f8fd6;--good:#17824a;--bad:#c2352b;--card:#fff;--display:var(--s-display);--mono:var(--s-display);color-scheme:light}
+body{background-size:22px 22px!important;font-size:16px}
+.wrap{max-width:900px;padding:22px 14px 40px;gap:14px}
+header{display:block;border-bottom:none;padding-bottom:0}
+h1{text-transform:none;font-size:clamp(30px,6vw,46px);letter-spacing:-.02em;line-height:1}
+h1 mark{background:linear-gradient(transparent 55%,var(--s-marker) 55%,var(--s-marker) 92%,transparent 92%);color:inherit;padding:0 .1em}
+.stamp{text-align:left;margin-top:6px;font-family:var(--s-body);font-size:15px}
+.stamp b{color:var(--s-acc)}
+.panel{background:#fff;border:2px solid var(--s-ink);border-radius:16px;padding:0;gap:0;overflow:hidden}
+.panel>*{padding-left:18px;padding-right:18px}
+.panel>*:first-child{padding-top:16px}.panel>*:last-child{padding-bottom:18px}
+.panel>*+*{margin-top:14px}
+#game .bar,#result>.stars{background:var(--s-ink);color:#fff;padding-top:10px!important;padding-bottom:10px;margin:0}
+#game .bar .label{color:#c9cfee;font-family:var(--s-display);font-weight:700}
+#game .bar .chip{border-color:#5b6488;color:#fff;border-radius:999px;font-family:var(--s-display);font-weight:700}
+#game .bar .chip.hot{border-color:var(--s-marker);color:var(--s-marker)}
+.label{font-family:var(--s-display);font-weight:700;letter-spacing:.06em}
+.toggle{border-color:var(--s-line);color:var(--s-ink);border-radius:999px;font-size:14px;padding:7px 14px;text-transform:none;letter-spacing:0}
+.toggle .box{border-color:var(--s-ink)}
+.toggle[aria-pressed="true"]{background:var(--s-acc);border-color:var(--s-acc);color:#fff}
+.toggle[aria-pressed="true"] .box{border-color:#fff}
+.fm{border:1.5px solid var(--s-line);border-left:5px solid var(--s-acc);border-radius:12px}
+.fm .f{color:var(--s-acc);font-weight:700}
+.btn{text-transform:none;letter-spacing:0;border-radius:12px;font-size:16px;padding:10px 20px;background:var(--s-acc);color:#fff}
+.btn.ghost{border:2px solid var(--s-ink);color:var(--s-ink)}
+.stars{color:#d5dbe8}.stars .on{color:#e0a800}
+.tank{border:1.5px solid var(--s-line);border-radius:999px;padding:3px}
+.tank i{height:10px;border-radius:99px;background:#e3e8f3}
+.tank i.now{outline:2px solid var(--s-acc)}
+.figbox{background:#fbfcff;border:1.5px solid var(--s-line);border-radius:12px}
+.fig text{font-family:var(--s-display);font-weight:700}
+.fig .s{stroke:#17824a}
+#ans{background:#fff;border:2px solid var(--s-ink);border-radius:12px;font-family:var(--s-display);font-weight:700}
+#ans:focus{outline:3px solid var(--s-marker);outline-offset:1px;border-color:var(--s-ink)}
+.unit{font-family:var(--s-display);font-weight:700}
+.fb{border-radius:12px}
+.fb.ok{background:var(--s-good-soft);border-color:#b9e3c8}.fb.no{background:var(--s-bad-soft);border-color:#f1c2bb}
+.fb h3{text-transform:none;font-size:18px}
+.big{color:var(--s-acc)}
+.panel>.figbox,.panel>.fb,.panel>.tank{margin-left:18px;margin-right:18px;padding-left:10px;padding-right:10px}
+.panel>.tank{padding:3px;margin-top:12px}
+.panel>.fb:last-child,.panel>.figbox:last-child{margin-bottom:18px}
+
 </style>
 
 <div class="wrap">
   <header>
-    <h1>Volym&shy;verkstaden</h1>
-    <div class="stamp">RITNING NR 7B-V<br>Läge: <b id="modeLbl">Prismor</b></div>
+    <h1>Volym<mark>verkstaden</mark></h1>
+    <div class="stamp">Räkna volymen av prismor och andra kroppar. Läge: <b id="modeLbl">Prismor</b></div>
   </header>
 
   <section id="home" class="panel">
@@ -142,6 +214,7 @@ svg.fig{width:100%;max-width:440px;height:auto;display:block;overflow:visible}
     <div id="r-mw"><div class="label" style="margin-bottom:6px">Räkna om de här</div><ul class="missed" id="r-missed"></ul></div>
     <div class="next-row"><button class="btn ghost" id="home-btn">Till start</button><button class="btn" id="again">Spela igen</button></div>
   </section>
+<div class="s-theory"><div><h3>Volym</h3><p>Volymen talar om hur mycket som får plats i en kropp. Den mäts i kubikenheter, till exempel cm³.</p></div><div><h3>Prisma</h3><p>V = B · h. Basytans area gånger höjden (prismats längd). Rätblock: V = l · b · h.</p></div><div><h3>Triangulärt prisma</h3><p>Räkna först triangelns area (b · h / 2) och multiplicera sedan med längden.</p></div><div><h3>Liter</h3><p>1 dm³ = 1 liter och 1 liter = 1 000 cm³.</p></div></div>
 </div>
 
 <script>

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="sv">
+<html lang="sv" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -116,12 +116,54 @@ input[type=range]{accent-color:var(--accent); height:28px}
 .total .big{font-family:"Bricolage Grotesque",system-ui,sans-serif; font-size:2.3rem; font-weight:800; line-height:1.1; letter-spacing:-0.02em; font-variant-numeric:tabular-nums}
 .note{font-size:.85rem; color:var(--muted); margin-top:12px}
 @media (prefers-reduced-motion: reduce){.row{transition:none}}
+
+/* ===== Matte 7B skin ===== */
+:root{--s-paper:#f5f7fb;--s-grid:#dfe6f2;--s-ink:#18223d;--s-muted:#56627f;--s-line:#cdd6e8;--s-marker:#ffe24d;--s-acc:#17824a;--s-acc-soft:#e2f4e8;--s-good:#17824a;--s-good-soft:#e2f4e8;--s-bad:#c2352b;--s-bad-soft:#fbe7e4;
+ --s-display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;--s-body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif}
+html,body{background-color:var(--s-paper)!important;background-image:linear-gradient(var(--s-grid) 1px,transparent 1px),linear-gradient(90deg,var(--s-grid) 1px,transparent 1px)!important;background-size:22px 22px!important;color:var(--s-ink)}
+body{font-family:var(--s-body);font-size:15px;line-height:1.45}
+.s-wrap{max-width:900px;margin:0 auto;padding:22px 14px 40px}
+.s-h1{font-family:var(--s-display);font-weight:800;font-size:clamp(30px,6vw,46px);line-height:1;margin:0;letter-spacing:-.02em;color:var(--s-ink)}
+.s-h1 mark{background:linear-gradient(transparent 55%,var(--s-marker) 55%,var(--s-marker) 92%,transparent 92%);color:inherit;padding:0 .1em}
+.s-sub{color:var(--s-muted);margin:6px 0 0;font-size:15px;font-family:var(--s-body)}
+.s-head{margin-bottom:14px}
+.s-pills{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 12px}
+.s-pill{font:700 14px var(--s-display);border:1.5px solid var(--s-line);background:#fff;border-radius:999px;padding:7px 14px;cursor:pointer;color:var(--s-ink);text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.s-pill[aria-pressed="true"],.s-pill.on{background:var(--s-acc);border-color:var(--s-acc);color:#fff}
+.s-card{background:#fff;border:2px solid var(--s-ink);border-radius:16px;overflow:hidden}
+.s-task{background:var(--s-ink);color:#fff;padding:10px 16px;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.s-task .s-lbl{font:700 12px var(--s-display);letter-spacing:.08em;text-transform:uppercase;color:#c9cfee}
+.s-body{padding:16px 18px 18px}
+.s-theory{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.s-theory>div{background:#fff;border:1.5px solid var(--s-line);border-left:5px solid var(--s-acc);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--s-ink)}
+.s-theory h3{font:800 15px var(--s-display);margin:0 0 4px;color:var(--s-acc)}
+.s-theory p{margin:0}
+.s-btn{font:700 15px var(--s-display);border-radius:12px;padding:9px 16px;cursor:pointer;border:2px solid var(--s-ink);background:#fff;color:var(--s-ink)}
+.s-btn.acc{background:var(--s-acc);border-color:var(--s-acc);color:#fff}
+.s-hud{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.s-hud .s-stat{background:#fff;border:1.5px solid var(--s-line);border-radius:999px;padding:5px 12px;font:700 14px var(--s-display)}
+.s-hud .s-stat b{color:var(--s-acc)}
+
+h1{font-family:var(--s-display)!important;font-weight:800!important;font-size:clamp(30px,6vw,46px)!important;line-height:1!important;letter-spacing:-.02em!important;color:var(--s-ink)}
+
+:root,:root[data-theme="light"]{--paper:#f5f7fb;--ink:#18223d;--muted:#56627f;--accent:#17824a;--rule:#cdd6e8}
+.page{max-width:1100px;padding:22px 14px 40px}
+header p{font-size:15px}
+.classbtn{border:1.5px solid var(--s-line);font-family:var(--s-display);font-size:14px;padding:7px 14px}
+.classbtn[aria-pressed="true"]{background:var(--s-acc);border-color:var(--s-acc);color:#fff}
+.shapes button{border-radius:999px!important;font-family:var(--s-display)!important;border:1.5px solid var(--s-line)!important}
+.shapes button[aria-selected="true"],.shapes button[aria-pressed="true"],.shapes button.on,.shapes button.active{background:var(--s-acc)!important;border-color:var(--s-acc)!important;color:#fff!important}
+.stage,.panel{border:2px solid var(--s-ink)!important;border-radius:16px!important;box-shadow:none!important}
+.play{background:var(--s-acc)!important;border-color:var(--s-acc)!important;border-radius:12px!important;font-family:var(--s-display)!important}
+input[type=range]{accent-color:var(--s-acc)}
+
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:wght@600;700;800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
 </head>
 <body>
 <div class="page">
   <header>
-    <div class="headrow"><h1>Begränsningsarea</h1>
+    <div class="headrow"><h1>Begränsnings<mark style="background:linear-gradient(transparent 55%,#ffe24d 55%,#ffe24d 92%,transparent 92%);color:inherit;padding:0 .1em">area</mark></h1>
     <div class="classbtns" role="group" aria-label="Välj klass">
       <button class="classbtn" data-level="8" aria-pressed="false">Jag går i 8A</button>
       <button class="classbtn" data-level="9" aria-pressed="false">Jag går i 9an</button>
@@ -154,6 +196,7 @@ input[type=range]{accent-color:var(--accent); height:28px}
       <div id="calc"></div>
     </aside>
   </main>
+<div class="s-theory"><div><h3>Begränsningsarea</h3><p>Summan av arean på alla ytor som omger en kropp. Vik ut kroppen så ser du varje yta för sig.</p></div><div><h3>Rätblock</h3><p>Tre par lika stora rektanglar: 2 · l · b + 2 · l · h + 2 · b · h.</p></div><div><h3>Prisma</h3><p>Två basytor plus mantelytan (rektanglarna runt om).</p></div><div><h3>Pyramid</h3><p>Basytan plus alla trianglar som möts i spetsen.</p></div></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>

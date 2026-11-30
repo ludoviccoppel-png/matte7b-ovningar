@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Figurer och kroppar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f5f7fb;--grid:#dfe6f2;--card:#fff;--ink:#18223d;--muted:#56627f;--marker:#ffe24d;--good:#17824a;--good-soft:#e2f4e8;--bad:#c2352b;--bad-soft:#fbe7e4;--line:#cdd6e8;--tal:#17824a;--tal-soft:#e2f4e8;
+--display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;--body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 var(--body);color:var(--ink);background:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px}
+.wrap{max-width:860px;margin:0 auto;padding:22px 14px 40px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(30px,6vw,46px);line-height:1;margin:0;letter-spacing:-.02em}
+h1 mark{background:linear-gradient(transparent 55%,var(--marker) 55%,var(--marker) 92%,transparent 92%);color:inherit;padding:0 .1em}
+.sub{color:var(--muted);margin:6px 0 0}
+.levels{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 12px}
+.lv{font:700 14px var(--display);border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;cursor:pointer;color:var(--ink)}
+.lv .st{font:400 12px var(--body);color:#b08a00;margin-left:6px;letter-spacing:1px}
+.lv[aria-pressed="true"]{background:var(--tal);border-color:var(--tal);color:#fff}
+.lv[aria-pressed="true"] .st{color:var(--marker)}
+.hud{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.pill{background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;font-family:var(--display);font-weight:700;font-size:14px}
+.pill b{color:var(--tal)}
+.bar{flex:1;min-width:120px;height:10px;border-radius:99px;background:#e3e8f3;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--tal);transition:width .3s}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:16px;overflow:hidden}
+.task{background:var(--ink);color:#fff;padding:10px 16px;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.task .lbl{font:700 12px var(--display);letter-spacing:.08em;text-transform:uppercase;color:#c9cfee}
+.task .qn{font:700 13px var(--display);color:#c9cfee}
+.body{padding:16px 18px 18px}
+.q{font:700 clamp(16px,3vw,19px) var(--display);margin:0 0 8px;color:var(--muted)}
+.ex{font:800 clamp(30px,7vw,44px) var(--display);margin:2px 0 14px;letter-spacing:-.01em}
+.ex .gap{display:inline-block;min-width:1.6em;border-bottom:4px dashed var(--tal);color:var(--tal);text-align:center}
+.ans{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ans input{font:700 24px var(--display);width:170px;padding:8px 12px;border:2px solid var(--ink);border-radius:12px;color:var(--ink)}
+.ans input:focus{outline:3px solid var(--marker);outline-offset:1px}
+.ans.sci .times{font:800 26px var(--display)}
+.ans.sci input.exp{width:64px;font-size:18px;padding:5px 8px;align-self:flex-start;margin-top:-6px}
+sup{font-size:.6em;line-height:0}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.ch{font:800 22px var(--display);text-align:center;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);cursor:pointer}
+.ch:hover:not(:disabled){border-color:var(--tal);background:var(--tal-soft)}
+.ch.ok{border-color:var(--good);background:var(--good-soft);color:#105c34}
+.ch.bad{border-color:var(--bad);background:var(--bad-soft);color:#8f2a17}
+.ch:disabled{cursor:default}
+.btn{font:700 16px var(--display);border-radius:12px;padding:10px 20px;cursor:pointer;border:2px solid var(--ink);background:var(--ink);color:#fff}
+.btn.ghost{background:#fff;color:var(--ink)}
+.btn.tal{background:var(--tal);border-color:var(--tal)}
+.fb{margin-top:12px;border-radius:12px;padding:10px 14px;font-size:15px;background:#f7f8fc;border:1.5px solid var(--line);display:none}
+.fb.show{display:block}
+.fb.ok{background:var(--good-soft);border-color:#b9e3c8;color:#105c34}
+.fb.bad{background:var(--bad-soft);border-color:#f1c2bb;color:#8f2a17}
+.fb b{font-family:var(--display)}
+.next{margin-top:12px;display:none}
+.next.show{display:inline-block}
+.done{text-align:center;padding:26px 18px}
+.done h2{font:800 28px var(--display);margin:0 0 6px}
+.done .big{font:800 46px var(--display);color:var(--tal);margin:4px 0}
+.done p{color:var(--muted);margin:6px 0 14px}
+.theory{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.theory div{background:#fff;border:1.5px solid var(--line);border-left:5px solid var(--tal);border-radius:12px;padding:10px 14px;font-size:14px}
+.theory h3{font:800 15px var(--display);margin:0 0 4px;color:var(--tal)}
+.theory p{margin:0}
+.pv{margin-top:8px;overflow-x:auto}
+.pv table{border-collapse:collapse;font-family:var(--display);background:#fff;color:var(--ink)}
+.pv th{font:700 11px var(--body);color:var(--muted);padding:4px 6px;border:1px solid var(--line);background:#f3f6fc;writing-mode:horizontal-tb;white-space:nowrap}
+.pv td{font-weight:800;font-size:18px;text-align:center;min-width:34px;padding:4px 6px;border:1px solid var(--line)}
+.pv td.k{font:700 12px var(--body);color:var(--muted);text-align:left;white-space:nowrap}
+.pv th.c,.pv td.c{border-left:3px solid var(--ink)}
+.pv tr.after td:not(.k){color:var(--tal)}
+
+.vis{display:flex;justify-content:center;margin:2px 0 12px}
+.vis svg{max-width:100%;height:auto}
+.ans .unit{font:700 20px var(--display);color:var(--muted)}
+.hint{color:var(--muted);font-size:14px;margin:0 0 6px}
+.choices.multi{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.choices.multi .ch{display:flex;align-items:center;gap:10px;font-size:18px;text-align:left}
+.choices.multi .ch .box{width:20px;height:20px;border:2.5px solid var(--ink);border-radius:5px;flex:none;display:grid;place-items:center;font-size:14px}
+.choices.multi .ch[aria-pressed="true"]{border-color:var(--tal);background:var(--tal-soft)}
+.choices.multi .ch[aria-pressed="true"] .box{background:var(--tal);border-color:var(--tal)}
+.choices.multi .ch[aria-pressed="true"] .box::after{content:"✓";color:#fff;font-weight:800}
+.drag{font-size:13px;color:var(--muted);text-align:center;margin-top:-6px}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Figur<mark>verkstaden</mark></h1>
+  <p class="sub">Känn igen geometriska kroppar, namnge fyrhörningar och räkna sidor, kanter och hörn.</p>
+  <div class="levels" id="levels" role="group" aria-label="Välj övning"></div>
+  <div class="hud">
+    <span class="pill">Poäng <b id="score">0</b></span>
+    <span class="pill">I rad <b id="streak">0</b></span>
+    <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+  </div>
+  <div class="card">
+    <div class="task"><span class="lbl" id="lbl"></span><span class="qn" id="qn"></span></div>
+    <div class="body" id="body"></div>
+  </div>
+  <div class="theory">
+    <div><h3>Kroppar</h3><p>Kub, rätblock, cylinder, prisma och pyramid är tredimensionella kroppar. Kroppar med bara plana sidor har sidor (ytor), kanter och hörn.</p></div>
+    <div><h3>Sidor, kanter, hörn</h3><p>En sida är en plan yta. En kant är där två sidor möts. Ett hörn är där kanterna möts. En kub har 6 sidor, 12 kanter och 8 hörn.</p></div>
+    <div><h3>Fyrhörningar</h3><p>Parallelltrapets: minst ett par parallella sidor. Parallellogram: två par. Romb: alla sidor lika långa. Rektangel: alla vinklar 90°.</p></div>
+    <div><h3>Kvadraten</h3><p>En kvadrat är både romb och rektangel, och därför också parallellogram, parallelltrapets och fyrhörning.</p></div>
+  </div>
+</div>
+<script>
+(function(){
+"use strict";
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+/* Exact decimals: a number is [m, d] meaning m / 10^d (m integer >= 0). */
+function norm(x){var m=x[0],d=x[1];while(d>0&&m%10===0){m/=10;d--;}while(d<0){m*=10;d++;}return [m,d];}
+function fmt(x){x=norm(x);var s=String(x[0]),d=x[1];if(d===0)return s;while(s.length<=d)s="0"+s;return s.slice(0,s.length-d)+","+s.slice(s.length-d);}
+function mul(a,b){return norm([a[0]*b[0],a[1]+b[1]]);}
+function decs(x){return norm(x)[1];}
+function canon(str){var s=String(str).replace(/\s+/g,"").replace(/\./g,",");if(!/^\d*(,\d*)?$/.test(s)||s===""||s===",")return null;var p=s.split(",");var i=p[0].replace(/^0+/,"")||"0",f=(p[1]||"").replace(/0+$/,"");return f?i+","+f:i;}
+function same(a,b){return canon(a)===canon(b);}
+var POS={4:"tiotusental",3:"tusental",2:"hundratal",1:"tiotal",0:"ental","-1":"tiondelar","-2":"hundradelar","-3":"tusendelar","-4":"tiotusen&shy;delar","-5":"hundratusen&shy;delar"};
+function digits(x){x=norm(x);var s=String(x[0]),o={};for(var i=0;i<s.length;i++){o[s.length-1-i-x[1]]=s[i];}if(x[1]>0){for(var e=-1;e>-x[1];e--)if(!(e in o))o[e]="0";}if(!(0 in o))o[0]="0";return o;}
+function pvTable(rows){var all=rows.map(function(r){return digits(r[1]);});var hi=0,lo=0;all.forEach(function(o){Object.keys(o).forEach(function(k){k=+k;if(k>hi)hi=k;if(k<lo)lo=k;});});
+ var h='<div class="pv"><table><tr><th></th>';for(var e=hi;e>=lo;e--)h+='<th'+(e===-1?' class="c"':'')+'>'+POS[e]+'</th>';h+='</tr>';
+ rows.forEach(function(r,i){h+='<tr'+(i>0?' class="after"':'')+'><td class="k">'+r[0]+'</td>';for(var e=hi;e>=lo;e--)h+='<td'+(e===-1?' class="c"':'')+'>'+(all[i][e]!==undefined?all[i][e]:"")+'</td>';h+='</tr>';});
+ return h+'</table></div>';}
+/* ---------- Tiny 3D renderer (convex bodies, back-face culling) ---------- */
+function mesh(type){
+ var V=[],F=[],c=[];
+ function box(a,b,d){V=[[-a,-b,-d],[a,-b,-d],[a,b,-d],[-a,b,-d],[-a,-b,d],[a,-b,d],[a,b,d],[-a,b,d]];F=[[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[1,2,6,5],[0,3,7,4]];}
+ if(type==="kub")box(1,1,1);
+ else if(type==="ratblock"){var dims=pick([[1.7,0.8,1],[1.6,1,0.7],[0.8,1.5,0.9],[1.8,0.7,0.7]]);box(dims[0],dims[1],dims[2]);}
+ else if(type==="prisma"){V=[[-1.6,-0.8,-1],[-1.6,-0.8,1],[-1.6,0.9,0],[1.6,-0.8,-1],[1.6,-0.8,1],[1.6,0.9,0]];F=[[0,1,2],[3,4,5],[0,1,4,3],[1,2,5,4],[2,0,3,5]];}
+ else if(type==="pyramid"){V=[[-1.1,-0.9,-1.1],[1.1,-0.9,-1.1],[1.1,-0.9,1.1],[-1.1,-0.9,1.1],[0,1.2,0]];F=[[0,1,2,3],[0,1,4],[1,2,4],[2,3,4],[3,0,4]];}
+ else if(type==="cylinder"){var n=32;for(var i=0;i<n;i++){var t=2*Math.PI*i/n;V.push([Math.cos(t),-1.1,Math.sin(t)]);}for(var i=0;i<n;i++){var t=2*Math.PI*i/n;V.push([Math.cos(t),1.1,Math.sin(t)]);}
+  var b=[],tp=[];for(var i=0;i<n;i++){b.push(i);tp.push(n+i);F.push([i,(i+1)%n,n+(i+1)%n,n+i]);}F.push(b);F.push(tp);}
+ // orient faces outward
+ var cx=0,cy=0,cz=0;V.forEach(function(p){cx+=p[0];cy+=p[1];cz+=p[2];});cx/=V.length;cy/=V.length;cz/=V.length;
+ F=F.map(function(f){var a=V[f[0]],b=V[f[1]],d=V[f[2]];var u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],w=[d[0]-a[0],d[1]-a[1],d[2]-a[2]];var nn=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];
+  var m=[0,0,0];f.forEach(function(i){m[0]+=V[i][0];m[1]+=V[i][1];m[2]+=V[i][2];});m=m.map(function(v){return v/f.length;});
+  return (nn[0]*(m[0]-cx)+nn[1]*(m[1]-cy)+nn[2]*(m[2]-cz))<0?f.slice().reverse():f;});
+ return {V:V,F:F,smooth:type==="cylinder",n:type==="cylinder"?32:0};
+}
+function render3d(M,yaw,pitch,col){
+ var cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+ var P=M.V.map(function(p){var x=p[0]*cy+p[2]*sy,z=-p[0]*sy+p[2]*cy,y=p[1];var y2=y*cp-z*sp,z2=y*sp+z*cp;return [x,y2,z2];});
+ var L=[-0.4,0.6,0.7],ll=Math.hypot(L[0],L[1],L[2]);L=L.map(function(v){return v/ll;});
+ var out=[];
+ M.F.forEach(function(f,fi){var a=P[f[0]],b=P[f[1]],d=P[f[2]];var u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],w=[d[0]-a[0],d[1]-a[1],d[2]-a[2]];
+  var nn=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];var len=Math.hypot(nn[0],nn[1],nn[2])||1;nn=nn.map(function(v){return v/len;});
+  if(nn[2]<=1e-6)return;var sh=0.55+0.45*Math.max(0,nn[0]*L[0]+nn[1]*L[1]+nn[2]*L[2]);
+  var z=0;f.forEach(function(i){z+=P[i][2];});out.push({f:f,sh:sh,side:M.smooth&&f.length===4,z:z/f.length});});
+ out.sort(function(a,b){return a.z-b.z;});
+ var S=78,ox=160,oy=130,s="";
+ out.forEach(function(o){var pts=o.f.map(function(i){return (ox+P[i][0]*S).toFixed(1)+","+(oy-P[i][1]*S).toFixed(1);}).join(" ");
+  var r=Math.round(col[0]*o.sh),g=Math.round(col[1]*o.sh),bl=Math.round(col[2]*o.sh),fill="rgb("+r+","+g+","+bl+")";
+  s+='<polygon points="'+pts+'" fill="'+fill+'" stroke="'+(o.side?fill:"#18223d")+'" stroke-width="'+(o.side?1:2.2)+'" stroke-linejoin="round"/>';});
+ return s;
+}
+function body3d(type){
+ var id="b3"+Math.floor(Math.random()*1e9),M=mesh(type),col=pick([[80,170,120],[90,150,220],[230,170,80],[200,120,200]]);
+ var st={yaw:0.6+Math.random(),pitch:0.45,drag:false,auto:true};
+ return {vis:'<div><svg id="'+id+'" viewBox="0 0 320 260" width="320" height="260" style="touch-action:none;cursor:grab" role="img" aria-label="Geometrisk kropp som går att vrida">'+render3d(M,st.yaw,st.pitch,col)+'</svg><div class="drag">Dra för att vrida kroppen</div></div>',
+  mount:function(){var el=document.getElementById(id);if(!el)return;var lx=0,ly=0;
+   function draw(){el.innerHTML=render3d(M,st.yaw,st.pitch,col);}
+   el.addEventListener("pointerdown",function(e){st.drag=true;st.auto=false;lx=e.clientX;ly=e.clientY;try{el.setPointerCapture(e.pointerId);}catch(_){}});
+   el.addEventListener("pointermove",function(e){if(!st.drag)return;st.yaw+=(e.clientX-lx)*0.012;st.pitch=Math.max(-1.3,Math.min(1.3,st.pitch+(e.clientY-ly)*0.012));lx=e.clientX;ly=e.clientY;draw();});
+   el.addEventListener("pointerup",function(){st.drag=false;});el.addEventListener("pointercancel",function(){st.drag=false;});
+   var t0=Date.now();(function spin(){if(!document.body.contains(el)||!st.auto)return;if(Date.now()-t0>7000){st.auto=false;return;}st.yaw+=0.008;draw();requestAnimationFrame(spin);})();}};
+}
+var BODIES={kub:{n:"Kub",e:"En kub har 6 lika stora kvadratiska sidor, 12 lika långa kanter och 8 hörn.",h:8,k:12,s:6},
+ ratblock:{n:"Rätblock",e:"Ett rätblock har 6 rektangulära sidor där motstående sidor är lika stora, 12 kanter och 8 hörn.",h:8,k:12,s:6},
+ cylinder:{n:"Cylinder",e:"En cylinder har två lika stora cirkelformade basytor och en böjd mantelyta."},
+ prisma:{n:"Tresidigt prisma",e:"Ett tresidigt prisma har två likadana trianglar som basytor och tre rektangulära sidor: 5 sidor, 9 kanter och 6 hörn.",h:6,k:9,s:5},
+ pyramid:{n:"Pyramid",e:"En (kvadratisk) pyramid har en kvadratisk basyta och fyra trianglar som möts i en spets: 5 sidor, 8 kanter och 5 hörn.",h:5,k:8,s:5}};
+/* ---------- Quadrilaterals ---------- */
+var CATS=[["fyrhorning","Fyrhörning"],["parallelltrapets","Parallelltrapets"],["parallellogram","Parallellogram"],["romb","Romb"],["rektangel","Rektangel"],["kvadrat","Kvadrat"]];
+var QUADS={
+ kvadrat:{valid:["fyrhorning","parallelltrapets","parallellogram","romb","rektangel","kvadrat"],e:"En kvadrat uppfyller alla krav: fyra sidor, parallella motstående sidor, alla sidor lika långa och alla vinklar 90°. Den är alltså fyrhörning, parallelltrapets, parallellogram, romb, rektangel och kvadrat."},
+ rektangel:{valid:["fyrhorning","parallelltrapets","parallellogram","rektangel"],e:"En rektangel har fyra räta vinklar och motstående sidor parallella. Den är fyrhörning, parallelltrapets, parallellogram och rektangel, men inte romb eftersom alla sidor inte är lika långa."},
+ romb:{valid:["fyrhorning","parallelltrapets","parallellogram","romb"],e:"En romb har fyra lika långa sidor och motstående sidor parallella. Den är fyrhörning, parallelltrapets, parallellogram och romb, men inte rektangel eftersom vinklarna inte är 90°."},
+ parallellogram:{valid:["fyrhorning","parallelltrapets","parallellogram"],e:"Ett parallellogram har två par parallella sidor. Det är också en parallelltrapets (minst ett par parallella sidor) och en fyrhörning."},
+ parallelltrapets:{valid:["fyrhorning","parallelltrapets"],e:"En parallelltrapets har (minst) ett par parallella sidor. Den är också en fyrhörning, men inte ett parallellogram eftersom bara ett par sidor är parallella."},
+ fyrhorning:{valid:["fyrhorning"],e:"Figuren har fyra sidor men inga parallella sidor och inga lika långa sidor. Den är bara en fyrhörning."}};
+function quadSvg(type){
+ var P,ticks=[],arrows=[],rights=[];
+ var r=function(a,b){return a+Math.random()*(b-a);};
+ if(type==="kvadrat"){var s=r(120,150),x=200-s/2,y=120-s/2;P=[[x,y],[x+s,y],[x+s,y+s],[x,y+s]];ticks=[[0,1],[1,1],[2,1],[3,1]];rights=[0,1,2,3];}
+ else if(type==="rektangel"){var w=r(200,250),h=r(95,125),x=200-w/2,y=120-h/2;P=[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];ticks=[[0,1],[2,1],[1,2],[3,2]];rights=[0,1,2,3];}
+ else if(type==="romb"){var a=r(85,110),b=r(55,75);P=[[200,120-b],[200+a,120],[200,120+b],[200-a,120]];ticks=[[0,1],[1,1],[2,1],[3,1]];arrows=[[0,1],[2,1],[1,2],[3,2]];}
+ else if(type==="parallellogram"){var w=r(170,210),h=r(95,120),sk=r(50,75),x=200-(w+sk)/2,y=120-h/2;P=[[x+sk,y],[x+sk+w,y],[x+w,y+h],[x,y+h]];arrows=[[0,1],[2,1],[1,2],[3,2]];ticks=[[0,1],[2,1],[1,2],[3,2]];}
+ else if(type==="parallelltrapets"){var top=r(100,150),bot=r(230,270),h=r(100,125),off=r(20,70)*(Math.random()<0.5?1:-1),y=120-h/2;P=[[200-top/2+off,y],[200+top/2+off,y],[200+bot/2,y+h],[200-bot/2,y+h]];arrows=[[0,1],[2,1]];}
+ else{P=[[r(90,140),r(40,70)],[r(250,310),r(30,80)],[r(280,330),r(170,210)],[r(70,130),r(150,200)]];}
+ var s='<svg viewBox="0 0 400 240" width="400" height="240" role="img" aria-label="Fyrhörning"><polygon points="'+P.map(function(p){return p.join(",");}).join(" ")+'" fill="#d9f2e2" stroke="#17824a" stroke-width="4" stroke-linejoin="round"/>';
+ function mid(i){var a=P[i],b=P[(i+1)%4];return [(a[0]+b[0])/2,(a[1]+b[1])/2,b[0]-a[0],b[1]-a[1]];}
+ ticks.forEach(function(t){var m=mid(t[0]),L=Math.hypot(m[2],m[3]),ux=m[2]/L,uy=m[3]/L,nx=-uy,ny=ux;for(var k=0;k<t[1];k++){var o=(k-(t[1]-1)/2)*7;var cx=m[0]+ux*(o-14),cy=m[1]+uy*(o-14);s+='<line x1="'+(cx-nx*8)+'" y1="'+(cy-ny*8)+'" x2="'+(cx+nx*8)+'" y2="'+(cy+ny*8)+'" stroke="#0f5132" stroke-width="3"/>';}});
+ arrows.forEach(function(t){var m=mid(t[0]),L=Math.hypot(m[2],m[3]),ux=m[2]/L,uy=m[3]/L,nx=-uy,ny=ux;for(var k=0;k<t[1];k++){var cx=m[0]+ux*(12+k*9),cy=m[1]+uy*(12+k*9);s+='<polyline points="'+(cx-ux*9+nx*7)+','+(cy-uy*9+ny*7)+' '+cx+','+cy+' '+(cx-ux*9-nx*7)+','+(cy-uy*9-ny*7)+'" fill="none" stroke="#0f5132" stroke-width="3" stroke-linecap="round"/>';}});
+ rights.forEach(function(i){var p=P[i],a=P[(i+1)%4],b=P[(i+3)%4];var u=[a[0]-p[0],a[1]-p[1]],w=[b[0]-p[0],b[1]-p[1]];var lu=Math.hypot(u[0],u[1]),lw=Math.hypot(w[0],w[1]);u=[u[0]/lu*14,u[1]/lu*14];w=[w[0]/lw*14,w[1]/lw*14];
+  s+='<path d="M'+(p[0]+u[0])+' '+(p[1]+u[1])+' L'+(p[0]+u[0]+w[0])+' '+(p[1]+u[1]+w[1])+' L'+(p[0]+w[0])+' '+(p[1]+w[1])+'" fill="none" stroke="#0f5132" stroke-width="2"/>';});
+ return s+'</svg>';
+}
+var GEN={
+ body:function(){var k=pick(Object.keys(BODIES)),B=body3d(k);var opts=Object.keys(BODIES).map(function(x){return {t:BODIES[x].n,ok:x===k};});
+  return {lbl:"Kroppar",q:"Vilken geometrisk kropp är detta?",vis:B.vis,mount:B.mount,ex:"",kind:"mc",choices:opts,explain:BODIES[k].e};},
+ quad:function(){var k=pick(Object.keys(QUADS));var Q=QUADS[k];var opts=CATS.map(function(c){return {t:c[1],ok:Q.valid.indexOf(c[0])>=0};});
+  return {lbl:"Fyrhörningar",q:"Vilka namn passar på figuren? Markeringarna visar räta vinklar, lika långa sidor och parallella sidor.",vis:quadSvg(k),ex:"",kind:"multi",choices:opts,explain:Q.e};},
+ count:function(){var k=pick(["kub","ratblock","prisma","pyramid"]),B=body3d(k),D=BODIES[k],w=pick([["hörn","h"],["kanter","k"],["sidor (ytor)","s"]]);
+  return {lbl:"Sidor, kanter och hörn",q:"Hur många "+w[0]+" har "+(k==="kub"?"en kub":k==="ratblock"?"ett rätblock":k==="prisma"?"ett tresidigt prisma":"en pyramid med kvadratisk bas")+"? Vrid kroppen och räkna.",vis:B.vis,mount:B.mount,ex:"",kind:"input",answer:String(D[w[1]]),explain:D.e};}
+};
+var LEVELS=[
+ {id:"body",name:"Kroppar",gen:["body"]},
+ {id:"quad",name:"Fyrhörningar",gen:["quad"]},
+ {id:"count",name:"Sidor, kanter och hörn",gen:["count"]},
+ {id:"mix",name:"Blandat",gen:["body","quad","count"]}
+];
+
+var ROUND=10;
+var stars={};try{stars=JSON.parse(localStorage.getItem("m7-figurer-stars")||"{}")||{};}catch(e){stars={};}
+function saveStars(){try{localStorage.setItem("m7-figurer-stars",JSON.stringify(stars));}catch(e){}}
+var $=function(id){return document.getElementById(id);};
+var state={lv:LEVELS[0],i:0,score:0,streak:0,right:0,q:null,answered:false};
+function renderLevels(){
+ var h="";LEVELS.forEach(function(l){var s=stars[l.id]||0;h+='<button class="lv" type="button" data-id="'+l.id+'" aria-pressed="'+(l===state.lv)+'">'+l.name+'<span class="st" aria-label="'+s+' av 3 stjärnor">'+"★★★".slice(0,s)+"☆☆☆".slice(0,3-s)+'</span></button>';});
+ $("levels").innerHTML=h;
+}
+$("levels").addEventListener("click",function(e){var b=e.target.closest(".lv");if(!b)return;start(LEVELS.filter(function(x){return x.id===b.dataset.id;})[0]);});
+function start(lv){state.lv=lv;state.i=0;state.right=0;state.streak=0;renderLevels();nextQ();}
+function hud(){$("score").textContent=state.score;$("streak").textContent=state.streak;$("prog").style.width=(state.i/ROUND*100)+"%";}
+var last="";
+function nextQ(){
+ if(state.i>=ROUND)return finish();
+ var q,tries=0;do{q=GEN[pick(state.lv.gen)]();tries++;}while(q.ex===last&&tries<20);last=q.ex;
+ if(q.kind==="mc")q.choices=shuffle(q.choices.slice());
+ state.q=q;state.answered=false;
+ $("lbl").textContent=q.lbl;$("qn").textContent="Fråga "+(state.i+1)+" av "+ROUND;
+ var h='<p class="q">'+q.q+'</p>'+(q.vis?'<div class="vis">'+q.vis+'</div>':'')+(q.ex?'<div class="ex">'+q.ex+'</div>':'');
+ if(q.kind==="input"){h+='<form class="ans" id="f" autocomplete="off"><input id="inp" inputmode="decimal" aria-label="Ditt svar" placeholder="Svar">'+(q.unit?'<span class="unit">'+q.unit+'</span>':'')+'<button class="btn tal" type="submit">Rätta</button></form>';}
+ else if(q.kind==="multi"){h+='<p class="hint">Välj <b>alla</b> som stämmer.</p><div class="choices multi">';q.choices.forEach(function(c,i){h+='<button class="ch" type="button" aria-pressed="false" data-i="'+i+'"><span class="box"></span>'+(c.h||esc(c.t))+'</button>';});h+='</div><div class="ans"><button class="btn tal" type="button" id="mchk">Rätta</button></div>';}
+ else if(q.kind==="sci"){h+='<form class="ans sci" id="f" autocomplete="off"><input id="inp" inputmode="decimal" aria-label="Talet före gångertecknet" placeholder="tal"><span class="times">· 10</span><input id="inpe" class="exp" inputmode="text" aria-label="Exponent" placeholder="?"><button class="btn tal" type="submit">Rätta</button></form>';}
+ else{h+='<div class="choices">';q.choices.forEach(function(c,i){h+='<button class="ch" type="button" data-i="'+i+'">'+(c.h||esc(c.t))+'</button>';});h+='</div>';}
+ h+='<div class="fb" id="fb" role="status" aria-live="polite"></div><button class="btn next" id="nx" type="button">Nästa fråga →</button>';
+ $("body").innerHTML=h;hud();
+ if(q.kind==="input"||q.kind==="sci"){var inp=$("inp");$("f").addEventListener("submit",function(e){e.preventDefault();if(q.kind==="sci")checkSci(inp.value,$("inpe").value);else check(inp.value);});setTimeout(function(){try{inp.focus({preventScroll:true});}catch(e){}},30);}
+ else if(q.kind==="multi"){$("body").querySelectorAll(".ch").forEach(function(b){b.addEventListener("click",function(){if(state.answered)return;b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")==="true"?"false":"true");});});$("mchk").addEventListener("click",checkMulti);}
+ else{$("body").querySelectorAll(".ch").forEach(function(b){b.addEventListener("click",function(){checkMC(+b.dataset.i);});});}
+ if(q.mount)q.mount($("body"));
+ $("nx").addEventListener("click",function(){state.i++;nextQ();});
+}
+function verdict(ok,extra){
+ state.answered=true;
+ if(ok){state.right++;state.streak++;state.score+=10+Math.min(state.streak-1,5)*2;}else{state.streak=0;}
+ var fb=$("fb");fb.className="fb show "+(ok?"ok":"bad");
+ fb.innerHTML=(ok?"<b>Rätt!</b> ":"<b>Inte riktigt.</b> "+(extra||""))+state.q.explain;
+ var nx=$("nx");nx.classList.add("show");nx.textContent=state.i+1>=ROUND?"Se resultatet →":"Nästa fråga →";
+ try{nx.focus({preventScroll:true});}catch(e){}
+ hud();
+}
+function check(v){
+ if(state.answered)return;var fb=$("fb");
+ if(canon(v)===null){fb.className="fb show";fb.innerHTML="Skriv ett tal, till exempel 0,12 eller 345.";return;}
+ $("inp").disabled=true;$("f").querySelector("button").disabled=true;
+ var ok=same(v,state.q.answer);
+ verdict(ok,ok?"":"Rätt svar är <b>"+state.q.answer+"</b>. ");
+}
+function intv(s){s=String(s).replace(/[−–]/g,"-").replace(/\s+/g,"");return /^-?\d+$/.test(s)?parseInt(s,10):null;}
+function checkSci(mv,ev){
+ if(state.answered)return;var fb=$("fb"),m=canon(mv),e=intv(ev);
+ if(m===null||e===null){fb.className="fb show";fb.innerHTML="Fyll i båda rutorna, till exempel 4,5 och 6.";return;}
+ var A=state.q.answer,mn=Number(m.replace(",","."));
+ var same=Math.abs(mn*Math.pow(10,e)-Number(A.m.replace(",","."))*Math.pow(10,A.e))<1e-9*Math.abs(Number(A.m.replace(",","."))*Math.pow(10,A.e));
+ if(same&&!(mn>=1&&mn<10)){fb.className="fb show";fb.innerHTML="Det är lika mycket, men inte <b>grundpotensform</b>. Talet före · 10 ska vara minst 1 och mindre än 10. Ändra och rätta igen.";return;}
+ $("inp").disabled=true;$("inpe").disabled=true;$("f").querySelector("button").disabled=true;
+ var ok=m===canon(A.m)&&e===A.e;
+ verdict(ok,ok?"":"Rätt svar är <b>"+A.m+" · 10<sup>"+String(A.e).replace("-","−")+"</sup></b>. ");
+}
+function checkMulti(){
+ if(state.answered)return;var q=state.q,btns=$("body").querySelectorAll(".ch"),sel=[];btns.forEach(function(b,j){if(b.getAttribute("aria-pressed")==="true")sel.push(j);});
+ var fb=$("fb");if(!sel.length){fb.className="fb show";fb.innerHTML="Välj minst ett alternativ.";return;}
+ var miss=[],extra=[];q.choices.forEach(function(c,j){var on=sel.indexOf(j)>=0;if(c.ok&&!on)miss.push(c.t);if(!c.ok&&on)extra.push(c.t);});
+ btns.forEach(function(b,j){b.disabled=true;if(q.choices[j].ok)b.classList.add("ok");else if(sel.indexOf(j)>=0)b.classList.add("bad");});
+ $("mchk").disabled=true;var ok=!miss.length&&!extra.length;
+ verdict(ok,(miss.length?"Du missade: <b>"+miss.join(", ")+"</b>. ":"")+(extra.length?"Stämmer inte: <b>"+extra.join(", ")+"</b>. ":""));
+}
+function checkMC(i){
+ if(state.answered)return;var q=state.q,ok=q.choices[i].ok;
+ $("body").querySelectorAll(".ch").forEach(function(b,j){b.disabled=true;if(q.choices[j].ok)b.classList.add("ok");else if(j===i)b.classList.add("bad");});
+ verdict(ok,"");
+}
+function finish(){
+ var r=state.right,s=r>=9?3:r>=7?2:r>=5?1:0;
+ if(s>(stars[state.lv.id]||0)){stars[state.lv.id]=s;saveStars();}
+ $("lbl").textContent=state.lv.name;$("qn").textContent="Klart!";$("prog").style.width="100%";
+ var msg=s===3?"Snyggt jobbat!":s===2?"Bra jobbat! Lite till så sitter det.":s===1?"Bra början. Läs rutorna nedanför och försök igen.":"Läs rutorna nedanför och prova igen, det blir lättare.";
+ $("body").innerHTML='<div class="done"><h2>'+"★★★".slice(0,s)+"☆☆☆".slice(0,3-s)+'</h2><div class="big">'+r+' / '+ROUND+'</div><p>'+msg+'</p><button class="btn tal" type="button" id="again">Spela igen</button> <button class="btn ghost" type="button" id="nextlv">Nästa övning</button></div>';
+ renderLevels();
+ $("again").addEventListener("click",function(){start(state.lv);});
+ $("nextlv").addEventListener("click",function(){var i=LEVELS.indexOf(state.lv);start(LEVELS[(i+1)%LEVELS.length]);});
+}
+
+start(LEVELS[0]);
+})();
+</script>
+</body>
+</html>
