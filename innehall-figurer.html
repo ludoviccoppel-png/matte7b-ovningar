@@ -224,11 +224,13 @@ function saveStars(){try{localStorage.setItem("m7-figurer-stars",JSON.stringify(
 var $=function(id){return document.getElementById(id);};
 var state={lv:LEVELS[0],i:0,score:0,streak:0,right:0,q:null,answered:false};
 function renderLevels(){
- var h="";LEVELS.forEach(function(l){var s=stars[l.id]||0;h+='<button class="lv" type="button" data-id="'+l.id+'" aria-pressed="'+(l===state.lv)+'">'+l.name+'<span class="st" aria-label="'+s+' av 3 stjärnor">'+"★★★".slice(0,s)+"☆☆☆".slice(0,3-s)+'</span></button>';});
+ var h="";LEVELS.forEach(function(l){var s=stars[l.id]||0;h+='<button class="lv" type="button" data-id="'+l.id+'" aria-pressed="'+(l===state.lv)+'">'+l.name+(l.explore?'':'<span class="st" aria-label="'+s+' av 3 stjärnor">'+"★★★".slice(0,s)+"☆☆☆".slice(0,3-s)+'</span>')+'</button>';});
  $("levels").innerHTML=h;
 }
 $("levels").addEventListener("click",function(e){var b=e.target.closest(".lv");if(!b)return;start(LEVELS.filter(function(x){return x.id===b.dataset.id;})[0]);});
-function start(lv){state.lv=lv;state.i=0;state.right=0;state.streak=0;renderLevels();nextQ();}
+function start(lv){state.lv=lv;state.i=0;state.right=0;state.streak=0;renderLevels();
+ if(lv.explore){document.querySelector(".hud").style.display="none";$("lbl").textContent=lv.name;$("qn").textContent="";EXPLORE($("body"),start);return;}
+ document.querySelector(".hud").style.display="";nextQ();}
 function hud(){$("score").textContent=state.score;$("streak").textContent=state.streak;$("prog").style.width=(state.i/ROUND*100)+"%";}
 var last="";
 function nextQ(){
