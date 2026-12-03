@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Decimalverkstaden – multiplicera och dela decimaltal</title>
+<title>Multiplicera och dela decimaltal (8)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@600;700;800&display=swap" rel="stylesheet">
@@ -38,6 +38,9 @@ h1 mark{background:linear-gradient(transparent 55%,var(--marker) 55%,var(--marke
 .ans{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .ans input{font:700 24px var(--display);width:170px;padding:8px 12px;border:2px solid var(--ink);border-radius:12px;color:var(--ink)}
 .ans input:focus{outline:3px solid var(--marker);outline-offset:1px}
+.ans.sci .times{font:800 26px var(--display)}
+.ans.sci input.exp{width:64px;font-size:18px;padding:5px 8px;align-self:flex-start;margin-top:-6px}
+sup{font-size:.6em;line-height:0}
 .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
 .ch{font:800 22px var(--display);text-align:center;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);cursor:pointer}
 .ch:hover:not(:disabled){border-color:var(--tal);background:var(--tal-soft)}
@@ -70,12 +73,32 @@ h1 mark{background:linear-gradient(transparent 55%,var(--marker) 55%,var(--marke
 .pv th.c,.pv td.c{border-left:3px solid var(--ink)}
 .pv tr.after td:not(.k){color:var(--tal)}
 
+.vis{display:flex;justify-content:center;margin:2px 0 12px}
+.vis svg{max-width:100%;height:auto}
+.ans .unit{font:700 20px var(--display);color:var(--muted)}
+.hint{color:var(--muted);font-size:14px;margin:0 0 6px}
+.choices.multi{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.choices.multi .ch{display:flex;align-items:center;gap:10px;font-size:18px;text-align:left}
+.choices.multi .ch .box{width:20px;height:20px;border:2.5px solid var(--ink);border-radius:5px;flex:none;display:grid;place-items:center;font-size:14px}
+.choices.multi .ch[aria-pressed="true"]{border-color:var(--tal);background:var(--tal-soft)}
+.choices.multi .ch[aria-pressed="true"] .box{background:var(--tal);border-color:var(--tal)}
+.choices.multi .ch[aria-pressed="true"] .box::after{content:"✓";color:#fff;font-weight:800}
+.drag{font-size:13px;color:var(--muted);text-align:center;margin-top:-6px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}
+.expl p{margin:0 0 10px;font-size:16px}
+.calc{background:#f7f8fc;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;margin:6px 0 10px;font-size:16px;display:flex;gap:18px;flex-wrap:wrap}
+.stp{display:inline-flex;align-items:center;gap:6px}.stp b{font:800 20px var(--display);min-width:2.2em;text-align:center}
+.btn.sm{padding:4px 12px;font-size:18px;min-width:40px}
+.dvis{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start;margin:6px 0 10px}
+.dtxt{flex:1;min-width:220px;font-size:16px}.dtxt p{margin:0 0 10px}
+.big2{font:800 26px var(--display)}.big2 b{color:var(--tal)}
+.sw{display:inline-block;width:16px;height:16px;border:1px solid #18223d;border-radius:3px;vertical-align:-2px;margin-right:4px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Decimal<mark>verkstaden</mark></h1>
-  <p class="sub">Multiplicera och dela decimaltal, till exempel 0,2 · 0,6 och 0,8 / 0,2.</p>
+  <h1>Decimal<mark>verkstaden</mark> (8)</h1>
+  <p class="sub">Multiplicera och dela decimaltal som 0,2 · 0,3 och 0,36 / 0,09. Börja med förklaringen och träna sedan nivå 1, 2 och 3.</p>
   <div class="levels" id="levels" role="group" aria-label="Välj övning"></div>
   <div class="hud">
     <span class="pill">Poäng <b id="score">0</b></span>
@@ -87,10 +110,10 @@ h1 mark{background:linear-gradient(transparent 55%,var(--marker) 55%,var(--marke
     <div class="body" id="body"></div>
   </div>
   <div class="theory">
-    <div><h3>Multiplikation</h3><p>Räkna utan komma och räkna sedan decimalerna. 0,2 · 0,6: 2 · 6 = 12. Två decimaler totalt ger 0,12.</p></div>
-    <div><h3>Nollor på slutet</h3><p>0,5 · 0,4: 5 · 4 = 20 och två decimaler ger 0,20. Nollan på slutet kan strykas, så svaret blir 0,2.</p></div>
-    <div><h3>Dela med heltal</h3><p>2,4 / 4: dela 24 / 4 = 6 och behåll antalet decimaler. Svaret blir 0,6.</p></div>
-    <div><h3>Dela med decimaltal</h3><p>Flytta kommat lika många steg i båda talen: 0,8 / 0,2 = 8 / 2 = 4 och 1,2 / 0,04 = 120 / 4 = 30.</p></div>
+    <div><h3>Multiplikation</h3><p>Räkna utan komma. Svaret får lika många decimaler som faktorerna har tillsammans: 0,2 · 0,3 → 2 · 3 = 6 → 0,06.</p></div>
+    <div><h3>Mindre än båda</h3><p>Gånger ett tal mindre än 1 gör svaret mindre: 0,5 · 0,4 = 0,2 – hälften av 0,4.</p></div>
+    <div><h3>Division</h3><p>Flytta kommat lika många steg åt höger i båda talen: 0,36 / 0,09 = 36 / 9 = 4.</p></div>
+    <div><h3>Kontroll</h3><p>Division är multiplikation baklänges: 0,36 / 0,09 = 4 eftersom 4 · 0,09 = 0,36.</p></div>
   </div>
 </div>
 <script>
@@ -115,49 +138,98 @@ function pvTable(rows){var all=rows.map(function(r){return digits(r[1]);});var h
  return h+'</table></div>';}
 function raw(m,d){var s=String(m);if(d<=0)return s;while(s.length<=d)s="0"+s;return s.slice(0,s.length-d)+","+s.slice(s.length-d);}
 function dw(n){return n===1?"1 decimal":n+" decimaler";}
-function dec1(){return pick([[ri(1,9),1],[ri(1,9),1],[ri(1,9),2],[pick([11,12,13,14,15,16,18,21,24,25]),1]]);}
+function nz(a,b){var v;do{v=ri(a,b);}while(v%10===0);return v;}
 function mulQ(x,y,lbl){
  var p=mul(x,y),dd=x[1]+y[1],pr=x[0]*y[0];
  var e="Räkna utan komma: "+x[0]+" · "+y[0]+" = "+pr+". Faktorerna har tillsammans "+dw(dd)+", så svaret får "+dw(dd)+": <b>"+raw(pr,dd)+"</b>";
- if(raw(pr,dd)!==fmt(p))e+=" = <b>"+fmt(p)+"</b>";
+ if(raw(pr,dd)!==fmt(p))e+=" = <b>"+fmt(p)+"</b> (nollor sist efter kommat kan strykas)";
  return {lbl:lbl,q:"Räkna ut.",ex:fmt(x)+" · "+fmt(y)+" = ?",kind:"input",answer:fmt(p),explain:e+"."};
 }
-var GEN={
- mulDD:function(){var x,y;do{x=dec1();y=[ri(2,9),pick([1,1,1,2])];}while(x[1]+y[1]>3);if(Math.random()<0.5){var t=x;x=y;y=t;}return mulQ(x,y,"Decimal · decimal");},
- mulDI:function(){var k=ri(2,9),x=pick([[ri(1,9),1],[ri(1,9),2],[pick([12,15,25,35,45,75]),2],[pick([12,15,24,35]),1]]);var q=mulQ([k,0],x,"Heltal · decimal");if(Math.random()<0.5){q.ex=fmt(x)+" · "+k+" = ?";}return q;},
- divDI:function(){var c,k,a;do{c=pick([[ri(1,9),1],[ri(1,9),2],[ri(11,19),1]]);k=ri(2,9);a=mul(c,[k,0]);}while(a[1]!==c[1]||c[0]%10===0);
-  return {lbl:"Dela med heltal",q:"Räkna ut.",ex:fmt(a)+" / "+k+" = ?",kind:"input",answer:fmt(c),
-   explain:"Dela som om kommat inte fanns: "+a[0]+" / "+k+" = "+c[0]+". "+fmt(a)+" har "+dw(a[1])+", så svaret får också det: <b>"+fmt(c)+"</b>. Kontroll: "+fmt(c)+" · "+k+" = "+fmt(a)+"."};},
- divDD:function(){var b,c,a;do{b=[ri(2,9),pick([1,1,2])];c=pick([[ri(2,9),0],[ri(2,9),0],[ri(2,9),1],[ri(1,9)*10,0]]);a=mul(b,c);}while(a[1]>3);
-  var k=b[1],A=mul(a,[1,-k]),B=mul(b,[1,-k]);
-  return {lbl:"Dela med decimaltal",q:"Räkna ut.",ex:fmt(a)+" / "+fmt(b)+" = ?",kind:"input",answer:fmt(c),
-   explain:"Flytta kommat "+(k===1?"ett steg":"två steg")+" åt höger i <b>båda</b> talen, så att du delar med ett heltal: "+fmt(a)+" / "+fmt(b)+" = "+fmt(A)+" / "+fmt(B)+" = <b>"+fmt(c)+"</b>. Kontroll: "+fmt(c)+" · "+fmt(b)+" = "+fmt(a)+"."};},
- mc:function(){var base=pick([GEN.mulDD,GEN.mulDD,GEN.mulDI,GEN.divDI,GEN.divDD])();var a=[0,0];var c=canonToX(base.answer);
-  var opts=[fmt(c),fmt(mul(c,[1,-1])),fmt(mul(c,[1,1])),fmt(pick([mul(c,[1,-2]),mul(c,[1,2])]))];
-  var ch=opts.map(function(t,i){return {t:t,ok:i===0};});
-  return {lbl:"Välj rätt svar",q:"Vilket svar är rätt? Tänk på var kommat hamnar.",ex:base.ex.replace(" = ?",""),kind:"mc",choices:ch,explain:base.explain};}
-};
+function sw(x,y){return Math.random()<0.5?[x,y]:[y,x];}
+function divExplain(a,b,c){
+ var k=b[1];
+ if(k<=0)return "Dela som om kommat inte fanns: "+a[0]+" / "+b[0]+" = "+c[0]+". Svaret får lika många decimaler som "+fmt(a)+": <b>"+fmt(c)+"</b>. Kontroll: "+fmt(c)+" · "+fmt(b)+" = "+fmt(a)+".";
+ var A=mul(a,[1,-k]),B=mul(b,[1,-k]);
+ return "Flytta kommat "+(k===1?"ett steg":k+" steg")+" åt höger i <b>båda</b> talen (gångra båda med "+(k===1?"10":"100")+"). Då delar du med ett heltal: "+fmt(a)+" / "+fmt(b)+" = "+fmt(A)+" / "+fmt(B)+" = <b>"+fmt(c)+"</b>. Kontroll: "+fmt(c)+" · "+fmt(b)+" = "+fmt(a)+".";
+}
+function divQ(b,c,lbl){var a=mul(b,c);return {lbl:lbl,q:"Räkna ut.",ex:fmt(a)+" / "+fmt(b)+" = ?",kind:"input",answer:fmt(c),explain:divExplain(a,b,c)};}
 function canonToX(s){var p=canon(s).split(",");var f=p[1]||"";return norm([parseInt(p[0]+f,10),f.length]);}
+function mcOf(base){var c=canonToX(base.answer);
+ var opts=[fmt(c),fmt(mul(c,[1,-1])),fmt(mul(c,[1,1])),fmt(pick([mul(c,[1,-2]),mul(c,[1,2])]))];
+ return {lbl:"Nivå 3 · Var hamnar kommat?",q:"Vilket svar är rätt? Tänk på var kommat hamnar.",ex:base.ex.replace(" = ?",""),kind:"mc",choices:opts.map(function(t,i){return {t:t,ok:i===0};}),explain:base.explain};}
+var GEN={
+ l1tt:function(){var p=sw([ri(1,9),1],[ri(1,9),1]);return mulQ(p[0],p[1],"Nivå 1 · Tiondelar · tiondelar");},
+ l1it:function(){var k=[ri(2,9),0],x=pick([[ri(1,9),1],[ri(1,9),1],[nz(11,25),1]]);var p=sw(k,x);return mulQ(p[0],p[1],"Nivå 1 · Heltal · decimaltal");},
+ l1di:function(){var c,k;do{c=[ri(1,9),1];k=ri(2,9);}while((c[0]*k)%10===0);return divQ([k,0],c,"Nivå 1 · Dela med heltal");},
+ l2th:function(){var p=sw([ri(1,9),1],[ri(1,9),2]);return mulQ(p[0],p[1],"Nivå 2 · Tiondelar · hundradelar");},
+ l2bt:function(){var p=sw([nz(11,49),1],[ri(2,9),1]);return mulQ(p[0],p[1],"Nivå 2 · Decimaltal · decimaltal");},
+ l2dt:function(){var b=[ri(2,9),1],c=pick([[ri(2,9),0],[ri(2,9),0],[nz(11,15),0]]);return divQ(b,c,"Nivå 2 · Dela med tiondelar");},
+ l2dh:function(){var c,k;do{c=[ri(1,9),2];k=ri(2,9);}while((c[0]*k)%10===0);return divQ([k,0],c,"Nivå 2 · Dela med heltal");},
+ l3dh:function(){var b=[ri(2,9),2],c=pick([[ri(2,9),0],[ri(2,9),0],[ri(2,9),1]]);return divQ(b,c,"Nivå 3 · Dela med hundradelar");},
+ l3dx:function(){var b,c,a;do{b=pick([[ri(2,9),1],[ri(2,9),2]]);c=pick([[ri(2,9),1],[ri(2,9),2]]);a=mul(b,c);}while(a[1]>3);return divQ(b,c,"Nivå 3 · Dela decimaltal");},
+ l3hh:function(){var p=sw([ri(2,9),2],[ri(2,9),pick([1,2])]);return mulQ(p[0],p[1],"Nivå 3 · Små decimaltal");},
+ l3miss:function(){var x=[ri(2,9),1],y=pick([[ri(2,9),1],[ri(2,9),1],[ri(2,9),2]]),p=mul(x,y);
+  return {lbl:"Nivå 3 · Saknad faktor",q:"Vilket tal ska stå i rutan?",ex:fmt(x)+" · ? = "+fmt(p),kind:"input",answer:fmt(y),
+   explain:"Det saknade talet får du genom division: ? = "+fmt(p)+" / "+fmt(x)+". "+divExplain(p,x,y)};},
+ l3mc:function(){return mcOf(pick([GEN.l3dh,GEN.l3dx,GEN.l3hh,GEN.l2th])());}
+};
+function EXPLORE(root,startFn){
+ var st={tab:"mul",a:2,b:3,d:0};
+ var DIV=[[36,9],[24,6],[40,8],[60,20],[45,15],[48,12]];
+ var BL="#1f4fd1",BS="#cfdcfb",YE="#ffe24d";
+ function grid(fill){var S=22,o=6,s='<svg viewBox="0 0 232 232" width="232" height="232" style="max-width:100%;height:auto" role="img" aria-label="Hundrarutan">';
+  for(var r=0;r<10;r++)for(var c=0;c<10;c++){s+='<rect x="'+(o+c*S)+'" y="'+(o+r*S)+'" width="'+S+'" height="'+S+'" fill="'+fill(r,c)+'" stroke="#9fb3e6" stroke-width="1"/>';}
+  return s+'<rect x="'+o+'" y="'+o+'" width="220" height="220" fill="none" stroke="#18223d" stroke-width="2.5"/></svg>';}
+ function mulView(){var a=st.a,b=st.b;
+  var g=grid(function(r,c){var inA=c<a,inB=r<b;return inA&&inB?BL:inA?BS:inB?"#fff6bf":"#fff";});
+  return '<div class="expl"><p>Hela rutan är <b>1</b>. Varje kolumn är 0,1 och varje liten ruta är <b>0,01</b> (en hundradel).</p></div>'+
+  '<div class="calc">'+step("a","Kolumner",a)+' '+step("b","Rader",b)+'</div>'+
+  '<div class="dvis"><div>'+g+'</div><div class="dtxt"><p class="big2">'+fmt([a,1])+' · '+fmt([b,1])+' = <b>'+fmt(mul([a,1],[b,1]))+'</b></p>'+
+  '<p><span class="sw" style="background:'+BS+'"></span> '+fmt([a,1])+' av hela rutan<br><span class="sw" style="background:#fff6bf"></span> '+fmt([b,1])+' av hela rutan<br><span class="sw" style="background:'+BL+'"></span> '+fmt([b,1])+' av '+fmt([a,1])+' = '+(a*b)+' små rutor = <b>'+fmt(mul([a,1],[b,1]))+'</b></p>'+
+  '<p>Svaret är <b>mindre</b> än båda talen – man tar en del av en del.</p></div></div>'+
+  '<div class="expl"><p><b>Regel:</b> Räkna utan komma: '+a+' · '+b+' = '+(a*b)+'. Räkna sedan decimalerna i faktorerna: 1 + 1 = 2. Svaret ska ha <b>2 decimaler</b>: '+raw(a*b,2)+(raw(a*b,2)!==fmt(mul([a,1],[b,1]))?' = '+fmt(mul([a,1],[b,1])):'')+'.</p></div>';}
+ function divView(){var e=DIV[st.d],A=e[0],B=e[1],n=A/B,a=[A,2],b=[B,2];
+  var cols=["#1f4fd1","#7fa0f0"];
+  var g=grid(function(r,c){var i=r*10+c;if(i>=A)return "#fff";return cols[Math.floor(i/B)%2];});
+  return '<div class="expl"><p>Division betyder: <b>hur många gånger får '+fmt(b)+' plats i '+fmt(a)+'?</b> Varje liten ruta är 0,01.</p></div>'+
+  '<div class="tabs">'+DIV.map(function(x,i){return '<button class="lv" type="button" data-d="'+i+'" aria-pressed="'+(i===st.d)+'">'+fmt([x[0],2])+' / '+fmt([x[1],2])+'</button>';}).join("")+'</div>'+
+  '<div class="dvis"><div>'+g+'</div><div class="dtxt"><p class="big2">'+fmt(a)+' / '+fmt(b)+' = <b>'+n+'</b></p>'+
+  '<p>'+fmt(a)+' är '+A+' små rutor. '+fmt(b)+' är '+B+' små rutor. Grupperna med '+B+' rutor (varannan färg) blir <b>'+n+'</b> stycken.</p></div></div>'+
+  '<div class="expl"><p><b>Regel:</b> Flytta kommat lika många steg åt höger i <b>båda</b> talen tills du delar med ett heltal. Svaret ändras inte: '+fmt(a)+' / '+fmt(b)+' = '+fmt(mul(a,[1,-b[1]+(B%10===0?1:0)]))+' / '+fmt(mul(b,[1,-b[1]+(B%10===0?1:0)]))+' = '+n+'.</p><p>Jämför: 4 · 0,09 = 0,36. Division är multiplikation baklänges.</p></div>';}
+ function step(id,lbl,v){return '<span class="stp">'+lbl+': <button class="btn ghost sm" type="button" data-s="'+id+'" data-v="-1" aria-label="Minska">−</button> <b>'+fmt([v,1])+'</b> <button class="btn ghost sm" type="button" data-s="'+id+'" data-v="1" aria-label="Öka">+</button></span>';}
+ function render(){
+  var h='<p class="q">Förklaring: multiplicera och dela decimaltal</p>'+
+   '<div class="tabs" role="group" aria-label="Välj räknesätt">'+[["mul","Multiplikation"],["div","Division"]].map(function(t){return '<button class="lv" type="button" data-k="'+t[0]+'" aria-pressed="'+(st.tab===t[0])+'">'+t[1]+'</button>';}).join("")+'</div>'+
+   (st.tab==="mul"?mulView():divView())+
+   '<div class="ans" style="margin-top:12px"><button class="btn tal" type="button" id="go1">Börja med nivå 1 →</button></div>';
+  root.innerHTML=h;
+  root.querySelectorAll("[data-k]").forEach(function(b){b.addEventListener("click",function(){st.tab=b.dataset.k;render();});});
+  root.querySelectorAll("[data-d]").forEach(function(b){b.addEventListener("click",function(){st.d=+b.dataset.d;render();});});
+  root.querySelectorAll("[data-s]").forEach(function(b){b.addEventListener("click",function(){var k=b.dataset.s;st[k]=Math.max(1,Math.min(9,st[k]+(+b.dataset.v)));render();});});
+  document.getElementById("go1").addEventListener("click",function(){startFn(LEVELS[1]);});
+ }
+ render();
+}
 var LEVELS=[
- {id:"mulDD",name:"Decimal · decimal",gen:["mulDD"]},
- {id:"mulDI",name:"Heltal · decimal",gen:["mulDI"]},
- {id:"divDI",name:"Dela med heltal",gen:["divDI"]},
- {id:"divDD",name:"Dela med decimaltal",gen:["divDD"]},
- {id:"mc",name:"Välj rätt svar",gen:["mc"]},
- {id:"mix",name:"Blandat",gen:["mulDD","mulDI","divDI","divDD","mc"]}
+ {id:"forklaring",name:"Förklaring",explore:true},
+ {id:"n1",name:"Nivå 1",gen:["l1tt","l1tt","l1it","l1di"]},
+ {id:"n2",name:"Nivå 2",gen:["l2th","l2bt","l2dt","l2dt","l2dh"]},
+ {id:"n3",name:"Nivå 3",gen:["l3dh","l3dh","l3dx","l3hh","l3miss","l3mc"]}
 ];
 
 var ROUND=10;
-var stars={};try{stars=JSON.parse(localStorage.getItem("m7-decimal-stars")||"{}")||{};}catch(e){stars={};}
-function saveStars(){try{localStorage.setItem("m7-decimal-stars",JSON.stringify(stars));}catch(e){}}
+var stars={};try{stars=JSON.parse(localStorage.getItem("m7-decimal3-stars")||"{}")||{};}catch(e){stars={};}
+function saveStars(){try{localStorage.setItem("m7-decimal3-stars",JSON.stringify(stars));}catch(e){}}
 var $=function(id){return document.getElementById(id);};
 var state={lv:LEVELS[0],i:0,score:0,streak:0,right:0,q:null,answered:false};
 function renderLevels(){
- var h="";LEVELS.forEach(function(l){var s=stars[l.id]||0;h+='<button class="lv" type="button" data-id="'+l.id+'" aria-pressed="'+(l===state.lv)+'">'+l.name+'<span class="st" aria-label="'+s+' av 3 stjärnor">'+"★★★".slice(0,s)+"☆☆☆".slice(0,3-s)+'</span></button>';});
+ var h="";LEVELS.forEach(function(l){var s=stars[l.id]||0;h+='<button class="lv" type="button" data-id="'+l.id+'" aria-pressed="'+(l===state.lv)+'">'+l.name+(l.explore?'':'<span class="st" aria-label="'+s+' av 3 stjärnor">'+"★★★".slice(0,s)+"☆☆☆".slice(0,3-s)+'</span>')+'</button>';});
  $("levels").innerHTML=h;
 }
 $("levels").addEventListener("click",function(e){var b=e.target.closest(".lv");if(!b)return;start(LEVELS.filter(function(x){return x.id===b.dataset.id;})[0]);});
-function start(lv){state.lv=lv;state.i=0;state.right=0;state.streak=0;renderLevels();nextQ();}
+function start(lv){state.lv=lv;state.i=0;state.right=0;state.streak=0;renderLevels();
+ if(lv.explore){document.querySelector(".hud").style.display="none";$("lbl").textContent=lv.name;$("qn").textContent="";EXPLORE($("body"),start);return;}
+ document.querySelector(".hud").style.display="";nextQ();}
 function hud(){$("score").textContent=state.score;$("streak").textContent=state.streak;$("prog").style.width=(state.i/ROUND*100)+"%";}
 var last="";
 function nextQ(){
@@ -166,13 +238,17 @@ function nextQ(){
  if(q.kind==="mc")q.choices=shuffle(q.choices.slice());
  state.q=q;state.answered=false;
  $("lbl").textContent=q.lbl;$("qn").textContent="Fråga "+(state.i+1)+" av "+ROUND;
- var h='<p class="q">'+q.q+'</p><div class="ex">'+q.ex+'</div>';
- if(q.kind==="input"){h+='<form class="ans" id="f" autocomplete="off"><input id="inp" inputmode="decimal" aria-label="Ditt svar" placeholder="Svar"><button class="btn tal" type="submit">Rätta</button></form>';}
- else{h+='<div class="choices">';q.choices.forEach(function(c,i){h+='<button class="ch" type="button" data-i="'+i+'">'+esc(c.t)+'</button>';});h+='</div>';}
+ var h='<p class="q">'+q.q+'</p>'+(q.vis?'<div class="vis">'+q.vis+'</div>':'')+(q.ex?'<div class="ex">'+q.ex+'</div>':'');
+ if(q.kind==="input"){h+='<form class="ans" id="f" autocomplete="off"><input id="inp" inputmode="decimal" aria-label="Ditt svar" placeholder="Svar">'+(q.unit?'<span class="unit">'+q.unit+'</span>':'')+'<button class="btn tal" type="submit">Rätta</button></form>';}
+ else if(q.kind==="multi"){h+='<p class="hint">Välj <b>alla</b> som stämmer.</p><div class="choices multi">';q.choices.forEach(function(c,i){h+='<button class="ch" type="button" aria-pressed="false" data-i="'+i+'"><span class="box"></span>'+(c.h||esc(c.t))+'</button>';});h+='</div><div class="ans"><button class="btn tal" type="button" id="mchk">Rätta</button></div>';}
+ else if(q.kind==="sci"){h+='<form class="ans sci" id="f" autocomplete="off"><input id="inp" inputmode="decimal" aria-label="Talet före gångertecknet" placeholder="tal"><span class="times">· 10</span><input id="inpe" class="exp" inputmode="text" aria-label="Exponent" placeholder="?"><button class="btn tal" type="submit">Rätta</button></form>';}
+ else{h+='<div class="choices">';q.choices.forEach(function(c,i){h+='<button class="ch" type="button" data-i="'+i+'">'+(c.h||esc(c.t))+'</button>';});h+='</div>';}
  h+='<div class="fb" id="fb" role="status" aria-live="polite"></div><button class="btn next" id="nx" type="button">Nästa fråga →</button>';
  $("body").innerHTML=h;hud();
- if(q.kind==="input"){var inp=$("inp");$("f").addEventListener("submit",function(e){e.preventDefault();check(inp.value);});setTimeout(function(){try{inp.focus({preventScroll:true});}catch(e){}},30);}
+ if(q.kind==="input"||q.kind==="sci"){var inp=$("inp");$("f").addEventListener("submit",function(e){e.preventDefault();if(q.kind==="sci")checkSci(inp.value,$("inpe").value);else check(inp.value);});setTimeout(function(){try{inp.focus({preventScroll:true});}catch(e){}},30);}
+ else if(q.kind==="multi"){$("body").querySelectorAll(".ch").forEach(function(b){b.addEventListener("click",function(){if(state.answered)return;b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")==="true"?"false":"true");});});$("mchk").addEventListener("click",checkMulti);}
  else{$("body").querySelectorAll(".ch").forEach(function(b){b.addEventListener("click",function(){checkMC(+b.dataset.i);});});}
+ if(q.mount)q.mount($("body"));
  $("nx").addEventListener("click",function(){state.i++;nextQ();});
 }
 function verdict(ok,extra){
@@ -190,6 +266,25 @@ function check(v){
  $("inp").disabled=true;$("f").querySelector("button").disabled=true;
  var ok=same(v,state.q.answer);
  verdict(ok,ok?"":"Rätt svar är <b>"+state.q.answer+"</b>. ");
+}
+function intv(s){s=String(s).replace(/[−–]/g,"-").replace(/\s+/g,"");return /^-?\d+$/.test(s)?parseInt(s,10):null;}
+function checkSci(mv,ev){
+ if(state.answered)return;var fb=$("fb"),m=canon(mv),e=intv(ev);
+ if(m===null||e===null){fb.className="fb show";fb.innerHTML="Fyll i båda rutorna, till exempel 4,5 och 6.";return;}
+ var A=state.q.answer,mn=Number(m.replace(",","."));
+ var same=Math.abs(mn*Math.pow(10,e)-Number(A.m.replace(",","."))*Math.pow(10,A.e))<1e-9*Math.abs(Number(A.m.replace(",","."))*Math.pow(10,A.e));
+ if(same&&!(mn>=1&&mn<10)){fb.className="fb show";fb.innerHTML="Det är lika mycket, men inte <b>grundpotensform</b>. Talet före · 10 ska vara minst 1 och mindre än 10. Ändra och rätta igen.";return;}
+ $("inp").disabled=true;$("inpe").disabled=true;$("f").querySelector("button").disabled=true;
+ var ok=m===canon(A.m)&&e===A.e;
+ verdict(ok,ok?"":"Rätt svar är <b>"+A.m+" · 10<sup>"+String(A.e).replace("-","−")+"</sup></b>. ");
+}
+function checkMulti(){
+ if(state.answered)return;var q=state.q,btns=$("body").querySelectorAll(".ch"),sel=[];btns.forEach(function(b,j){if(b.getAttribute("aria-pressed")==="true")sel.push(j);});
+ var fb=$("fb");if(!sel.length){fb.className="fb show";fb.innerHTML="Välj minst ett alternativ.";return;}
+ var miss=[],extra=[];q.choices.forEach(function(c,j){var on=sel.indexOf(j)>=0;if(c.ok&&!on)miss.push(c.t);if(!c.ok&&on)extra.push(c.t);});
+ btns.forEach(function(b,j){b.disabled=true;if(q.choices[j].ok)b.classList.add("ok");else if(sel.indexOf(j)>=0)b.classList.add("bad");});
+ $("mchk").disabled=true;var ok=!miss.length&&!extra.length;
+ verdict(ok,(miss.length?"Du missade: <b>"+miss.join(", ")+"</b>. ":"")+(extra.length?"Stämmer inte: <b>"+extra.join(", ")+"</b>. ":""));
 }
 function checkMC(i){
  if(state.answered)return;var q=state.q,ok=q.choices[i].ok;
