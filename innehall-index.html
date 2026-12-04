@@ -499,7 +499,14 @@ function parseNum(s){
   if(m&&+m[2]!==0)return parseInt(m[1],10)/parseInt(m[2],10);
   return NaN;
 }
-function numCheck(ans){return function(s){var v=parseNum(s);return isNaN(v)?null:Math.abs(v-ans)<1e-9;};}
+function calcNum(s){
+  s=clean(s).replace(/(kr|cm²|cm2|dm²|dm2|m²|m2|mm²|mm2|cm³|cm3|dm³|dm3|liter|l|cm|dm|m|°|grader)$/,"").trim();
+  s=s.replace(/(\d) (?=\d{3}\b)/g,"$1").replace(/·|×|\*|(?<=[\d)\s])x(?=[\s\d(])/g,"*").replace(/:/g,"/").replace(/,/g,".").replace(/\^/g,"**").replace(/²/g,"**2").replace(/³/g,"**3").replace(/\s+/g,"");
+  if(!/^[0-9.+\-*/()]+$/.test(s)||!/\d[)]*(\*\*|[+\-*/])[(]*-?\d/.test(s)||/\*{3,}|\.\d*\./.test(s))return NaN;
+  s=s.replace(/(\d)\(/g,"$1*(").replace(/\)(\d|\()/g,")*$1");
+  try{var v=new Function("return ("+s+");")();return typeof v==="number"&&isFinite(v)?v:NaN;}catch(e){return NaN;}
+}
+function numCheck(ans){return function(s){var v=parseNum(s);if(isNaN(v)&&cur&&cur.area==="g")v=calcNum(s);return isNaN(v)?null:Math.abs(v-ans)<1e-6;};}
 function exprFn(s){
   s=clean(s).replace(/·|\*|×/g,"*").replace(/,/g,".").replace(/ /g,"");
   if(!/^[0-9x+\-*/().]+$/.test(s)||!/x/.test(s))return null;
