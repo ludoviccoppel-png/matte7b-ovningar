@@ -89,6 +89,7 @@ td.c,th.c{text-align:center}
 .start-sol{margin-top:10px;background:var(--paper);border:1.5px dashed var(--line);border-radius:10px;padding:10px 14px;line-height:1.7}
 .start-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
 .start-more{margin-left:auto;color:var(--muted);font-size:14px}
+.su-enter{display:block;margin-top:6px;color:var(--muted,#56627f)}.su-enter kbd{font:700 12px inherit;border:1.5px solid currentColor;border-bottom-width:3px;border-radius:5px;padding:0 5px}
 </style>
 </head>
 <body>
@@ -614,14 +615,14 @@ function(){var x=r(15,60),d=pick([10,15,20,25,30]);var s=2*x+d;var who=pick([["A
   return{area:"a",topic:"Algebra · Problemlösning",link:"#problem",q:who[0]+" har x kr. "+who[1]+" har "+d+" kr mer än "+who[0]+". Tillsammans har de "+s+" kr. Hur mycket har "+who[0]+"?",check:numCheck(x),unit:"kr",
   sol:"x + (x + "+d+") = "+s+" ger 2x + "+d+" = "+s+", 2x = "+(s-d)+" och x = "+x+". "+who[0]+" har "+x+" kr och "+who[1]+" "+(x+d)+" kr."};}
 ];
-var cur,tries,done,last=-1;
+var cur,tries,done,last=-1,solShown=false;
 var $=function(id){return document.getElementById(id);};
 function fb(cls,txt){var e=$("su-fb");e.className="start-fb "+cls;e.textContent=txt;e.hidden=false;}
-function showSol(){var e=$("su-sol");e.innerHTML="<b>Lösning:</b> "+cur.sol;e.hidden=false;$("su-show").hidden=true;}
+function showSol(){var e=$("su-sol");e.innerHTML="<b>Lösning:</b> "+cur.sol+'<br><small class="su-enter">Tryck <kbd>Enter</kbd> för nästa uppgift.</small>';e.hidden=false;$("su-show").hidden=true;solShown=true;}
 function finish(ok){done=true;if(ok){fb("ok",pick(["Snyggt, rätt!","Helt rätt!","Rätt svar, bra jobbat!"]));showSol();}}
 function newTask(){
   var i;do{i=Math.floor(Math.random()*T.length);}while(i===last&&T.length>1);last=i;
-  cur=T[i]();tries=0;done=false;
+  cur=T[i]();tries=0;done=false;solShown=false;
   var tp=$("su-topic");tp.textContent=cur.topic;tp.className="start-topic "+cur.area;
   $("su-q").textContent=cur.q;
   $("su-fb").hidden=true;$("su-sol").hidden=true;$("su-show").hidden=true;
@@ -649,7 +650,14 @@ function newTask(){
   }
 }
 $("su-show").onclick=showSol;
-$("su-new").onclick=newTask;
+$("su-new").onclick=function(){newTask();focusAns();};
+function focusAns(){var el=$("su-answer").querySelector("input,button");if(el)try{el.focus({preventScroll:true});}catch(e){}}
+document.addEventListener("keydown",function(e){
+  if(e.key!=="Enter"||e.isComposing)return;
+  if(!(done||solShown))return;
+  var t=e.target;if(t&&t.tagName==="INPUT"&&!t.disabled&&!done)return;
+  e.preventDefault();newTask();focusAns();
+});
 newTask();
 })();
 </script>
