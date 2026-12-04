@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f5f7fb;--grid:#dfe6f2;--card:#ffffff;--ink:#18223d;--muted:#56627f;--marker:#ffe24d;--line:#cdd6e8;--display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;--body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:15px/1.5 var(--body);color:var(--ink);background:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px}
+.wrap{max-width:900px;margin:0 auto;padding:28px 16px 56px;display:flex;flex-direction:column;gap:22px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(34px,7vw,52px);line-height:1;margin:0;letter-spacing:-.02em}
+h1 mark{background:linear-gradient(transparent 55%,var(--marker) 55%,var(--marker) 92%,transparent 92%);color:inherit;padding:0 .1em}
+.sub{color:var(--muted);margin:6px 0 0}
+.toc{display:flex;gap:8px;flex-wrap:wrap}
+.toc a{font-family:var(--display);font-weight:700;font-size:14px;text-decoration:none;background:var(--card);border:1.5px solid;border-radius:999px;padding:6px 14px}
+.area{display:flex;align-items:center;gap:14px;border-radius:16px;padding:16px 20px;color:#fff}
+.area h2{font-family:var(--display);font-weight:800;font-size:30px;margin:0;letter-spacing:-.01em}
+.area p{margin:2px 0 0;opacity:.92}
+.area .ic{display:grid;place-items:center;width:52px;height:52px;border-radius:12px;background:rgba(255,255,255,.18);font-family:var(--display);font-weight:800;font-size:22px;flex:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:12px}
+.pdf{display:flex;flex-direction:column;gap:4px;background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:14px 16px;color:var(--ink);text-decoration:none;box-shadow:4px 4px 0 var(--c)}
+.pdf:hover{transform:translate(-1px,-1px);box-shadow:6px 6px 0 var(--c)}
+.pdf b{font-size:17px;line-height:1.25}
+.pdf .lvl{align-self:flex-start;font-size:12px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 12%,#fff);border-radius:999px;padding:2px 10px}
+.pdf .meta{font-size:13px;color:var(--muted);margin-top:auto}
+.note{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 16px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>Häften <mark>(PDF)</mark></h1><p class="sub">Arbetsblad, diagnoser och rika problem att skriva ut eller öppna på datorn. Klicka på ett häfte så öppnas det i en ny flik.</p></header>
+<nav class="toc"><a href="#s1" style="border-color:#1f4fd1;color:#1f4fd1">Repetition</a><a href="#s2" style="border-color:#17824a;color:#17824a">Diagnoser</a><a href="#s3" style="border-color:#6a3fc8;color:#6a3fc8">Rika problem</a><a href="#s4" style="border-color:#c2410c;color:#c2410c">På andra språk</a></nav>
+<section id="s1"><div class="area" style="background:#1f4fd1"><div class="ic">11</div><div><h2>Repetition</h2><p>Repetitionshäften med teori, övningar, problemlösning och facit sist.</p></div></div>
+<div class="grid"><a class="pdf" href="haften/Repetition_ak7_tal_primtal_delbarhet_avrundning.pdf" target="_blank" rel="noopener" style="--c:#1f4fd1">
+<span class="lvl">Åk 7</span><b dir="auto">Tal: 10/100/1000, primtal, delbarhet, avrundning</b><span class="meta">PDF · 8 sidor</span></a><a class="pdf" href="haften/Geometri_ak7.pdf" target="_blank" rel="noopener" style="--c:#1f4fd1">
+<span class="lvl">Åk 7</span><b dir="auto">Geometri: vinklar, area, rätblock, enheter</b><span class="meta">PDF · 7 sidor</span></a><a class="pdf" href="haften/Algebra_ak7_E.pdf" target="_blank" rel="noopener" style="--c:#1f4fd1">
+<span class="lvl">Åk 7 · E</span><b dir="auto">Algebra: uttryck, förenkla, ekvationer</b><span class="meta">PDF · 5 sidor</span></a><a class="pdf" href="haften/Monster_ak7_E.pdf" target="_blank" rel="noopener" style="--c:#1f4fd1">
+<span class="lvl">Åk 7 · E</span><b dir="auto">Mönster och talföljder</b><span class="meta">PDF · 5 sidor</span></a><a class="pdf" href="haften/Monster_ak7_CA.pdf" target="_blank" rel="noopener" style="--c:#1f4fd1">
+<span class="lvl">Åk 7 · C–A</span><b dir="auto">Mönster och talföljder – utmaning</b><span class="meta">PDF · 5 sidor</span></a><a class="pdf" href="haften/Repetition_ak8_brak_negativa_decimaltal.pdf" target="_blank" rel="noopener" style="--c:#1f4fd1">
+<span class="lvl">Åk 8</span><b dir="auto">Bråk, negativa tal och decimaltal</b><span class="meta">PDF · 7 sidor</span></a><a class="pdf" href="haften/Multiplikation_decimaltal_E.pdf" target="_blank" rel="noopener" style="--c:#1f4fd1">
+<span class="lvl">Åk 7–8 · E</span><b dir="auto">Multiplikation med decimaltal</b><span class="meta">PDF · 5 sidor</span></a><a class="pdf" href="haften/Geometri_ak8.pdf" target="_blank" rel="noopener" style="--c:#1f4fd1">
+<span class="lvl">Åk 8 · E</span><b dir="auto">Geometri: vinklar, area, cirkel, volym</b><span class="meta">PDF · 7 sidor</span></a><a class="pdf" href="haften/Geometri_ak8_CA.pdf" target="_blank" rel="noopener" style="--c:#1f4fd1">
+<span class="lvl">Åk 8 · C–A</span><b dir="auto">Geometri – svårare version</b><span class="meta">PDF · 7 sidor</span></a><a class="pdf" href="haften/Algebra_ak8_E.pdf" target="_blank" rel="noopener" style="--c:#1f4fd1">
+<span class="lvl">Åk 8 · E</span><b dir="auto">Algebra: negativa tal, parenteser, ekvationer</b><span class="meta">PDF · 5 sidor</span></a><a class="pdf" href="haften/Brak_ak9_E.pdf" target="_blank" rel="noopener" style="--c:#1f4fd1">
+<span class="lvl">Åk 9 · E</span><b dir="auto">Bråk – alla räknesätt och problemlösning</b><span class="meta">PDF · 6 sidor</span></a></div></section><section id="s2"><div class="area" style="background:#17824a"><div class="ic">4</div><div><h2>Diagnoser</h2><p>Elevversioner (utan facit). Skriv ut dubbelsidigt: Tal på framsidan, Geometri på baksidan.</p></div></div>
+<div class="grid"><a class="pdf" href="haften/Diagnos_7B_tal_geometri_elev.pdf" target="_blank" rel="noopener" style="--c:#17824a">
+<span class="lvl">Åk 7 · version A</span><b dir="auto">Diagnos 7B – tal och geometri</b><span class="meta">PDF · 2 sidor</span></a><a class="pdf" href="haften/Diagnos_7B_version_B_elev.pdf" target="_blank" rel="noopener" style="--c:#17824a">
+<span class="lvl">Åk 7 · version B</span><b dir="auto">Diagnos 7B – tal och geometri</b><span class="meta">PDF · 2 sidor</span></a><a class="pdf" href="haften/Diagnos_8A_tal_geometri_elev.pdf" target="_blank" rel="noopener" style="--c:#17824a">
+<span class="lvl">Åk 8 · version 1</span><b dir="auto">Diagnos 8A – tal och geometri</b><span class="meta">PDF · 2 sidor</span></a><a class="pdf" href="haften/Diagnos_8A_version_2_elev.pdf" target="_blank" rel="noopener" style="--c:#17824a">
+<span class="lvl">Åk 8 · version 2</span><b dir="auto">Diagnos 8A – tal och geometri</b><span class="meta">PDF · 2 sidor</span></a></div></section><section id="s3"><div class="area" style="background:#6a3fc8"><div class="ic">1</div><div><h2>Rika problem</h2><p>För tänkande klassrum – arbeta i grupp vid tavlan.</p></div></div>
+<div class="grid"><a class="pdf" href="haften/Rikt_problem_monster_poolen_elev.pdf" target="_blank" rel="noopener" style="--c:#6a3fc8">
+<span class="lvl">Åk 7–9 · mönster</span><b dir="auto">Plattorna runt poolen – problemkort och utvidgningar</b><span class="meta">PDF · 3 sidor</span></a></div></section><section id="s4"><div class="area" style="background:#c2410c"><div class="ic">4</div><div><h2>På andra språk</h2><p>Samma innehåll på spanska och persiska. Matematiken skrivs som i svensk skola.</p></div></div>
+<div class="grid"><a class="pdf" href="haften/Multiplicacion_decimales_E_espanol.pdf" target="_blank" rel="noopener" style="--c:#c2410c">
+<span class="lvl">Spanska · E</span><b dir="auto">Multiplicación con decimales (arbetsblad)</b><span class="meta">PDF · 5 sidor</span></a><a class="pdf" href="haften/Tarjetas_multiplicacion_decimales_espanol.pdf" target="_blank" rel="noopener" style="--c:#c2410c">
+<span class="lvl">Spanska</span><b dir="auto">Tarjetas – multiplicación con decimales (flashcards)</b><span class="meta">PDF · 24 kort</span></a><a class="pdf" href="haften/Zarb_adad_ashari_E_farsi.pdf" target="_blank" rel="noopener" style="--c:#c2410c">
+<span class="lvl">Persiska · E</span><b dir="auto">ضرب اعداد اعشاری (arbetsblad)</b><span class="meta">PDF · 5 sidor</span></a><a class="pdf" href="haften/Kart_zarb_adad_ashari_farsi.pdf" target="_blank" rel="noopener" style="--c:#c2410c">
+<span class="lvl">Persiska</span><b dir="auto">کارت‌های ضرب اعداد اعشاری (flashcards)</b><span class="meta">PDF · 24 kort</span></a></div></section>
+<p class="note">Tips: De flesta häften har facit på sista sidan – försök själv först! Skriv ut dubbelsidigt när det står så på häftet.</p>
+</div>
+</body>
+</html>
