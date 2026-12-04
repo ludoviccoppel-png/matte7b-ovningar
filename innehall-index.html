@@ -534,9 +534,6 @@ function(){var a=r(12,999)/100,k=pick([10,100,1000]),mul=Math.random()<.5;var an
 function(){var a=r(11,99)/10,b=r(101,999)/100;var ans=round(a+b,2);
   return{area:"t",topic:"Tal · Räkna med decimaltal",link:"#decimaltal",q:sv(a)+" + "+sv(b)+" = ?",check:numCheck(ans),
   sol:"Ställ upp så att decimaltecknen hamnar under varandra och fyll ut med nollor: "+sv(a)+"0 + "+sv(b)+" = "+sv(ans)};},
-function(){var a=r(2,9),b=r(2,9);var ans=round(a*b/100,2);
-  return{area:"t",topic:"Tal · Räkna med decimaltal",link:"#decimaltal",q:"0,"+a+" · 0,"+b+" = ?",check:numCheck(ans),
-  sol:"Räkna utan decimaltecken: "+a+" · "+b+" = "+(a*b)+". Faktorerna har en decimal var, alltså två decimaler i svaret: "+sv(ans)};},
 function(){var x=r(10000,99999)/1000,lvl=pick([["heltal",0],["tiondelar",1],["hundradelar",2]]);var ans=round(x,lvl[1]);
   return{area:"t",topic:"Tal · Avrundning",link:"#avrundning",q:"Avrunda "+sv(x)+" till "+lvl[0]+".",check:numCheck(ans),
   sol:"Titta på siffran direkt efter den position du avrundar till. 0–4 avrundar nedåt, 5–9 uppåt. "+sv(x)+" ≈ "+sv(ans)};},
@@ -558,9 +555,6 @@ function(){var b=r(2,5),e=b>3?r(2,3):r(2,4);var ans=Math.pow(b,e);var sup={2:"²
   sol:b+sup+" = "+Array(e+1).join(b+" · ").slice(0,-3)+" = "+ans+". Inte "+b+" · "+e+"!"};},
 function(){var a=r(2,6),b=r(2,4);var ans=a*a+b*b*b;
   return{area:"t",topic:"Tal · Potenser",link:"#potenser",q:"Beräkna "+a+"² + "+b+"³.",check:numCheck(ans),sol:"Potenserna först: "+(a*a)+" + "+(b*b*b)+" = "+ans};},
-function(){var e=r(2,6),a=r(11,99)/10;var ans=round(a*Math.pow(10,e),4);var sup={2:"²",3:"³",4:"⁴",5:"⁵",6:"⁶"}[e];
-  return{area:"t",topic:"Tal · Tiopotenser",link:"#potenser",q:"Skriv "+sv(a)+" · 10"+sup+" som ett vanligt tal.",check:numCheck(ans),
-  sol:"10"+sup+" = "+sv(Math.pow(10,e))+". "+sv(a)+" · "+sv(Math.pow(10,e))+" = "+sv(ans)};},
 function(){var a=r(25,80),b=r(25,80);var c=180-a-b;
   return{area:"g",topic:"Geometri · Vinkelsumman i en triangel",link:"#vinklar",q:"En triangel har vinklarna "+a+"° och "+b+"°. Hur stor är den tredje vinkeln?",check:numCheck(c),unit:"°",
   sol:"Vinkelsumman är 180°. 180° − "+a+"° − "+b+"° = "+c+"°"};},
@@ -618,19 +612,7 @@ function(){var a=r(2,9),x=r(2,12),b=r(1,15);var c=a*x+b;
   sol:"Subtrahera "+b+": "+a+"x = "+(c-b)+". Dividera med "+a+": x = "+x+". Kontroll: "+a+" · "+x+" + "+b+" = "+c+"."};},
 function(){var x=r(15,60),d=pick([10,15,20,25,30]);var s=2*x+d;var who=pick([["Ali","Sara"],["Elsa","Noah"],["Liam","Maja"]]);
   return{area:"a",topic:"Algebra · Problemlösning",link:"#problem",q:who[0]+" har x kr. "+who[1]+" har "+d+" kr mer än "+who[0]+". Tillsammans har de "+s+" kr. Hur mycket har "+who[0]+"?",check:numCheck(x),unit:"kr",
-  sol:"x + (x + "+d+") = "+s+" ger 2x + "+d+" = "+s+", 2x = "+(s-d)+" och x = "+x+". "+who[0]+" har "+x+" kr och "+who[1]+" "+(x+d)+" kr."};},
-function(){var n=pick([5,7,8,9,11]),a=r(1,n-2),b=r(1,n-1-a);
-  return{area:"b",topic:"Bråk · Lika nämnare",link:"brakfabriken.html",ext:true,q:a+"/"+n+" + "+b+"/"+n+" = ?",check:numCheck((a+b)/n),
-  sol:"Bitarna är redan lika stora. Lägg ihop täljarna: "+a+" + "+b+" = "+(a+b)+". Svar: "+(a+b)+"/"+n+(gcd(a+b,n)>1?" = "+frac(a+b,n):"")};},
-function(){var d=pick([2,3,4,5]),k=pick([2,3]),D=d*k;var a=1,b=r(1,D-k-1);if(b<1)b=1;
-  return{area:"b",topic:"Bråk · En nämnare ryms i den andra",link:"brakfabriken.html",ext:true,q:a+"/"+d+" + "+b+"/"+D+" = ?",check:numCheck(a/d+b/D),
-  sol:"Förläng "+a+"/"+d+" med "+k+": "+(a*k)+"/"+D+". Sedan "+(a*k)+"/"+D+" + "+b+"/"+D+" = "+(a*k+b)+"/"+D+(gcd(a*k+b,D)>1?" = "+frac(a*k+b,D):"")};},
-function(){var p=pick([[2,3],[3,4],[2,5],[4,5],[3,5]]);var D=p[0]*p[1];var num=p[1]+p[0];
-  return{area:"b",topic:"Bråk · Olika nämnare",link:"brakfabriken.html",ext:true,q:"1/"+p[0]+" + 1/"+p[1]+" = ?",check:numCheck(1/p[0]+1/p[1]),
-  sol:"Gemensam nämnare "+D+": "+p[1]+"/"+D+" + "+p[0]+"/"+D+" = "+num+"/"+D+(gcd(num,D)>1?" = "+frac(num,D):"")};},
-function(){var d=pick([4,5,6,8]),h=r(2,4),a=r(1,d-2),b=r(a+1,d-1);var val=h+a/d-b/d;var n=Math.round(val*d);
-  return{area:"b",topic:"Bråk · Blandad form",link:"brakfabriken.html",ext:true,q:h+" "+a+"/"+d+" − "+b+"/"+d+" = ?",check:numCheck(val),
-  sol:"Växla en hel till "+d+"/"+d+": "+h+" "+a+"/"+d+" = "+(h-1)+" "+(a+d)+"/"+d+". Sedan "+(a+d)+"/"+d+" − "+b+"/"+d+" = "+(a+d-b)+"/"+d+". Svar: "+frac(n,d)};}
+  sol:"x + (x + "+d+") = "+s+" ger 2x + "+d+" = "+s+", 2x = "+(s-d)+" och x = "+x+". "+who[0]+" har "+x+" kr och "+who[1]+" "+(x+d)+" kr."};}
 ];
 var cur,tries,done,last=-1;
 var $=function(id){return document.getElementById(id);};
