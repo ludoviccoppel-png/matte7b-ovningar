@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Primtalsjakten – programmera primtal i Python</title>
+<style>
+.s-h1 small{font-size:.45em;color:var(--s-muted);font-weight:700;letter-spacing:0}
+.status{display:inline-flex;align-items:center;gap:8px;font:700 13px var(--s-display);background:#fff;border:1.5px solid var(--s-line);border-radius:999px;padding:5px 12px;margin-top:10px}
+.status i{width:10px;height:10px;border-radius:50%;background:#e0a100;display:inline-block}
+.status.ok i{background:var(--s-good)}.status.bad i{background:var(--s-bad)}
+.how{background:#fff;border:1.5px solid var(--s-line);border-radius:12px;padding:10px 14px;margin:14px 0;font-size:14.5px;color:var(--s-ink)}
+.how p{margin:0 0 4px}.how p:last-child{margin:0}
+kbd{font:700 12px ui-monospace,Consolas,monospace;border:1.5px solid var(--s-ink);border-bottom-width:3px;border-radius:5px;padding:0 5px;background:#fff}
+.part{font:800 24px var(--s-display);margin:28px 0 8px;color:var(--s-ink)}
+.part span{color:var(--s-acc)}
+.seq{display:flex;flex-wrap:wrap;align-items:flex-end;gap:0;margin:10px 0 4px;font-family:var(--s-display)}
+.seq .n{font:800 22px var(--s-display);background:var(--s-acc-soft);border:2px solid var(--s-acc);border-radius:10px;min-width:44px;text-align:center;padding:4px 8px}
+.seq .d{display:flex;flex-direction:column;align-items:center;min-width:44px;padding:0 2px;font:700 14px var(--s-display);color:var(--s-acc)}
+.seq .d svg{display:block}
+.theory p{margin:6px 0;font-size:15px}
+.formula{font:600 18px "STIX Two Text",Georgia,serif;background:#fffbe0;border:1.5px dashed #d8b400;border-radius:10px;padding:6px 12px;display:inline-block;margin:4px 0}
+.task{margin:14px 0}
+.task .s-body>p{margin:0 0 8px;font-size:15px}
+.ed{width:100%;box-sizing:border-box;min-height:150px;resize:vertical;font:14.5px/1.5 ui-monospace,"Cascadia Mono",Consolas,"Courier New",monospace;tab-size:4;background:#18223d;color:#f5f7fb;border:0;border-radius:10px;padding:12px 14px;white-space:pre;overflow:auto;caret-color:#ffe24d}
+.ed:focus{outline:3px solid var(--s-marker);outline-offset:1px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0;align-items:center}
+.s-btn{font-size:14px;padding:7px 14px}
+.s-btn:disabled{opacity:.5;cursor:default}
+.s-btn.run{background:var(--s-ink);color:#fff}
+.s-btn.ghost{border-color:var(--s-line)}
+.out{margin:10px 0 0;background:#0f1730;color:#d8f5d0;font:14px/1.45 ui-monospace,Consolas,monospace;border-radius:10px;padding:10px 14px;white-space:pre-wrap;max-height:260px;overflow:auto;min-height:1.4em}
+.out .e{color:#ffb4a8}
+.out .m{color:#9aa6c7;font-style:italic}
+.res{margin:10px 0 0;border-radius:10px;padding:9px 14px;font-size:15px;font-weight:700}
+.res.ok{background:var(--s-good-soft);color:var(--s-good);border:1.5px solid var(--s-good)}
+.res.no{background:#fde8e6;color:var(--s-bad);border:1.5px solid var(--s-bad)}
+.hint,.sol{margin:10px 0 0;background:var(--s-acc-soft);border-left:5px solid var(--s-acc);border-radius:8px;padding:8px 12px;font-size:14.5px}
+.sol pre{margin:6px 0 0;font:14px/1.45 ui-monospace,Consolas,monospace;white-space:pre-wrap}
+.done-badge{font:800 12px var(--s-display);background:var(--s-good);color:#fff;border-radius:999px;padding:3px 10px;display:none}
+.task.done .done-badge{display:inline-block}
+.prog{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 0}
+.prog a{font:800 13px var(--s-display);text-decoration:none;color:var(--s-ink);background:#fff;border:1.5px solid var(--s-line);border-radius:999px;padding:4px 11px}
+.prog a.ok{background:var(--s-good);border-color:var(--s-good);color:#fff}
+pre.code{background:#18223d;color:#f5f7fb;font:14.5px/1.5 ui-monospace,Consolas,monospace;border-radius:10px;padding:10px 14px;margin:6px 0 10px;white-space:pre;overflow:auto}
+.pts{margin:4px 0;padding-left:20px;font-size:15px}.pts li{margin:3px 0}
+.diff-note{font-size:14px;color:var(--s-muted)}
+
+/* ===== Matte 7B skin ===== */
+:root{--s-paper:#f5f7fb;--s-grid:#dfe6f2;--s-ink:#18223d;--s-muted:#56627f;--s-line:#cdd6e8;--s-marker:#ffe24d;--s-acc:#1f4fd1;--s-acc-soft:#e6edfd;--s-good:#17824a;--s-good-soft:#e2f4e8;--s-bad:#c2352b;--s-bad-soft:#fbe7e4;
+ --s-display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;--s-body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif}
+html,body{background-color:var(--s-paper)!important;background-image:linear-gradient(var(--s-grid) 1px,transparent 1px),linear-gradient(90deg,var(--s-grid) 1px,transparent 1px)!important;background-size:22px 22px!important;color:var(--s-ink)}
+body{font-family:var(--s-body);font-size:15px;line-height:1.45}
+.s-wrap{max-width:900px;margin:0 auto;padding:22px 14px 40px}
+.s-h1{font-family:var(--s-display);font-weight:800;font-size:clamp(30px,6vw,46px);line-height:1;margin:0;letter-spacing:-.02em;color:var(--s-ink)}
+.s-h1 mark{background:linear-gradient(transparent 55%,var(--s-marker) 55%,var(--s-marker) 92%,transparent 92%);color:inherit;padding:0 .1em}
+.s-sub{color:var(--s-muted);margin:6px 0 0;font-size:15px;font-family:var(--s-body)}
+.s-head{margin-bottom:14px}
+.s-pills{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 12px}
+.s-pill{font:700 14px var(--s-display);border:1.5px solid var(--s-line);background:#fff;border-radius:999px;padding:7px 14px;cursor:pointer;color:var(--s-ink);text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.s-pill[aria-pressed="true"],.s-pill.on{background:var(--s-acc);border-color:var(--s-acc);color:#fff}
+.s-card{background:#fff;border:2px solid var(--s-ink);border-radius:16px;overflow:hidden}
+.s-task{background:var(--s-ink);color:#fff;padding:10px 16px;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.s-task .s-lbl{font:700 12px var(--s-display);letter-spacing:.08em;text-transform:uppercase;color:#c9cfee}
+.s-body{padding:16px 18px 18px}
+.s-theory{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.s-theory>div{background:#fff;border:1.5px solid var(--s-line);border-left:5px solid var(--s-acc);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--s-ink)}
+.s-theory h3{font:800 15px var(--s-display);margin:0 0 4px;color:var(--s-acc)}
+.s-theory p{margin:0}
+.s-btn{font:700 15px var(--s-display);border-radius:12px;padding:9px 16px;cursor:pointer;border:2px solid var(--s-ink);background:#fff;color:var(--s-ink)}
+.s-btn.acc{background:var(--s-acc);border-color:var(--s-acc);color:#fff}
+.s-hud{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.s-hud .s-stat{background:#fff;border:1.5px solid var(--s-line);border-radius:999px;padding:5px 12px;font:700 14px var(--s-display)}
+.s-hud .s-stat b{color:var(--s-acc)}
+
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:wght@600;700;800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="s-wrap">
+<header class="s-head">
+<h1 class="s-h1">Primtals<mark>koden</mark></h1>
+<p class="s-sub">Programmera i Python. Du lär dig while-loopen och if-satsen och bygger steg för steg en algoritm som avgör om ett tal är ett primtal.</p>
+<div class="status" id="status" role="status"><i></i><span>Python laddas …</span></div>
+<nav class="prog" id="prog" aria-label="Uppgifter"></nav>
+</header>
+
+<div class="how">
+<p><b>Så gör du:</b> Skriv koden i den mörka rutan. <b>▶ Kör</b> (eller <kbd>Ctrl</kbd> + <kbd>Enter</kbd>) visar vad programmet skriver ut. <b>✓ Rätta</b> kontrollerar om uppgiften är löst.</p>
+<p><kbd>Tab</kbd> ger 4 mellanslag. Raderna inuti <code>while</code> och <code>if</code> ska ha indrag. Din kod sparas i webbläsaren.</p>
+</div>
+
+<h2 class="part">Del 1 · <span>while-loopen</span></h2>
+<div class="s-card"><div class="s-task"><span class="s-lbl">Teori</span></div><div class="s-body theory">
+<p>En <b>while-loop</b> upprepar kod <b>så länge</b> ett villkor är sant.</p>
+<pre class="code">tal = 1
+while tal &lt;= 5:
+    print(tal)
+    tal = tal + 1</pre>
+<ul class="pts">
+<li><code>while tal &lt;= 5:</code> – loopen körs så länge tal är mindre än eller lika med 5. Glöm inte kolon!</li>
+<li>Raderna med <b>indrag</b> (4 mellanslag) upprepas.</li>
+<li><code>tal = tal + 1</code> ändrar tal i varje varv. Utan den raden blir villkoret aldrig falskt – en <b>oändlig loop</b>.</li>
+</ul>
+<p>Jämförelser: <code>&lt;</code> mindre än, <code>&lt;=</code> mindre än eller lika med, <code>&gt;</code> större än, <code>&gt;=</code> större än eller lika med.</p>
+<p class="diff-note">for-loopen passar när du vet hur många varv det ska bli. while-loopen passar när du inte vet det i förväg.</p>
+</div></div>
+<div id="part0"></div>
+
+<h2 class="part">Del 2 · <span>Rest och if-sats</span></h2>
+<div class="s-card"><div class="s-task"><span class="s-lbl">Teori</span></div><div class="s-body theory">
+<p><code>%</code> ger <b>resten</b> vid division. 17 % 5 = 2, eftersom 17 = 3 · 5 + 2. Om resten är 0 är talet <b>delbart</b>: 12 % 4 = 0, så 4 delar 12.</p>
+<p>En <b>if-sats</b> gör något bara om villkoret är sant. <code>else</code> gör något annat om det är falskt.</p>
+<pre class="code">if tal % 2 == 0:
+    print("jämnt")
+else:
+    print("udda")</pre>
+<p><code>==</code> betyder ”är lika med” och används när man jämför. Ett ensamt <code>=</code> ger en variabel ett värde.</p>
+</div></div>
+<div id="part1"></div>
+
+<h2 class="part">Del 3 · <span>Är det ett primtal?</span></h2>
+<div class="s-card"><div class="s-task"><span class="s-lbl">Teori</span></div><div class="s-body theory">
+<p>Ett <b>primtal</b> är ett heltal större än 1 som bara är delbart med 1 och sig självt. 2, 3, 5, 7, 11 och 13 är primtal. 1 är inte ett primtal.</p>
+<p>Vi bygger en <b>algoritm</b> i tre steg. Varje steg ger samma svar, men går snabbare:</p>
+<ol class="pts" style="padding-left:22px">
+<li><b>Räkna alla delare.</b> Exakt 2 delare betyder primtal.</li>
+<li><b>Stanna vid första delaren.</b> Hittar vi en delare mellan 2 och tal − 1 är det inte ett primtal.</li>
+<li><b>Stanna vid roten.</b> Det räcker att testa d så länge d · d ≤ tal.</li>
+</ol>
+<p class="diff-note">När du trycker på Rätta testar sidan ditt program med många olika tal genom att byta ut talet på första raden.</p>
+</div></div>
+<div id="part2"></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var PYV="0.26.4",CDN="https://cdn.jsdelivr.net/pyodide/v"+PYV+"/full/";
+var DRIVER="import sys, io, json, traceback, math\n\ndef _num(s):\n    s = s.strip().replace(\",\", \".\")\n    try:\n        v = float(s)\n        return int(v) if v == int(v) else v\n    except ValueError:\n        return None\n\ndef _lines(out):\n    vals = []\n    for line in out.splitlines():\n        nums = [v for v in (_num(p) for p in line.replace(\",\", \" \").split()) if v is not None]\n        if nums:\n            vals.append(nums[-1])\n    return vals\n\ndef _seq_print(expected, name, t0=False):\n    def chk(ns, out):\n        got = _lines(out)\n        if not got:\n            return False, \"Programmet skrev inte ut n\u00e5gra tal. Anv\u00e4nd print() inuti loopen.\"\n        if got == expected:\n            return True, \"R\u00e4tt! Ditt program skriver ut \" + name + \".\"\n        d = expected[1] - expected[0]\n        if len(got) > 1 and got[0] == expected[1]:\n            return False, \"F\u00f6rsta talet blev %s, men ska vara %s. Skriv ut talet (print) innan du l\u00e4gger till \u00f6kningen.\" % (_fmt(got[0]), _fmt(expected[0]))\n        for i, (g, e) in enumerate(zip(got, expected)):\n            if g != e:\n                return False, \"Tal nummer %d blev %s men ska vara %s. Kolla \u00f6kningen och startv\u00e4rdet.\" % (i + 1, _fmt(g), _fmt(e))\n        return False, \"Du skrev ut %d tal, men det ska vara %d. \u00c4ndra talen i range().\" % (len(got), len(expected))\n    return chk\n\ndef _formula_check(okning, tal_0, count, first):\n    def chk(ns, out):\n        rows = []\n        for line in out.splitlines():\n            nums = [v for v in (_num(p) for p in line.replace(\",\", \" \").split()) if v is not None]\n            if nums:\n                rows.append(nums)\n        if not rows:\n            return False, \"Programmet skrev inte ut n\u00e5got. Skriv print(n, tal, formel) i loopen.\"\n        if any(len(r) < 3 for r in rows):\n            return False, \"Varje rad ska visa tre tal: n, talet fr\u00e5n loopen och talet fr\u00e5n formeln. Skriv print(n, tal, formel).\"\n        if len(rows) != count:\n            return False, \"Du skrev ut %d rader, men det ska vara %d.\" % (len(rows), count)\n        for i, r in enumerate(rows):\n            n = i + 1\n            want = okning * n + tal_0\n            if r[-2] != want:\n                return False, \"P\u00e5 rad %d blev talet fr\u00e5n loopen %s men ska vara %s. Kolla start och \u00f6kning.\" % (n, _fmt(r[-2]), want)\n            if r[-1] != want:\n                if r[-1] - want == okning:\n                    return False, \"Formeln ger %s p\u00e5 rad %d, ett steg f\u00f6r mycket. tal_0 \u00e4r talet F\u00d6RE det f\u00f6rsta: %d \u2212 %d = %d.\" % (_fmt(r[-1]), n, first, okning, tal_0)\n                return False, \"P\u00e5 rad %d ger formeln %s men loopen %s. Kolla \u00f6kningen och tal_0 i formeln.\" % (n, _fmt(r[-1]), want)\n        return True, \"R\u00e4tt! Loopen och formeln ger samma tal p\u00e5 alla rader. Formeln tal = %d \u00b7 n + %d st\u00e4mmer.\" % (okning, tal_0)\n    return chk\n\ndef _fmt(v):\n    if isinstance(v, float) and v == int(v):\n        v = int(v)\n    return str(v).replace(\".\", \",\")\n\ndef _svar(expected, explain, wrongs=None):\n    def chk(ns, out):\n        if \"svar\" not in ns:\n            return False, \"Spara ditt svar i en variabel som heter svar, till exempel svar = tal.\"\n        v = ns[\"svar\"]\n        if v is Ellipsis or v == 0:\n            return False, \"Skriv ditt svar efter svar = (byt ut 0 mot talet du kommit fram till).\"\n        try:\n            ok = abs(v - expected) < 1e-9\n        except TypeError:\n            return False, \"svar ska vara ett tal, men \u00e4r %r.\" % (v,)\n        if ok:\n            return True, \"R\u00e4tt! \" + explain\n        for w, msg in (wrongs or {}).items():\n            if abs(v - w) < 1e-9:\n                return False, msg\n        return False, \"svar \u00e4r %s. Det st\u00e4mmer inte riktigt. Skriv ut talen med print() och kontrollera.\" % _fmt(v)\n    return chk\n\n\n_CODE = [\"\"]\n\nclass _TooLong(Exception):\n    pass\n\ndef _run_with(code, tal, limit=300000):\n    import re\n    new, k = re.subn(r\"(?m)^tal\\s*=\\s*\\d+[ \\t]*(#.*)?$\", \"tal = %d\" % tal, code, count=1)\n    if k == 0:\n        return None, \"Programmet ska b\u00f6rja med en rad som tal = 97, s\u00e5 att jag kan byta talet.\"\n    buf = io.StringIO(); old = sys.stdout; sys.stdout = buf\n    cnt = [0]\n    def tr(frame, event, arg):\n        if frame.f_code.co_filename == \"<din kod>\" and event == \"line\":\n            cnt[0] += 1\n            if cnt[0] > limit:\n                raise _TooLong()\n        return tr\n    ns = {\"__name__\": \"__main__\"}\n    try:\n        sys.settrace(tr)\n        exec(compile(new, \"<din kod>\", \"exec\"), ns)\n    except _TooLong:\n        return None, \"LONG\"\n    except Exception as e:\n        return None, \"F\u00f6r tal = %d gav programmet ett fel: %s\" % (tal, e)\n    finally:\n        sys.settrace(None); sys.stdout = old\n    return buf.getvalue(), None\n\ndef _isprime(n):\n    if n < 2:\n        return False\n    d = 2\n    while d * d <= n:\n        if n % d == 0:\n            return False\n        d += 1\n    return True\n\ndef _verdict(out):\n    lines = [l.strip().lower() for l in out.splitlines() if l.strip()]\n    if not lines:\n        return None\n    l = lines[-1]\n    if \"inte\" in l:\n        return False\n    if \"primtal\" in l:\n        return True\n    return None\n\ndef _why(n):\n    if n < 2:\n        return \"%d \u00e4r inte ett primtal \u2013 ett primtal m\u00e5ste vara minst 2.\" % n\n    if _isprime(n):\n        return \"%d \u00e4r ett primtal \u2013 bara 1 och %d delar det.\" % (n, n)\n    d = 2\n    while n % d:\n        d += 1\n    return \"%d = %d \u00b7 %d \u00e4r inte ett primtal.\" % (n, d, n // d)\n\ndef _prime_check(tests, done, slow_ok=True, big=None):\n    def chk(ns, out):\n        code = _CODE[0]\n        for n in tests:\n            o, err = _run_with(code, n)\n            if err == \"LONG\":\n                return False, \"F\u00f6r tal = %d tog programmet f\u00f6r m\u00e5nga steg. Har du en o\u00e4ndlig loop? \u00c4ndras d i varje varv?\" % n\n            if err:\n                return False, err\n            v = _verdict(o)\n            if v is None:\n                return False, 'F\u00f6r tal = %d skrev programmet inte ut \"primtal\" eller \"inte primtal\" p\u00e5 sista raden.' % n\n            if v != _isprime(n):\n                return False, 'F\u00f6r tal = %d skrev programmet \"%s\". Men %s' % (n, \"primtal\" if v else \"inte primtal\", _why(n))\n        if big:\n            o, err = _run_with(code, big, limit=500000)\n            if err == \"LONG\":\n                return False, \"Programmet r\u00e4knar r\u00e4tt, men f\u00f6r tal = %d beh\u00f6vs n\u00e4stan en miljard varv. Stanna n\u00e4r d \u00b7 d blir st\u00f6rre \u00e4n tal.\" % big\n            if err:\n                return False, err\n            if _verdict(o) is not True:\n                return False, \"F\u00f6r tal = %d ska svaret bli primtal.\" % big\n        return True, done\n    return chk\n\nCHECKS = {\n    \"w1\": _seq_print(list(range(2, 21, 2)), \"2, 4, 6, \u2026 20\"),\n    \"w2\": _seq_print([2 ** k for k in range(10)], \"1, 2, 4, 8, \u2026 512\"),\n    \"w3\": _svar(10, \"Efter 10 dubbleringar \u00e4r talet 1024.\",\n                {9: \"Efter 9 dubbleringar \u00e4r talet 512 \u2013 inte st\u00f6rre \u00e4n 1000 \u00e4n.\",\n                 1024: \"1024 \u00e4r talet. Fr\u00e5gan \u00e4r hur m\u00e5nga g\u00e5nger du dubblade.\",\n                 11: \"Ett varv f\u00f6r mycket. R\u00e4knar du \u00e4ven varvet d\u00e4r talet redan \u00e4r \u00f6ver 1000?\"}),\n    \"r1\": _seq_print([1, 2, 3, 4, 6, 9, 12, 18, 36], \"alla delare till 36\"),\n    \"r2\": _svar(12, \"60 har 12 delare: 1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30 och 60.\",\n                {10: \"Du har missat tv\u00e5 delare. Gl\u00f6mde du 1 och 60?\",\n                 11: \"Du har missat en delare. B\u00f6rjar d p\u00e5 1 och g\u00e5r \u00e4nda till 60?\"}),\n    \"p1\": _prime_check([97, 91, 2, 13, 15, 1, 49, 29], \"R\u00e4tt! Programmet r\u00e4knar delarna och svarar r\u00e4tt f\u00f6r alla tal jag testade (bland annat 1, 2, 91 och 97).\"),\n    \"p2\": _prime_check([97, 91, 2, 3, 13, 15, 49, 29, 221], \"R\u00e4tt! Programmet hittar f\u00f6rsta delaren och svarar r\u00e4tt f\u00f6r alla tal jag testade.\"),\n    \"p3\": _prime_check([97, 91, 2, 3, 4, 13, 25, 49, 29, 221], \"R\u00e4tt och snabbt! F\u00f6r 999 999 937 r\u00e4cker ungef\u00e4r 31 600 varv i st\u00e4llet f\u00f6r n\u00e4stan en miljard.\", big=999999937),\n    \"p4\": _seq_print([n for n in range(2, 100) if _isprime(n)], \"alla 25 primtal under 100\"),\n    \"p5\": _svar(1229, \"Det finns 1229 primtal under 10 000.\",\n                {1230: \"Ett f\u00f6r mycket. R\u00e4knar du 1 som primtal?\",\n                 1228: \"Ett f\u00f6r lite. Kom 2 med?\"}),\n}\n\nERR = {\n    \"NameError\": \"Namnet finns inte. Har du stavat r\u00e4tt och skapat variabeln innan du anv\u00e4nder den?\",\n    \"IndentationError\": \"Fel indrag. Raderna inuti while och if ska ha 4 mellanslag in (8 om de ligger i tv\u00e5 niv\u00e5er).\",\n    \"SyntaxError\": \"Syntaxfel. Kolla kolon (:) efter while och if, == n\u00e4r du j\u00e4mf\u00f6r, parenteser och citattecken.\",\n    \"TypeError\": \"Typfel. F\u00f6rs\u00f6ker du r\u00e4kna med n\u00e5got som inte \u00e4r ett tal?\",\n    \"ZeroDivisionError\": \"Division med noll.\",\n}\n\ndef _errmsg(e):\n    name = type(e).__name__\n    line = None\n    if isinstance(e, SyntaxError):\n        line = e.lineno\n    else:\n        for fr in traceback.extract_tb(e.__traceback__):\n            if fr.filename == \"<din kod>\":\n                line = fr.lineno\n    msg = \"%s: %s\" % (name, e.msg if isinstance(e, SyntaxError) else e)\n    tip = ERR.get(name, ERR[\"SyntaxError\"] if isinstance(e, SyntaxError) else \"\")\n    return (\"Rad %d \u2013 \" % line if line else \"\") + msg + (\"\\n\" + tip if tip else \"\")\n\ndef run_code(code, check):\n    buf = io.StringIO()\n    old = sys.stdout\n    sys.stdout = buf\n    ns = {\"__name__\": \"__main__\"}\n    err = None\n    try:\n        exec(compile(code, \"<din kod>\", \"exec\"), ns)\n    except BaseException as e:\n        err = _errmsg(e)\n    finally:\n        sys.stdout = old\n    out = buf.getvalue()\n    if len(out) > 20000:\n        out = out[:20000] + \"\\n\u2026 (f\u00f6r mycket utskrift, resten visas inte)\"\n    res = None\n    if err is None and check:\n        _CODE[0] = code\n        sys.stdout = io.StringIO()\n        try:\n            ok, msg = CHECKS[check](ns, buf.getvalue())\n        except Exception as e:\n            ok, msg = False, \"Kunde inte r\u00e4tta: %s\" % e\n        finally:\n            sys.stdout = old\n        res = {\"ok\": ok, \"msg\": msg}\n    return json.dumps({\"out\": out, \"err\": err, \"res\": res})\n";
+var TASKS=[{"id": "ex0", "part": "part0", "label": "Exempel · Din första while-loop", "short": "", "check": "", "text": "<p>Kör programmet. Ändra sedan 5 till 12 och kör igen.</p>", "start": "tal = 1\nwhile tal <= 5:         # så länge tal är högst 5 ...\n    print(tal)\n    tal = tal + 1       # ... ökar vi tal med 1\nprint(\"Klar!\")\n"}, {"id": "w1", "part": "part0", "label": "Uppgift 1 · Jämna tal", "short": "1", "check": "w1", "text": "<p>Skriv en while-loop som skriver ut de jämna talen <b>2, 4, 6, … 20</b>.</p>", "start": "tal = 2\n# Skriv while-loopen här\n\n", "hint": "<code>while tal &lt;= 20:</code> Inuti loopen: <code>print(tal)</code> och <code>tal = tal + 2</code>.", "sol": "tal = 2\nwhile tal <= 20:\n    print(tal)\n    tal = tal + 2\n"}, {"id": "w2", "part": "part0", "label": "Uppgift 2 · Dubbla", "short": "2", "check": "w2", "text": "<p>Börja med 1 och dubbla talet så länge det är <b>mindre än 1000</b>. Skriv ut varje tal: <b>1, 2, 4, 8, …</b></p>", "start": "tal = 1\nwhile tal < 1000:\n    print(tal)\n    tal = tal + 100     # ändra så att talet dubblas\n", "hint": "Att dubbla är att gånga med 2: <code>tal = tal * 2</code>.", "sol": "tal = 1\nwhile tal < 1000:\n    print(tal)\n    tal = tal * 2\n"}, {"id": "w3", "part": "part0", "label": "Uppgift 3 · Räkna varven", "short": "3", "check": "w3", "text": "<p>Hur många gånger måste man dubbla 1 för att talet ska bli <b>större än 1000</b>? Låt variabeln <code>varv</code> räkna, och spara svaret i <code>svar</code>.</p>", "start": "tal = 1\nvarv = 0\nwhile tal <= 1000:\n    tal = tal * 2\n    # öka varv med 1 här\n\nprint(tal, varv)\nsvar = varv\n", "hint": "<code>varv = varv + 1</code> inuti loopen, med samma indrag som raden ovanför.", "sol": "tal = 1\nvarv = 0\nwhile tal <= 1000:\n    tal = tal * 2\n    varv = varv + 1\n\nprint(tal, varv)\nsvar = varv\n"}, {"id": "ex1", "part": "part1", "label": "Exempel · Rest och if", "short": "", "check": "", "text": "<p>Programmet testar alla tal från 1 till 12 och skriver ut dem som 12 är delbart med. Kör det.</p>", "start": "tal = 12\nd = 1\nwhile d <= tal:\n    if tal % d == 0:        # resten är 0: d delar tal\n        print(d, \"delar\", tal)\n    d = d + 1\n"}, {"id": "r1", "part": "part1", "label": "Uppgift 4 · Delare till 36", "short": "4", "check": "r1", "text": "<p>Ändra programmet så att det skriver ut alla delare till <b>36</b>. Skriv bara ut delaren, ett tal per rad.</p>", "start": "tal = 12\nd = 1\nwhile d <= tal:\n    if tal % d == 0:\n        print(d, \"delar\", tal)\n    d = d + 1\n", "hint": "Byt 12 mot 36 och skriv <code>print(d)</code>.", "sol": "tal = 36\nd = 1\nwhile d <= tal:\n    if tal % d == 0:\n        print(d)\n    d = d + 1\n"}, {"id": "r2", "part": "part1", "label": "Uppgift 5 · Räkna delarna", "short": "5", "check": "r2", "text": "<p>Hur många delare har <b>60</b>? Låt variabeln <code>antal</code> räkna delarna i stället för att skriva ut dem. Spara svaret i <code>svar</code>.</p>", "start": "tal = 60\nd = 1\nantal = 0\nwhile d <= tal:\n    if tal % d == 0:\n        # öka antal med 1 här\n        print(d)\n    d = d + 1\n\nsvar = antal\nprint(\"Antal delare:\", svar)\n", "hint": "<code>antal = antal + 1</code> inuti if-satsen, med 8 mellanslag in.", "sol": "tal = 60\nd = 1\nantal = 0\nwhile d <= tal:\n    if tal % d == 0:\n        antal = antal + 1\n    d = d + 1\n\nsvar = antal\nprint(\"Antal delare:\", svar)\n"}, {"id": "p1", "part": "part2", "label": "Steg 1 · Räkna delarna", "short": "6", "check": "p1", "text": "<p>Ett primtal har <b>exakt 2 delare</b>. Bygg vidare på uppgift 5: räkna delarna och skriv sedan ut <code>primtal</code> eller <code>inte primtal</code>. Rätta-knappen testar ditt program med många olika tal.</p>", "start": "tal = 97\nd = 1\nantal = 0\nwhile d <= tal:\n    if tal % d == 0:\n        antal = antal + 1\n    d = d + 1\n\n# Skriv en if-sats här: om antal är 2 ...\n", "hint": "Efter loopen (utan indrag):<br><code>if antal == 2:</code> → <code>print(\"primtal\")</code><br><code>else:</code> → <code>print(\"inte primtal\")</code>", "sol": "tal = 97\nd = 1\nantal = 0\nwhile d <= tal:\n    if tal % d == 0:\n        antal = antal + 1\n    d = d + 1\n\nif antal == 2:\n    print(\"primtal\")\nelse:\n    print(\"inte primtal\")\n", "solNote": "Algoritmen fungerar även för 1, som bara har en delare. Men den testar alltid alla tal upp till tal – även när svaret redan är klart."}, {"id": "p2", "part": "part2", "label": "Steg 2 · Stanna vid första delaren", "short": "7", "check": "p2", "text": "<p>Om något tal mellan 2 och tal − 1 delar talet är det <b>inte</b> ett primtal – då kan vi sluta direkt. Gör färdigt programmet: <code>d</code> börjar på 2, och loopen ska gå så länge <code>d</code> är mindre än <code>tal</code> och ingen delare är hittad.</p>", "start": "tal = 97\nd = 2\nprimtal = True          # vi tror att det är ett primtal tills vi hittar en delare\n\nwhile d < tal and primtal:\n    if tal % d == 0:\n        # nu har vi hittat en delare – vad ska primtal bli?\n        print(d, \"delar\", tal)\n    d = d + 1\n\nif primtal:\n    print(\"primtal\")\nelse:\n    print(\"inte primtal\")\n", "hint": "När <code>tal % d == 0</code> ska du skriva <code>primtal = False</code>. Då stannar loopen, eftersom villkoret <code>and primtal</code> blir falskt.", "sol": "tal = 97\nd = 2\nprimtal = True\n\nwhile d < tal and primtal:\n    if tal % d == 0:\n        primtal = False\n        print(d, \"delar\", tal)\n    d = d + 1\n\nif primtal:\n    print(\"primtal\")\nelse:\n    print(\"inte primtal\")\n", "solNote": "Pröva tal = 91: loopen stannar vid 7. Men för ett stort primtal, till exempel 999 999 937, måste loopen fortfarande gå nästan en miljard varv."}, {"id": "p3", "part": "part2", "label": "Steg 3 · Stanna vid roten", "short": "8", "check": "p3", "text": "<p>Om tal = a · b kan inte både a och b vara större än √tal. Därför räcker det att testa d så länge <b>d · d ≤ tal</b>. Pröva först att köra programmet med tal = 999999937 – det tar för lång tid! Ändra sedan villkoret i while-loopen och pröva igen.</p>", "start": "tal = 97\nd = 2\nprimtal = True\n\nwhile d < tal and primtal:\n    if tal % d == 0:\n        primtal = False\n    d = d + 1\n\nif primtal:\n    print(\"primtal\")\nelse:\n    print(\"inte primtal\")\n", "hint": "Byt <code>d &lt; tal</code> mot <code>d * d &lt;= tal</code>.", "sol": "tal = 999999937\nd = 2\nprimtal = True\n\nwhile d * d <= tal and primtal:\n    if tal % d == 0:\n        primtal = False\n    d = d + 1\n\nif primtal:\n    print(\"primtal\")\nelse:\n    print(\"inte primtal\")\n", "solNote": "Exempel: 91 = 7 · 13. Loopen stannar vid 7, och 7 · 7 = 49 ≤ 91. För ett primtal som 97 räcker det att testa 2 till 9, eftersom 10 · 10 = 100 &gt; 97."}, {"id": "p4", "part": "part2", "label": "Uppgift 9 · Alla primtal under 100", "short": "9", "check": "p4", "text": "<p>Lägg primtalstestet inuti en till while-loop som går igenom talen 2, 3, 4, … 99. Skriv bara ut talen som är primtal, ett per rad.</p>", "start": "tal = 2\nwhile tal < 100:\n    d = 2\n    primtal = True\n    # klistra in primtalstestet från steg 3 här (med rätt indrag)\n\n    if primtal:\n        print(tal)\n    tal = tal + 1\n", "hint": "Inuti den yttre loopen: <code>while d * d &lt;= tal and primtal:</code> med if-satsen och <code>d = d + 1</code> – 8 mellanslag in. Markera flera rader och tryck <kbd>Tab</kbd> för att flytta dem in.", "sol": "tal = 2\nwhile tal < 100:\n    d = 2\n    primtal = True\n    while d * d <= tal and primtal:\n        if tal % d == 0:\n            primtal = False\n        d = d + 1\n    if primtal:\n        print(tal)\n    tal = tal + 1\n"}, {"id": "p5", "part": "part2", "label": "Utmaning · Primtal under 10 000", "short": "10", "check": "p5", "text": "<p>Hur många primtal finns det under <b>10 000</b>? Bygg om programmet från uppgift 9 så att det räknar primtalen i stället för att skriva ut dem. Spara antalet i <code>svar</code>.</p>", "start": "tal = 2\nantal = 0\n# ...\n\nsvar = antal\nprint(svar)\n", "hint": "Samma program som uppgift 9, men <code>while tal &lt; 10000:</code> och <code>antal = antal + 1</code> i stället för <code>print(tal)</code>.", "sol": "tal = 2\nantal = 0\nwhile tal < 10000:\n    d = 2\n    primtal = True\n    while d * d <= tal and primtal:\n        if tal % d == 0:\n            primtal = False\n        d = d + 1\n    if primtal:\n        antal = antal + 1\n    tal = tal + 1\n\nsvar = antal\nprint(svar)\n", "solNote": "Det finns 1229 primtal under 10 000. Pröva med 100 000 – hur lång tid tar det?"}];
+var KEY="m7-pyprim-";
+
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function lsGet(k,d){try{var v=localStorage.getItem(KEY+k);return v===null?d:v;}catch(e){return d;}}
+function lsSet(k,v){try{localStorage.setItem(KEY+k,v);}catch(e){}}
+
+function seq(el,nums){
+  var h="";nums.forEach(function(n,i){
+    if(i>0){var d=n-nums[i-1];h+='<div class="d">+'+d+'<svg width="40" height="12" viewBox="0 0 40 12"><path d="M3 9 Q20 -2 37 9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M33 5 L37 9 L32 10" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>';}
+    h+='<div class="n">'+n+'</div>';});
+  el.innerHTML=h+'<div class="d" style="padding-bottom:6px;font-size:20px">…</div>';
+}
+
+/* ---------- Python i en Web Worker ---------- */
+var worker=null,ready=false,pending={},nextId=1,queue=[];
+var WSRC='var DRIVER='+JSON.stringify(DRIVER)+';\n'+
+ 'var run=null;\n'+
+ 'try{importScripts("'+CDN+'pyodide.js");}catch(e){postMessage({fatal:"load"});}\n'+
+ 'var ready=loadPyodide({indexURL:"'+CDN+'"}).then(function(py){py.runPython(DRIVER);run=py.globals.get("run_code");postMessage({ready:true});}).catch(function(e){postMessage({fatal:String(e)});});\n'+
+ 'onmessage=function(ev){ready.then(function(){var r;try{r=run(ev.data.code,ev.data.check||"");}catch(e){r=JSON.stringify({out:"",err:String(e),res:null});}postMessage({id:ev.data.id,r:r});});};';
+function setStatus(cls,txt){var s=$("status");s.className="status "+cls;s.querySelector("span").textContent=txt;}
+function startWorker(){
+  ready=false;
+  try{worker=new Worker(URL.createObjectURL(new Blob([WSRC],{type:"text/javascript"})));}
+  catch(e){setStatus("bad","Python kunde inte startas i den här webbläsaren.");return;}
+  worker.onmessage=function(ev){var d=ev.data;
+    if(d.ready){ready=true;setStatus("ok","Python är redo");var q=queue;queue=[];q.forEach(send);return;}
+    if(d.fatal){setStatus("bad","Python kunde inte laddas. Kontrollera nätverket och ladda om sidan.");failAll("Python kunde inte laddas.");return;}
+    var p=pending[d.id];if(!p)return;delete pending[d.id];clearTimeout(p.timer);p.cb(JSON.parse(d.r));};
+  worker.onerror=function(){setStatus("bad","Python kunde inte laddas. Kontrollera nätverket och ladda om sidan.");failAll("Python kunde inte laddas.");};
+}
+function failAll(msg){Object.keys(pending).forEach(function(id){var p=pending[id];delete pending[id];clearTimeout(p.timer);p.cb({out:"",err:msg,res:null});});queue.forEach(function(j){j.cb({out:"",err:msg,res:null});});queue=[];}
+function send(job){
+  var id=nextId++;
+  job.timer=setTimeout(function(){
+    if(!pending[id])return;delete pending[id];
+    worker.terminate();failAll("Python startades om.");
+    job.cb({out:"",err:"Programmet tog för lång tid och stoppades.\nHar du en oändlig loop? Kontrollera att variabeln i while-villkoret ändras i varje varv. Eller är talet för stort för algoritmen?",res:null,timeout:true});
+    setStatus("","Python startas om …");startWorker();
+  },6000);
+  pending[id]=job;worker.postMessage({id:id,code:job.code,check:job.check});
+}
+function runPy(code,check,cb){var job={code:code,check:check,cb:cb};if(ready)send(job);else queue.push(job);}
+startWorker();
+
+/* ---------- Editor ---------- */
+function hookEditor(ta,onRun){
+  ta.addEventListener("keydown",function(e){
+    var v=ta.value,s=ta.selectionStart,en=ta.selectionEnd;
+    if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();onRun();return;}
+    if(e.key==="Tab"&&!e.shiftKey){e.preventDefault();
+      if(s===en){ins("    ");return;}
+      var ls=v.lastIndexOf("\n",s-1)+1,block=v.slice(ls,en).replace(/^/gm,"    ");
+      ta.value=v.slice(0,ls)+block+v.slice(en);ta.selectionStart=ls;ta.selectionEnd=ls+block.length;save();return;}
+    if(e.key==="Tab"&&e.shiftKey){e.preventDefault();
+      var ls2=v.lastIndexOf("\n",s-1)+1,b2=v.slice(ls2,en).replace(/^ {1,4}/gm,"");
+      ta.value=v.slice(0,ls2)+b2+v.slice(en);ta.selectionStart=ls2;ta.selectionEnd=ls2+b2.length;save();return;}
+    if(e.key==="Enter"&&!e.shiftKey&&!e.ctrlKey&&!e.altKey&&s===en){
+      var lineStart=v.lastIndexOf("\n",s-1)+1,line=v.slice(lineStart,s),ind=line.match(/^ */)[0];
+      if(/:\s*(#.*)?$/.test(line))ind+="    ";
+      e.preventDefault();ins("\n"+ind);return;}
+    if(e.key==="Backspace"&&s===en&&s>0){
+      var ls3=v.lastIndexOf("\n",s-1)+1,before=v.slice(ls3,s);
+      if(before.length>0&&/^ +$/.test(before)){e.preventDefault();var k=((before.length-1)%4)+1;ta.value=v.slice(0,s-k)+v.slice(s);ta.selectionStart=ta.selectionEnd=s-k;save();}}
+    function ins(t){ta.setRangeText?ta.setRangeText(t,s,en,"end"):(ta.value=v.slice(0,s)+t+v.slice(en));save();}
+    function save(){ta.dispatchEvent(new Event("input"));}
+  });
+  function fit(){var n=ta.value.split("\n").length;ta.style.height=Math.max(150,Math.min(520,n*21.75+30))+"px";}
+  ta.addEventListener("input",fit);fit();
+}
+
+/* ---------- Uppgifter ---------- */
+function showOut(el,r){
+  var h="";
+  if(r.out)h+=esc(r.out);
+  if(r.err)h+=(h?"\n":"")+'<span class="e">'+esc(r.err)+'</span>';
+  if(!h)h='<span class="m">(Programmet skrev inte ut något.)</span>';
+  el.innerHTML=h;el.hidden=false;
+}
+function renderTask(t,host){
+  var saved=lsGet("code-"+t.id,null),done=lsGet("done-"+t.id,"")==="1";
+  var d=document.createElement("section");d.className="s-card task"+(done?" done":"");d.id=t.id;
+  d.innerHTML='<div class="s-task"><span class="s-lbl">'+esc(t.label)+'</span><span class="done-badge">✓ Klar</span></div>'+
+   '<div class="s-body">'+t.text+
+   '<textarea class="ed" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Pythonkod för '+esc(t.label)+'"></textarea>'+
+   '<div class="bar"><button class="s-btn run" type="button" data-a="run">▶ Kör</button>'+
+   (t.check?'<button class="s-btn acc" type="button" data-a="check">✓ Rätta</button>':'')+
+   (t.hint?'<button class="s-btn ghost" type="button" data-a="hint">Ledtråd</button>':'')+
+   (t.sol?'<button class="s-btn ghost" type="button" data-a="sol" hidden>Visa lösningsförslag</button>':'')+
+   '<button class="s-btn ghost" type="button" data-a="reset">Börja om</button></div>'+
+   '<pre class="out" hidden aria-live="polite"></pre><div class="res" hidden></div>'+
+   (t.hint?'<div class="hint" hidden><b>Ledtråd:</b> '+t.hint+'</div>':'')+
+   (t.sol?'<div class="sol" hidden><b>Lösningsförslag</b> (det finns fler sätt):<pre>'+esc(t.sol)+'</pre>'+(t.solNote?'<p style="margin:6px 0 0">'+t.solNote+'</p>':'')+'</div>':'')+
+   '</div>';
+  host.appendChild(d);
+  var ta=d.querySelector("textarea"),out=d.querySelector(".out"),res=d.querySelector(".res"),tries=0;
+  ta.value=saved!==null?saved:t.start;
+  ta.addEventListener("input",function(){lsSet("code-"+t.id,ta.value);});
+  function btns(dis){d.querySelectorAll("[data-a=run],[data-a=check]").forEach(function(b){b.disabled=dis;});}
+  function go(check){
+    btns(true);out.hidden=false;out.innerHTML='<span class="m">'+(ready?"Kör …":"Väntar på att Python ska laddas …")+'</span>';res.hidden=true;
+    runPy(ta.value,check?t.check:"",function(r){
+      btns(false);showOut(out,r);
+      if(!check)return;
+      tries++;
+      if(r.res){res.hidden=false;res.className="res "+(r.res.ok?"ok":"no");res.textContent=(r.res.ok?"✓ ":"✗ ")+r.res.msg;
+        if(r.res.ok){d.classList.add("done");lsSet("done-"+t.id,"1");prog();}}
+      else{res.hidden=false;res.className="res no";res.textContent="✗ Programmet gav ett fel. Rätta felet och försök igen.";}
+      var sb=d.querySelector("[data-a=sol]");if(sb&&(tries>=2||(r.res&&r.res.ok)))sb.hidden=false;
+    });
+  }
+  hookEditor(ta,function(){go(false);});
+  d.querySelector("[data-a=run]").onclick=function(){go(false);};
+  var cb=d.querySelector("[data-a=check]");if(cb)cb.onclick=function(){go(true);};
+  var hb=d.querySelector("[data-a=hint]");if(hb)hb.onclick=function(){var h=d.querySelector(".hint");h.hidden=!h.hidden;};
+  var sb=d.querySelector("[data-a=sol]");if(sb)sb.onclick=function(){var h=d.querySelector(".sol");h.hidden=!h.hidden;};
+  d.querySelector("[data-a=reset]").onclick=function(){ta.value=t.start;ta.dispatchEvent(new Event("input"));out.hidden=true;res.hidden=true;ta.focus();};
+}
+TASKS.forEach(function(t){renderTask(t,$(t.part));});
+function prog(){
+  var h="";TASKS.forEach(function(t){if(!t.check)return;var ok=lsGet("done-"+t.id,"")==="1";h+='<a href="#'+t.id+'" class="'+(ok?"ok":"")+'">'+(ok?"✓ ":"")+t.short+'</a>';});
+  $("prog").innerHTML=h;
+}
+prog();
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("#prog a");if(!a)return;e.preventDefault();var el=document.getElementById(a.getAttribute("href").slice(1));if(el)el.scrollIntoView({behavior:"smooth",block:"start"});});
+})();
+</script>
+</body>
+</html>
