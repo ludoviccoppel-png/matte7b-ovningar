@@ -56,6 +56,17 @@ h1 mark{background:var(--gold);padding:0 6px;border-radius:6px}
 .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.85em;line-height:1.05;margin:0 3px}
 .fr span:first-child{border-bottom:3px solid currentColor;padding:0 3px}
 .hint{font-size:13px;color:var(--muted);margin-top:8px}
+.net{margin-top:12px;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:10px 14px}
+.net .code{font-size:34px;font-weight:900;letter-spacing:4px;background:var(--gold);border-radius:10px;padding:0 12px;display:inline-block}
+.net .url{font-weight:700;word-break:break-all}
+.net .st{font-size:14px;color:var(--muted);margin-top:6px}
+.net .chips span{display:inline-block;border-radius:999px;padding:2px 10px;margin:4px 4px 0 0;font-size:13px;font-weight:700;background:#e6edfd}
+.net .chips span.off{background:#eee;color:#888}
+.ovstat{margin-top:10px;font-size:16px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.ovstat span{background:#ffffff1f;border-radius:999px;padding:3px 12px;font-weight:700}
+.ovstat span.in{background:#22c55e;color:#04220f}
+.ov .score .ta{display:block;font-size:18px;font-weight:800;color:#fff;background:#ffffff22;border-radius:8px;padding:4px 8px;margin:0 0 6px;min-height:1.4em;word-break:break-word}
+.ov .score .ta.none{opacity:.5;font-weight:400;font-size:14px}
 @media (max-width:640px){.cat{font-size:11px;min-height:54px;padding:6px 3px}.board{gap:4px;padding:5px}}
 </style>
 </head>
@@ -75,12 +86,14 @@ h1 mark{background:var(--gold);padding:0 6px;border-radius:6px}
     <select id="nteams" aria-label="Antal lag"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select>
     <span>· Klicka på lagnamnet för att ändra det.</span>
   </div>
+  <div class="setup"><button class="btn" id="netBtn" type="button">Lagen svarar på egna enheter</button><span>Lagen skriver sina svar på dator eller telefon.</span></div>
+  <div class="net" id="net" hidden></div>
   <p class="hint">Tangenter i frågerutan: <b>mellanslag</b> visar svaret, <b>Esc</b> stänger. En ruta på spelplanen ger dubbla poäng!</p>
 </div>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="ovq">
   <div class="meta" id="ovmeta"></div>
-  <div class="timer" id="timer" hidden></div>
+  <div class="timer" id="timer" hidden></div><div class="ovstat" id="ovstat"></div>
   <div class="q" id="ovq"></div>
   <div class="a" id="ova"></div>
   <div class="ex" id="ovex"></div>
@@ -156,7 +169,7 @@ function drawTeams(){
       '<div class="adj"><button type="button" data-i="'+i+'" data-d="-100">−100</button><button type="button" data-i="'+i+'" data-d="100">+100</button></div></div>';
   });
   $("teams").innerHTML=h;
-  $("teams").querySelectorAll("input").forEach(function(inp){inp.oninput=function(){st.teams[+inp.dataset.i].name=inp.value;save();};});
+  $("teams").querySelectorAll("input").forEach(function(inp){inp.oninput=function(){st.teams[+inp.dataset.i].name=inp.value;save();if(netOn()){bcast(teamsMsg());netPanel();}};});
   $("teams").querySelectorAll(".adj button").forEach(function(b){b.onclick=function(){st.teams[+b.dataset.i].pts+= +b.dataset.d;save();drawTeams();};});
   $("nteams").value=String(st.teams.length);
 }
@@ -164,7 +177,80 @@ $("nteams").onchange=function(){
   var n=+this.value;
   while(st.teams.length<n)st.teams.push({name:"Lag "+(st.teams.length+1),pts:0});
   st.teams.length=n;save();drawTeams();
+  if(netOn()){NET.conns.forEach(function(c){if(c.team>=n)c.team=-1;});bcast(teamsMsg());netPanel();}
 };
+
+
+/* ---- lagens enheter (PeerJS) ---- */
+var PEERJS="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js",PREFIX="matte7b-jp-";
+var NET={peer:null,code:null,conns:[],answers:{},qid:null,locked:false};
+function netOn(){return !!NET.peer;}
+function loadPeer(cb){ if(window.Peer)return cb(true); var sc=document.createElement("script"); sc.src=PEERJS; sc.onload=function(){cb(!!window.Peer);}; sc.onerror=function(){cb(false);}; document.head.appendChild(sc); }
+function names(){return st.teams.map(function(t){return t.name;});}
+function taken(){return st.teams.map(function(t,i){return NET.conns.some(function(c){return c.team===i&&c.conn.open;});});}
+function send(c,m){try{if(c.conn.open)c.conn.send(m);}catch(e){}}
+function bcast(m){NET.conns.forEach(function(c){send(c,m);});}
+function toTeam(i,m){NET.conns.forEach(function(c){if(c.team===i)send(c,m);});}
+function teamsMsg(){return {t:"teams",names:names(),taken:taken()};}
+function netPanel(){
+  var el=$("net"); if(!netOn()){el.hidden=true;return;}
+  el.hidden=false;
+  var url=new URL("jeopardy-svar.html",location.href).href.replace(/innehall-/,"");
+  var tk=taken();
+  el.innerHTML='<div>Lagen går till <span class="url">'+esc(url)+'</span> och skriver koden <span class="code">'+esc(NET.code||"…")+'</span></div>'+
+    '<div class="chips">'+st.teams.map(function(t,i){return '<span class="'+(tk[i]?'':'off')+'">'+esc(t.name)+(tk[i]?' ✓ ansluten':' – inte ansluten')+'</span>';}).join("")+'</div>'+
+    '<div class="st" id="netst">'+(NET.code?'Redo. Öppna en fråga så kan lagen svara.':'Startar …')+'</div>';
+}
+function netStatus(t){var e=$("netst");if(e)e.textContent=t;}
+function startNet(){
+  $("netBtn").disabled=true; $("net").hidden=false; $("net").innerHTML='<div class="st">Startar anslutningen …</div>';
+  loadPeer(function(ok){
+    if(!ok){$("net").innerHTML='<div class="st">Kunde inte ladda anslutningstjänsten (cdn.jsdelivr.net). Spela som vanligt på tavlan.</div>';$("netBtn").disabled=false;return;}
+    tryOpen(0);
+  });
+}
+function tryOpen(n){
+  var code=String(1000+Math.floor(Math.random()*9000));
+  var peer=new Peer(PREFIX+code);
+  peer.on("open",function(){NET.peer=peer;NET.code=code;$("netBtn").hidden=true;netPanel();});
+  peer.on("error",function(err){
+    if(err&&err.type==="unavailable-id"&&n<5){try{peer.destroy();}catch(e){}tryOpen(n+1);return;}
+    if(!NET.peer){$("net").innerHTML='<div class="st">Anslutningen fungerar inte på det här nätverket ('+esc(err&&err.type||"fel")+'). Spela som vanligt på tavlan.</div>';$("netBtn").disabled=false;}
+    else netStatus("Problem med anslutningen: "+(err&&err.type||"okänt fel"));
+  });
+  peer.on("disconnected",function(){try{peer.reconnect();}catch(e){}});
+  peer.on("connection",function(conn){
+    var c={conn:conn,team:-1}; NET.conns.push(c);
+    conn.on("open",function(){send(c,teamsMsg());});
+    conn.on("data",function(m){onData(c,m);});
+    conn.on("close",function(){NET.conns=NET.conns.filter(function(x){return x!==c;});netPanel();bcast(teamsMsg());refreshStat();});
+  });
+}
+function onData(c,m){
+  if(!m||typeof m!=="object")return;
+  if(m.t==="join"){
+    var i=+m.team; if(!(i>=0&&i<st.teams.length))return;
+    c.team=i; send(c,{t:"joined",team:i,name:st.teams[i].name,pts:st.teams[i].pts});
+    netPanel(); bcast(teamsMsg());
+    if(cur&&NET.qid&&!NET.locked)send(c,qMsg());
+    refreshStat(); return;
+  }
+  if(m.t==="ans"&&c.team>=0&&NET.qid&&m.id===NET.qid&&!NET.locked){
+    var a=NET.answers[NET.qid]=NET.answers[NET.qid]||{};
+    a[c.team]={text:String(m.text||"").slice(0,120),wager:Math.max(0,Math.min(100000,Math.round(+m.wager||0)))};
+    send(c,{t:"got"}); refreshStat();
+  }
+}
+function qMsg(){return {t:"q",id:NET.qid,cat:cur.final?"Finalfråga":cur.cat,val:cur.val,html:cur.q[0],final:!!cur.final,pts:0};}
+function netQuestion(){ if(!netOn()||!cur)return; NET.qid=cur.k+"-"+Date.now(); NET.locked=false; NET.answers[NET.qid]={};
+  NET.conns.forEach(function(c){var m=qMsg(); if(c.team>=0)m.pts=st.teams[c.team].pts; send(c,m);}); refreshStat(); }
+function refreshStat(){
+  var el=$("ovstat"); if(!el)return;
+  if(!netOn()||!cur||!NET.qid){el.innerHTML="";return;}
+  var a=NET.answers[NET.qid]||{},tk=taken();
+  el.innerHTML=st.teams.map(function(t,i){ if(!tk[i]&&!a[i])return ''; return '<span class="'+(a[i]?'in':'')+'">'+esc(t.name)+(a[i]?' ✓ svar inkommet':' …')+'</span>';}).join("");
+}
+function netAnswer(i){return netOn()&&NET.qid&&NET.answers[NET.qid]?NET.answers[NET.qid][i]:null;}
 
 /* ---- frågeruta ---- */
 var cur=null,timerId=null;
@@ -187,9 +273,10 @@ function fillQ(){
   $("bShow").textContent="Visa svar";
   $("ovscore").innerHTML=cur.final?wagerHTML():"";
   hookWagers();
+  netQuestion();
 }
 function wagerHTML(){
-  return st.teams.map(function(t,i){return '<div><b>'+esc(t.name)+' ('+t.pts+')</b><input class="wager" type="number" min="0" step="100" value="0" data-i="'+i+'" aria-label="Insats för '+esc(t.name)+'"><br>'+
+  return st.teams.map(function(t,i){return '<div><b>'+esc(t.name)+' ('+t.pts+')</b><span class="ta none" data-ta="'+i+'" hidden></span><input class="wager" type="number" min="0" step="100" value="0" data-i="'+i+'" aria-label="Insats för '+esc(t.name)+'"><br>'+
    '<button class="ok" type="button" data-i="'+i+'" data-r="1">Rätt</button><button class="no" type="button" data-i="'+i+'" data-r="-1">Fel</button></div>';}).join("");
 }
 function hookWagers(){
@@ -198,6 +285,7 @@ function hookWagers(){
     if(cur.final){w=Math.max(0,Math.round(+box.querySelector(".wager").value||0));}
     else w=cur.val;
     st.teams[i].pts+=w*(+b.dataset.r);save();drawTeams();
+    if(netOn())toTeam(i,{t:"result",ok:+b.dataset.r>0,delta:w*(+b.dataset.r),pts:st.teams[i].pts});
     box.querySelectorAll("button").forEach(function(x){x.disabled=true;x.style.opacity=".45";});
     b.style.opacity="1"; b.style.outline="3px solid #fff";
   };});
@@ -206,16 +294,23 @@ function showAnswer(){
   if(!cur)return;
   $("ova").innerHTML=cur.q[1]; $("ovex").innerHTML=cur.q[2]||"";
   stopTimer();
+  if(netOn()&&NET.qid){NET.locked=true; bcast({t:"reveal",ans:cur.q[1]});}
   if(!cur.final){
-    $("ovscore").innerHTML=st.teams.map(function(t,i){return '<div><b>'+esc(t.name)+'</b><button class="ok" type="button" data-i="'+i+'" data-r="1">+'+cur.val+'</button><button class="no" type="button" data-i="'+i+'" data-r="-1">−'+cur.val+'</button></div>';}).join("");
+    $("ovscore").innerHTML=st.teams.map(function(t,i){var a=netAnswer(i);return '<div><b>'+esc(t.name)+'</b>'+(netOn()?(a?'<span class="ta">'+esc(a.text)+'</span>':'<span class="ta none">inget svar</span>'):'')+'<button class="ok" type="button" data-i="'+i+'" data-r="1">+'+cur.val+'</button><button class="no" type="button" data-i="'+i+'" data-r="-1">−'+cur.val+'</button></div>';}).join("");
     hookWagers();
+  } else if(netOn()){
+    st.teams.forEach(function(t,i){var a=netAnswer(i),ta=$("ovscore").querySelector('[data-ta="'+i+'"]'),w=$("ovscore").querySelector('.wager[data-i="'+i+'"]');
+      if(ta){ta.hidden=false; if(a){ta.textContent=a.text||"(tomt)";ta.classList.remove("none");}else ta.textContent="inget svar";}
+      if(a&&w)w.value=Math.min(a.wager,Math.max(0,t.pts));});
   }
+  refreshStat();
   $("bShow").hidden=true; $("bTime").hidden=true;
 }
 function closeQ(){
   if(!cur)return;
   if(!cur.final){st.used[cur.k]=1;}else st.finalDone=true;
-  save(); cur=null; stopTimer(); $("ov").classList.remove("show"); drawBoard(); $("board").focus&&0;
+  save(); cur=null; stopTimer();
+  if(netOn()){NET.qid=null; NET.conns.forEach(function(c){send(c,{t:"idle",pts:c.team>=0?st.teams[c.team].pts:0});}); refreshStat();} $("ov").classList.remove("show"); drawBoard(); $("board").focus&&0;
 }
 function startTimer(){
   stopTimer(); var t=30,el=$("timer"); el.hidden=false; el.textContent=t+" s"; el.classList.remove("low");
@@ -239,6 +334,7 @@ $("reset").onclick=function(){
   save(); drawBoard(); drawTeams(); b.textContent="Nytt spel"; armed=0;
 };
 if(window.top===window.self) $("full").hidden=true;
+$("netBtn").onclick=startNet;
 drawBoard(); drawTeams();
 })();
 </script>

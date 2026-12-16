@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jeopardy – lagets svar</title>
+<style>
+:root{--board:#0b1f7a;--tile:#1336b8;--gold:#ffcf3f;--ink:#18223d}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%}
+body{background:var(--board);color:#fff;font:18px/1.4 "Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:22px 16px 40px}
+h1{margin:0 0 4px;font-size:28px}h1 span{color:var(--gold)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.pts{background:var(--gold);color:var(--ink);font-weight:900;border-radius:12px;padding:4px 12px;font-size:20px;white-space:nowrap}
+.card{background:#ffffff14;border-radius:16px;padding:16px;margin-top:16px}
+label{display:block;font-weight:700;margin-bottom:6px}
+input,textarea{width:100%;font:700 22px inherit;font-family:inherit;border:0;border-radius:12px;padding:12px 14px;color:var(--ink)}
+input.code{font-size:34px;letter-spacing:8px;text-align:center}
+.btn{display:block;width:100%;font:800 20px inherit;font-family:inherit;border:0;border-radius:12px;padding:13px;margin-top:12px;background:var(--gold);color:var(--ink);cursor:pointer}
+.btn:disabled{opacity:.5}
+.btn.ghost{background:#ffffff22;color:#fff}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.teams button{font:800 18px inherit;font-family:inherit;border:0;border-radius:12px;padding:14px 8px;background:var(--tile);color:#fff;cursor:pointer}
+.teams button:disabled{opacity:.4;cursor:default}
+.meta{color:var(--gold);font-weight:800;text-transform:uppercase;letter-spacing:.5px;font-size:15px}
+.q{font-size:26px;font-weight:800;margin:8px 0 14px;line-height:1.25}
+.msg{font-size:16px;opacity:.9;margin-top:10px}
+.ok{color:#4ade80}.no{color:#fca5a5}
+.big{font-size:30px;font-weight:900;color:var(--gold)}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.85em;line-height:1.05;margin:0 3px}
+.fr span:first-child{border-bottom:3px solid currentColor;padding:0 3px}
+.err{background:#7f1d1d;border-radius:12px;padding:10px 12px;margin-top:12px;font-size:16px}
+.small{font-size:14px;opacity:.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div><h1>Jeopardy <span>svar</span></h1><div class="small" id="who"></div></div><div class="pts" id="pts" hidden>0 p</div></div>
+  <div id="view"></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+(function(){
+"use strict";
+var PREFIX="matte7b-jp-";
+var S={peer:null,conn:null,code:null,team:-1,name:"",qid:null,sent:false,names:[],taken:[],last:""};
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+/* Tillåt bara text och bråk-markering från tavlan */
+function safe(html){
+  var t=document.createElement("template"); t.innerHTML=String(html);
+  (function walk(n){
+    Array.prototype.slice.call(n.childNodes).forEach(function(ch){
+      if(ch.nodeType===1){
+        if(ch.tagName!=="SPAN"){ch.replaceWith(document.createTextNode(ch.textContent));return;}
+        var cls=ch.getAttribute("class"); Array.prototype.slice.call(ch.attributes).forEach(function(a){ch.removeAttribute(a.name);});
+        if(cls==="fr")ch.setAttribute("class","fr");
+        walk(ch);
+      } else if(ch.nodeType!==3) ch.remove();
+    });
+  })(t.content);
+  var d=document.createElement("div"); d.appendChild(t.content); return d.innerHTML;
+}
+function view(h){$("view").innerHTML=h;}
+function setPts(p){var e=$("pts");e.hidden=false;e.textContent=p+" p";}
+function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v);}catch(e){}}
+
+function askCode(err){
+  var pre=(new URLSearchParams(location.search).get("kod"))||ss("jp-code")||"";
+  view('<div class="card"><label for="code">Skriv koden som syns på tavlan</label><input class="code" id="code" inputmode="numeric" maxlength="4" autocomplete="off" value="'+esc(pre)+'">'+
+    '<button class="btn" id="go" type="button">Anslut</button>'+(err?'<div class="err">'+esc(err)+'</div>':'')+'</div>');
+  var inp=$("code"); inp.focus();
+  function go(){var c=inp.value.replace(/\D/g,""); if(c.length!==4){inp.focus();return;} connect(c);}
+  $("go").onclick=go; inp.onkeydown=function(e){if(e.key==="Enter")go();};
+}
+function connect(code){
+  if(!window.Peer){askCode("Anslutningstjänsten kunde inte laddas. Kontrollera nätverket och ladda om sidan.");return;}
+  view('<div class="card">Ansluter till tavlan …</div>');
+  S.code=code; ss("jp-code",code);
+  if(S.peer){try{S.peer.destroy();}catch(e){}}
+  var peer=S.peer=new Peer();
+  var timer=setTimeout(function(){ if(!S.conn||!S.conn.open) askCode("Hittade ingen tavla med koden "+code+". Kontrollera koden."); },12000);
+  peer.on("open",function(){
+    var conn=S.conn=peer.connect(PREFIX+code,{reliable:true});
+    conn.on("open",function(){clearTimeout(timer);});
+    conn.on("data",onMsg);
+    conn.on("close",function(){ view('<div class="card">Anslutningen till tavlan bröts.<button class="btn" id="re" type="button">Anslut igen</button></div>'); $("re").onclick=function(){connect(S.code);}; });
+  });
+  peer.on("error",function(err){
+    clearTimeout(timer);
+    if(err&&err.type==="peer-unavailable")askCode("Hittade ingen tavla med koden "+code+". Kontrollera koden.");
+    else askCode("Det gick inte att ansluta ("+(err&&err.type||"fel")+"). Nätverket kan blockera anslutningen.");
+  });
+}
+function chooseTeam(){
+  var saved=+ss("jp-team-"+S.code);
+  var h='<div class="card"><label>Vilket lag är ni?</label><div class="teams">'+S.names.map(function(n,i){
+    return '<button type="button" data-i="'+i+'"'+(S.taken[i]&&i!==saved?' disabled':'')+'>'+esc(n)+(S.taken[i]&&i!==saved?' ✓':'')+'</button>';}).join("")+'</div>'+
+    '<div class="msg small">Lag med ✓ har redan anslutit från en annan enhet.</div></div>';
+  view(h);
+  $("view").querySelectorAll(".teams button").forEach(function(b){b.onclick=function(){S.conn.send({t:"join",team:+b.dataset.i});};});
+}
+function waiting(txt){view('<div class="card"><div class="meta">'+esc(S.name)+'</div><div class="q">'+(txt||"Vänta på nästa fråga …")+'</div><div class="msg">Läraren öppnar en fråga på tavlan.</div></div>');}
+function showQ(m){
+  S.qid=m.id; S.sent=false; S.last="";
+  var h='<div class="card"><div class="meta">'+esc(m.cat)+(m.final?'':' · '+m.val+' poäng')+'</div><div class="q">'+safe(m.html)+'</div>'+
+    (m.final?'<label for="wager">Hur många poäng satsar ni? (högst '+Math.max(0,m.pts)+')</label><input id="wager" type="number" min="0" max="'+Math.max(0,m.pts)+'" step="100" value="0" style="margin-bottom:12px">':'')+
+    '<label for="ans">Ert svar</label><input id="ans" maxlength="120" autocomplete="off">'+
+    '<button class="btn" id="send" type="button">Skicka svar</button><div class="msg" id="sm"></div></div>';
+  view(h);
+  var a=$("ans"); a.focus();
+  function send(){
+    var w=$("wager")?Math.max(0,Math.min(Math.max(0,m.pts),Math.round(+$("wager").value||0))):0;
+    S.conn.send({t:"ans",id:S.qid,text:a.value.trim(),wager:w});
+    $("sm").textContent="Skickar …";
+  }
+  $("send").onclick=send; a.onkeydown=function(e){if(e.key==="Enter")send();};
+}
+function onMsg(m){
+  if(!m||typeof m!=="object")return;
+  if(m.t==="teams"){S.names=m.names||[];S.taken=m.taken||[];
+    if(S.team<0)chooseTeam();
+    else if(S.names[S.team]){S.name=S.names[S.team];$("who").textContent=S.name;}
+    return;}
+  if(m.t==="joined"){S.team=m.team;S.name=m.name;ss("jp-team-"+S.code,String(m.team));$("who").textContent=m.name;setPts(m.pts);waiting();return;}
+  if(m.t==="q"){ if(S.team<0)return; if(typeof m.pts==="number")setPts(m.pts); showQ(m); return;}
+  if(m.t==="got"){var e=$("sm"); if(e)e.textContent="Svaret är skickat ✓ Ni kan ändra det tills läraren visar svaret."; S.sent=true; return;}
+  if(m.t==="reveal"){ if(S.team<0)return;
+    var mine=$("ans")?$("ans").value.trim():"";
+    view('<div class="card"><div class="meta">Rätt svar</div><div class="big">'+safe(m.ans)+'</div><div class="msg">'+(S.sent?'Ert svar: <b>'+esc(mine||"(tomt)")+'</b>':'Ni hann inte skicka något svar.')+'</div><div class="msg" id="res">Läraren rättar …</div></div>');
+    return;}
+  if(m.t==="result"){ setPts(m.pts); var r=$("res"); var t=m.ok?'<span class="ok">Rätt! +'+Math.abs(m.delta)+' poäng</span>':'<span class="no">Fel. −'+Math.abs(m.delta)+' poäng</span>';
+    S.last=t; if(r)r.innerHTML=t; else waiting(t); return;}
+  if(m.t==="idle"){ if(S.team<0)return; setPts(m.pts); waiting(S.last?S.last+'<div class="msg">Vänta på nästa fråga …</div>':""); S.last=""; return;}
+}
+askCode();
+var pre=new URLSearchParams(location.search).get("kod"); if(pre&&/^\d{4}$/.test(pre))connect(pre);
+})();
+</script>
+</body>
+</html>
