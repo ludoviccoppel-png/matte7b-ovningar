@@ -130,7 +130,7 @@ function onMsg(m){
     var mine=$("ans")?$("ans").value.trim():"";
     view('<div class="card"><div class="meta">Rätt svar</div><div class="big">'+safe(m.ans)+'</div><div class="msg">'+(S.sent?'Ert svar: <b>'+esc(mine||"(tomt)")+'</b>':'Ni hann inte skicka något svar.')+'</div><div class="msg" id="res">Läraren rättar …</div></div>');
     return;}
-  if(m.t==="result"){ setPts(m.pts); var r=$("res"); var t=m.ok?'<span class="ok">Rätt! +'+Math.abs(m.delta)+' poäng</span>':'<span class="no">Fel. −'+Math.abs(m.delta)+' poäng</span>';
+  if(m.t==="result"){ setPts(m.pts); var r=$("res"); var t=m.ok?'<span class="ok">Rätt! +'+Math.abs(m.delta)+' poäng</span>':(m.delta<0?'<span class="no">Fel. −'+Math.abs(m.delta)+' poäng</span>':'<span class="no">Fel – inga poäng den här gången.</span>');
     S.last=t; if(r)r.innerHTML=t; else waiting(t); return;}
   if(m.t==="idle"){ if(S.team<0)return; setPts(m.pts); waiting(S.last?S.last+'<div class="msg">Vänta på nästa fråga …</div>':""); S.last=""; return;}
 }
