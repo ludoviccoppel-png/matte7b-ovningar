@@ -177,12 +177,6 @@ function fracLine(n,U,opt){opt=opt||{};var L={N:n*U,labels:{},major:{},marks:[],
  return L;}
 function dec2(n,d){var v=n/d,r=Math.round(v*100)/100;return (Math.abs(v-r)<1e-9?"":"≈ ")+String(r).replace(".",",");}
 function allLabels(n,U){var o={};for(var i=1;i<n*U;i++)if(i%n)o[i]={n:i,d:n};return o;}
-function bars(n,d,col,half){
- var W=46,H=62,gap=8,k=Math.max(1,Math.ceil(n/d)),o='<svg width="'+(k*(W+gap))+'" height="'+(H+4)+'" viewBox="0 0 '+(k*(W+gap))+' '+(H+4)+'" style="vertical-align:middle">';
- for(var b=0;b<k;b++){var x=b*(W+gap)+2,fill=Math.min(d,n-b*d);
-  for(var i=0;i<d;i++){var y=2+H-(i+1)*H/d;o+='<rect x="'+x+'" y="'+y.toFixed(1)+'" width="'+W+'" height="'+(H/d).toFixed(1)+'" fill="'+(i<fill?col:'#fff')+'" stroke="#9a6b2f" stroke-width="1"/>';}
-  if(half&&b===0)o+='<line x1="'+(x-4)+'" x2="'+(x+W+4)+'" y1="'+(2+H/2)+'" y2="'+(2+H/2)+'" stroke="#c2352b" stroke-width="2" stroke-dasharray="4 3"/>';}
- return o+'</svg>';}
 function pic(list,half){
  var U=list.some(function(f){return f[0]>f[1];})?2:1,W=520,x0=20,x1=W-30,X=function(v){return x0+(x1-x0)*v/U;},rowH=58,H=list.length*rowH+12;
  var o='<div class="nlp" style="margin:10px 0 4px;max-width:100%;overflow-x:auto"><svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" style="max-width:100%;height:auto">';
