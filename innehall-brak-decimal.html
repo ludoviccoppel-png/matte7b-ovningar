@@ -102,6 +102,10 @@ h1 mark{background:linear-gradient(transparent 55%,var(--marker) 55%,var(--marke
 .tipbox.show{display:block}
 .tipbox b{color:var(--acc)}
 
+.calc{margin:14px 0 4px;width:230px;background:#18223d;border-radius:16px;padding:10px}
+.cd{background:#eef2e6;color:#18223d;font:700 22px ui-monospace,monospace;text-align:right;border-radius:8px;padding:8px 10px;margin-bottom:8px;overflow:hidden;white-space:nowrap}
+.ck{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.ckb{font:700 18px var(--display,sans-serif);padding:9px 0;border-radius:9px;border:0;background:#fff;color:#18223d;cursor:pointer}
+.ckb.op{background:#fde7d9;color:#c2410c}.ckb.eq{grid-column:1/-1;background:#c2410c;color:#fff}
 </style>
 </head>
 <body>
@@ -215,8 +219,8 @@ var GEN={
   return {lbl:"Blandad form",key:"m"+m+imp,kind:"dec",answer:v,q:'Skriv <span class="big">'+(imp?frH(w*d+n,d):mixH(w*d+n,d))+'</span> i decimalform.',lines:[],
    explain:(imp?frH(w*d+n,d)+" = "+mixH(w*d+n,d)+". ":"")+"Heltalet "+w+" och "+frH(n,d)+" = "+fmt(n/d)+" ger <b>"+v+"</b>."};},
  div:function(){var D=[[1,3],[2,3],[1,6],[5,6],[1,7],[2,9],[3,8],[1,9],[4,7],[5,12],[1,11],[7,9]],f=pick(D),v=f[0]/f[1],r=Math.round(v*100)/100;
-  return {lbl:"Dividera",key:"d"+f,kind:"dec",answer:fmt(r),q:'Skriv <span class="big">'+frH(f[0],f[1])+'</span> i decimalform. Avrunda till två decimaler.',lines:[],
-   hint:"Det går inte att förlänga till tiondelar eller hundradelar. Dela "+f[0]+" med "+f[1]+".",
+  return {lbl:"Dividera",key:"d"+f,kind:"dec",calc:true,answer:fmt(r),q:'Skriv <span class="big">'+frH(f[0],f[1])+'</span> i decimalform. Avrunda till två decimaler.',lines:[],
+   hint:"Det går inte att förlänga till tiondelar eller hundradelar. Dela "+f[0]+" med "+f[1]+" på miniräknaren.",
    explain:f[0]+" / "+f[1]+" = "+String(Math.round(v*10000)/10000).replace(".",",")+"… ≈ <b>"+fmt(r)+"</b>."};}
 };
 var LEVELS=[
@@ -325,13 +329,20 @@ function nextQ(){
  else if(q.kind==="int")h+='<form class="ans" id="f" autocomplete="off">'+(q.pre||'')+'<input id="inp" inputmode="numeric" aria-label="Ditt svar" style="width:90px;text-align:center">'+(q.post||'')+'<button class="btn acc" type="submit">Rätta</button></form>';
  else if(q.kind==="frac")h+='<form class="ans" id="f" autocomplete="off"><span class="frin">'+(q.whole?'<input class="w" id="fw" inputmode="numeric" aria-label="Heltal (kan lämnas tomt)" placeholder="hel">':'')+'<span class="fcol"><input id="fn" inputmode="numeric" aria-label="Täljare"><span class="ln"></span><input id="fd" inputmode="numeric" aria-label="Nämnare"></span></span><button class="btn acc" type="submit">Rätta</button></form>';
  else if(q.kind==="mc"){h+='<div class="choices">';q.choices.forEach(function(c,i){h+='<button class="ch" type="button" data-i="'+i+'">'+c.h+'</button>';});h+='</div>';}
+ if(q.calc){h+='<div class="calc" aria-label="Miniräknare"><div class="cd" id="cd">0</div><div class="ck">';["7","8","9","/","4","5","6","·","1","2","3","−","0",",","C","+"].forEach(function(k){h+='<button type="button" class="ckb'+(/[\/·−+C]/.test(k)?' op':'')+'" data-k="'+k+'">'+k+'</button>';});h+='<button type="button" class="ckb eq" data-k="=">=</button></div></div>';}
  h+='<div class="fb" id="fb" role="status" aria-live="polite"></div><button class="btn next" id="nx" type="button">Nästa fråga →</button>';
- $("body").innerHTML=h;hud();
+ $("body").innerHTML=h;hud();if(q.calc)hookCalc();
  if(q.kind==="place"){state.ctl=hookLine(q.lines[0],"nl0",function(i){$("chk").disabled=false;$("pv").textContent=q.lines[0].valueText?"":"";});$("chk").addEventListener("click",checkPlace);}
  else if(q.kind==="mc"){$("body").querySelectorAll(".ch").forEach(function(b){b.addEventListener("click",function(){checkMC(+b.dataset.i);});});}
  else{$("f").addEventListener("submit",function(e){e.preventDefault();checkInput();});var first=$("fw")||$("fn")||$("inp");try{first.focus({preventScroll:true});}catch(e){}}
  $("nx").addEventListener("click",function(){state.i++;nextQ();});
 }
+function hookCalc(){var ex="",d=$("cd"),fresh=false;
+ function show(t){d.textContent=t||"0";}
+ $("body").querySelectorAll(".ckb").forEach(function(b){b.addEventListener("click",function(){var k=b.dataset.k;
+  if(k==="C"){ex="";show("");return;}
+  if(k==="="){try{var e=ex.replace(/,/g,".").replace(/·/g,"*").replace(/−/g,"-");if(!/^[\d.+\-*/ ]+$/.test(e))return;var v=Function('"use strict";return ('+e+')')();if(!isFinite(v)){show("Fel");ex="";return;}var r=String(Math.round(v*1e8)/1e8).replace(".",",");ex=r;show(r);fresh=true;}catch(err){show("Fel");ex="";}return;}
+  if(fresh&&/[\d,]/.test(k))ex="";fresh=false;ex+=k;show(ex);});});}
 function reveal(){var q=state.q;if(!q.after)return;q.after.forEach(function(a){var L=q.lines[a.line];L.marks=(L.marks||[]).concat(a.marks||[]);if(a.labels){L.labels=Object.assign({},L.labels||{},a.labels);}L.interactive=false;$("lw"+a.line).innerHTML=drawLine(L,"nl"+a.line);});}
 function verdict(ok,extra){
  state.answered=true;
