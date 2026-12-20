@@ -127,6 +127,8 @@ h1 mark{background:linear-gradient(transparent 55%,var(--marker) 55%,var(--marke
     <div><h3>Procent = hundradelar</h3><p>Ordet procent betyder "av hundra". 1 % = <span class="fr"><span>1</span><span>100</span></span>. Det hela är 100 %.</p></div>
     <div><h3>Hur många av 100?</h3><p>Dela 100 i lika många delar som nämnaren. Femtedelar: 100 / 5 = 20, så <span class="fr"><span>1</span><span>5</span></span> = <span class="fr"><span>20</span><span>100</span></span> = 20 %.</p></div>
     <div><h3>Förläng till 100</h3><p><span class="fr"><span>3</span><span>4</span></span> = <span class="fr"><span>3 · 25</span><span>4 · 25</span></span> = <span class="fr"><span>75</span><span>100</span></span> = 75 %. Vilket tal gånger nämnaren blir 100?</p></div>
+    <div><h3>Förkorta först</h3><p><span class="fr"><span>6</span><span>8</span></span> – 8 går inte upp i 100. Förkorta: <span class="fr"><span>3</span><span>4</span></span>, förläng: <span class="fr"><span>75</span><span>100</span></span> = 75 %.</p></div>
+    <div><h3>Procent av</h3><p>25 % av 1 dygn: 25 % = <span class="fr"><span>25</span><span>100</span></span> = <span class="fr"><span>1</span><span>4</span></span>. 24 / 4 = 6 timmar.</p></div>
     <div><h3>Förkorta till 100</h3><p><span class="fr"><span>9</span><span>300</span></span> = <span class="fr"><span>9 / 3</span><span>300 / 3</span></span> = <span class="fr"><span>3</span><span>100</span></span> = 3 %. Är nämnaren större än 100 kan du dela.</p></div>
   </div>
 </div>
@@ -222,6 +224,17 @@ var GEN={
    q:'Hur många procent är <span class="big">'+frH(n,d)+'</span>?',post:'<span style="font:800 22px var(--display);margin-left:6px">%</span>',hint:"Nämnaren är större än 100. Dela både täljare och nämnare så att nämnaren blir 100.",
    explain:frH(n,d)+" = "+frH(n+" / "+k,d+" / "+k)+" = "+frH(v,100)+" = <b>"+pH(v)+"</b>."};}
 };
+GEN.first=function(){var o=pick([[6,8],[9,12],[3,12],[12,15],[18,24],[6,30],[14,40],[21,35],[9,18],[15,60],[8,32],[12,16],[6,15],[27,30],[33,60],[16,80],[45,75],[10,40],[30,40],[24,30]]),n=o[0],d=o[1],g=gcd(n,d),a=n/g,b=d/g,m=100/b;
+  return {lbl:"Förkorta först",key:"f"+n+d,kind:"int",answer:a*m,unit:"&nbsp;%",lines:[],
+   q:'Hur många procent är <span class="big">'+frH(n,d)+'</span>?',post:'<span style="font:800 22px var(--display);margin-left:6px">%</span>',
+   hint:d+" går inte jämnt upp i 100. Förkorta först – sedan kan du förlänga till hundradelar.",
+   explain:"Förkorta med "+g+": "+frH(n+" / "+g,d+" / "+g)+" = "+frH(a,b)+". Förläng sedan med "+m+": "+frH(a+" · "+m,b+" · "+m)+" = "+frH(a*m,100)+" = <b>"+pH(a*m)+"</b>."};};
+GEN.av=function(){var C=pick([["timmar","1 dygn",24],["minuter","1 timme",60],["månader","1 år",12],["kronor","200 kr",200],["elever","80 elever",80],["meter","1 km",1000],["sekunder","1 minut",60]]),P=[[50,1,2],[25,1,4],[75,3,4],[20,1,5],[40,2,5],[60,3,5],[80,4,5],[10,1,10],[30,3,10],[5,1,20]].filter(function(p){return C[2]%p[2]===0;}),p=pick(P),one=C[2]/p[2],v=one*p[1];
+  var o=both(p[2],1,p[1],pH(p[0]));o.lines[0]={N:p[2],labels:{},major:{0:true},marks:[],name:C[0][0].toUpperCase()+C[0].slice(1)};o.lines[0].major[p[2]]=true;o.lines[0].labels[0]={t:"0"};o.lines[0].labels[p[2]]={t:String(C[2])};
+  return {lbl:"Procent av",key:"v"+C[0]+p[0],kind:"int",answer:v,lines:o.lines,after:[{line:0,marks:[{i:p[1],color:"var(--good)",label:String(v)}]},o.after[1]],
+   q:'Hur många '+C[0]+' är <span class="big">'+pH(p[0])+'</span> av '+C[1]+'?',post:'<span style="font:700 18px var(--display);margin-left:8px">'+C[0]+'</span>',
+   hint:"Skriv procenten som bråk och förkorta: "+pH(p[0])+" = "+frH(p[0],100)+" = ?",
+   explain:pH(p[0])+" = "+frH(p[0],100)+" = "+frH(p[1],p[2])+". "+frH(1,p[2])+" av "+C[2]+" är "+C[2]+" / "+p[2]+" = "+one+(p[1]>1?", och "+frH(p[1],p[2])+" är "+p[1]+" · "+one+" = "+v:"")+". Svar: <b>"+v+" "+C[0]+"</b>."};};
 var LEVELS=[
  {id:"av100",name:"Hur många av 100?",gen:["av100"]},
  {id:"hundra",name:"Förläng till hundradelar",gen:["hundra"]},
@@ -229,7 +242,9 @@ var LEVELS=[
  {id:"back",name:"Från procent till bråk",gen:["back"]},
  {id:"over",name:"Mer än 100 %",gen:["over"]},
  {id:"red",name:"Förkorta till 100",gen:["red"]},
- {id:"mix",name:"Blandat",gen:["hundra","pct","back","over","red"]}
+ {id:"first",name:"Förkorta först",gen:["first"]},
+ {id:"av",name:"Procent av",gen:["av"]},
+ {id:"mix",name:"Blandat",gen:["hundra","pct","back","over","red","first","av"]}
 ];
 function lcm(a,b){return a/gcd(a,b)*b;}
 function jumpsSvg(a,b,N,prog,common){
