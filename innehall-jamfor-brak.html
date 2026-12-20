@@ -183,7 +183,17 @@ function bars(n,d,col,half){
   for(var i=0;i<d;i++){var y=2+H-(i+1)*H/d;o+='<rect x="'+x+'" y="'+y.toFixed(1)+'" width="'+W+'" height="'+(H/d).toFixed(1)+'" fill="'+(i<fill?col:'#fff')+'" stroke="#9a6b2f" stroke-width="1"/>';}
   if(half&&b===0)o+='<line x1="'+(x-4)+'" x2="'+(x+W+4)+'" y1="'+(2+H/2)+'" y2="'+(2+H/2)+'" stroke="#c2352b" stroke-width="2" stroke-dasharray="4 3"/>';}
  return o+'</svg>';}
-function pic(list,half){return '<div style="display:flex;gap:22px;flex-wrap:wrap;margin:10px 0 4px">'+list.map(function(f){return '<div style="text-align:center">'+bars(f[0],f[1],'#fbd9a0',half)+'<div style="margin-top:2px">'+frH(f[0],f[1])+'</div></div>';}).join("")+'</div>';}
+function pic(list,half){
+ var U=list.some(function(f){return f[0]>f[1];})?2:1,W=520,x0=20,x1=W-30,X=function(v){return x0+(x1-x0)*v/U;},rowH=58,H=list.length*rowH+12;
+ var o='<div class="nlp" style="margin:10px 0 4px;max-width:100%;overflow-x:auto"><svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" style="max-width:100%;height:auto">';
+ if(half)o+='<line x1="'+X(0.5)+'" x2="'+X(0.5)+'" y1="4" y2="'+(H-4)+'" stroke="#c2352b" stroke-width="2" stroke-dasharray="5 4"/><text x="'+(X(0.5)+4)+'" y="12" font-size="12" fill="#c2352b" font-weight="700">1/2</text>';
+ list.forEach(function(f,r){var y=r*rowH+34,n=f[0],d=f[1];
+  o+='<line x1="'+(x0-6)+'" x2="'+(x1+12)+'" y1="'+y+'" y2="'+y+'" stroke="#18223d" stroke-width="2"/><path d="M'+(x1+12)+','+(y-4)+' L'+(x1+19)+','+y+' L'+(x1+12)+','+(y+4)+'" fill="#18223d"/>';
+  for(var k=0;k<=d*U;k++){var x=X(k/d),big=k%d===0;o+='<line x1="'+x+'" x2="'+x+'" y1="'+(y-(big?8:5))+'" y2="'+(y+(big?8:5))+'" stroke="#18223d" stroke-width="'+(big?2:1.2)+'"/>';}
+  for(var m=0;m<=U;m++)o+='<text x="'+X(m)+'" y="'+(y+22)+'" text-anchor="middle" font-size="13" font-weight="700" fill="#18223d">'+m+'</text>';
+  o+='<line x1="'+X(0)+'" x2="'+X(n/d)+'" y1="'+y+'" y2="'+y+'" stroke="#e8890c" stroke-width="5" stroke-linecap="round" opacity=".85"/>';
+  o+='<circle cx="'+X(n/d)+'" cy="'+y+'" r="5" fill="#1a7f4b"/><text x="'+X(n/d)+'" y="'+(y-12)+'" text-anchor="middle" font-size="13" font-weight="800" fill="#1a7f4b">'+n+'/'+d+'</text>';});
+ return o+'</svg></div>';}
 function cmpQ(p,q,r,s,lbl,why,key,half){
  var A=frH(p,q),B=frH(r,s),aBig=p*s>r*q;
  return {lbl:lbl,key:key+p+q+r+s,kind:"mc",q:'Vilket bråk är störst? &nbsp; <span class="big">'+A+'</span> &nbsp;eller&nbsp; <span class="big">'+B+'</span>',lines:[],
@@ -205,7 +215,7 @@ function withLines(q,F){var U=F.some(function(f){return f[0]>f[1];})?2:1;
  q.lines=F.map(function(f){var L=fracLine(f[1],U);L.h=120;return L;});
  q.after=F.map(function(f,k){return {line:k,marks:[{i:f[0],color:"var(--good)",label:f[0]+"/"+f[1]}]};});
  q.hint="Den övre tallinjen är delad i "+F[0][1]+" delar per hel och den nedre i "+F[1][1]+". Var hamnar bråken?";
- q.lbl="Med tallinjer";q.key="L"+q.key;return q;}
+ q.explain=q.explain.split('<div class="nlp"')[0];q.lbl="Med tallinjer";q.key="L"+q.key;return q;}
 var STRAT=["Samma nämnare – jämför täljarna","Samma täljare – jämför nämnarna","Jämför med en halv","Jämför med 1"];
 var GEN={
  lines:function(){var g=pick([sameDen,sameNum,halfPair,onePair]),q=g();
