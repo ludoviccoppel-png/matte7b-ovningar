@@ -184,9 +184,14 @@ function bars(n,d,col,half){
   if(half&&b===0)o+='<line x1="'+(x-4)+'" x2="'+(x+W+4)+'" y1="'+(2+H/2)+'" y2="'+(2+H/2)+'" stroke="#c2352b" stroke-width="2" stroke-dasharray="4 3"/>';}
  return o+'</svg>';}
 function pic(list,half){return '<div style="display:flex;gap:22px;flex-wrap:wrap;margin:10px 0 4px">'+list.map(function(f){return '<div style="text-align:center">'+bars(f[0],f[1],'#fbd9a0',half)+'<div style="margin-top:2px">'+frH(f[0],f[1])+'</div></div>';}).join("")+'</div>';}
+function linesFor(F){var U=F.some(function(f){return f[0]>f[1];})?2:1;
+ var Ls=F.map(function(f){var L=fracLine(f[1],U);L.h=120;return L;});
+ var after=F.map(function(f,k){return {line:k,marks:[{i:f[0],color:"var(--good)",label:f[0]+"/"+f[1]}]};});
+ return {lines:Ls,after:after};}
 function cmpQ(p,q,r,s,lbl,why,key,half){
- var A=frH(p,q),B=frH(r,s),aBig=p*s>r*q;
- return {lbl:lbl,key:key+p+q+r+s,kind:"mc",q:'Vilket bråk är störst? &nbsp; <span class="big">'+A+'</span> &nbsp;eller&nbsp; <span class="big">'+B+'</span>',lines:[],
+ var A=frH(p,q),B=frH(r,s),aBig=p*s>r*q,LL=linesFor([[p,q],[r,s]]);
+ return {lbl:lbl,key:key+p+q+r+s,kind:"mc",q:'Vilket bråk är störst? &nbsp; <span class="big">'+A+'</span> &nbsp;eller&nbsp; <span class="big">'+B+'</span>',lines:LL.lines,after:LL.after,
+  hint:"Den övre tallinjen är delad i "+q+" delar per hel, den nedre i "+s+". Tänk ut svaret – tallinjerna visar var bråken hamnar när du har svarat.",
   choices:[{h:A,ok:aBig},{h:B,ok:!aBig}],explain:why(A,B,aBig)+pic([[p,q],[r,s]],half)};}
 function sameDen(){var d=ri(3,12),a,b;do{a=ri(1,d-1);b=ri(1,d-1);}while(a===b);
  if(Math.random()<0.2){a+=d;}
@@ -205,7 +210,7 @@ var STRAT=["Samma nämnare – jämför täljarna","Samma täljare – jämför 
 var GEN={
  den:sameDen, num:sameNum, half:halfPair, one:onePair,
  strat:function(){var t=ri(0,3),q=[sameDen,sameNum,halfPair,onePair][t]();
-  return {lbl:"Vilken strategi?",key:"s"+q.key,kind:"mc",q:"Vilken strategi fungerar för att jämföra "+q.q.replace("Vilket bråk är störst? &nbsp; ","")+"?",lines:[],
+  return {lbl:"Vilken strategi?",key:"s"+q.key,kind:"mc",q:"Vilken strategi fungerar för att jämföra "+q.q.replace("Vilket bråk är störst? &nbsp; ","")+"?",lines:q.lines,after:q.after,
    choices:STRAT.map(function(x,i){return {h:x,ok:i===t};}),explain:q.explain};},
  order:function(){var t=ri(0,2),F;
   if(t===0){var d=ri(5,12),a=[];while(a.length<3){var x=ri(1,d-1);if(a.indexOf(x)<0)a.push(x);}F=a.map(function(x){return [x,d];});}
@@ -216,8 +221,8 @@ var GEN={
   var perms=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];shuffle(perms);
   var ch=[{h:txt(sorted),ok:true}];perms.forEach(function(p){if(ch.length<4&&!(p[0]===0&&p[1]===1&&p[2]===2))ch.push({h:txt([sorted[p[0]],sorted[p[1]],sorted[p[2]]]),ok:false});});
   var why=t===0?"Alla har samma nämnare, så det bråk som har flest delar är störst.":t===1?"Alla har samma täljare. Ju färre delar helheten delas i, desto större är delarna.":frH(F[0][0],F[0][1])+" är större än 1. "+frH(F[1][0],F[1][1])+" ligger mellan "+frH(1,2)+" och 1. "+frH(F[2][0],F[2][1])+" är mindre än "+frH(1,2)+".";
-  var shown=shuffle(F.slice());
-  return {lbl:"Ordna tre bråk",key:"r"+JSON.stringify(F),kind:"mc",q:'Ordna från störst till minst: &nbsp; <span class="big">'+shown.map(function(f){return frH(f[0],f[1]);}).join(" &nbsp; ")+'</span>',lines:[],choices:ch,
+  var shown=shuffle(F.slice()),LL=linesFor(shown);
+  return {lbl:"Ordna tre bråk",key:"r"+JSON.stringify(F),kind:"mc",q:'Ordna från störst till minst: &nbsp; <span class="big">'+shown.map(function(f){return frH(f[0],f[1]);}).join(" &nbsp; ")+'</span>',lines:LL.lines,after:LL.after,hint:"Tallinjerna är delade efter bråkens nämnare, i samma ordning som bråken.",choices:ch,
    explain:why+" Rätt ordning: <b>"+txt(sorted)+"</b>."+pic(sorted,t===2)};}
 };
 var LEVELS=[
