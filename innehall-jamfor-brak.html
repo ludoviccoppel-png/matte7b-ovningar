@@ -201,8 +201,16 @@ function onePair(){var p,q,r,s;do{q=ri(2,9);p=ri(q+1,2*q-1);s=ri(3,12);r=ri(Math
  if(Math.random()<0.5){var t=[p,q];p=r;q=s;r=t[0];s=t[1];}
  return cmpQ(p,q,r,s,"Jämför med 1",function(A,B,aBig){var gp=aBig?[p,q]:[r,s],lp=aBig?[r,s]:[p,q];
   return frH(gp[0],gp[1])+" är större än 1 eftersom täljaren är större än nämnaren. "+frH(lp[0],lp[1])+" är mindre än 1. Alltså är <b>"+frH(gp[0],gp[1])+"</b> störst. (Båda är större än en halv, så det räcker inte att jämföra med "+frH(1,2)+".)";},"o");}
+function withLines(q,F){var U=F.some(function(f){return f[0]>f[1];})?2:1;
+ q.lines=F.map(function(f){var L=fracLine(f[1],U);L.h=120;return L;});
+ q.after=F.map(function(f,k){return {line:k,marks:[{i:f[0],color:"var(--good)",label:f[0]+"/"+f[1]}]};});
+ q.hint="Den övre tallinjen är delad i "+F[0][1]+" delar per hel och den nedre i "+F[1][1]+". Var hamnar bråken?";
+ q.lbl="Med tallinjer";q.key="L"+q.key;return q;}
 var STRAT=["Samma nämnare – jämför täljarna","Samma täljare – jämför nämnarna","Jämför med en halv","Jämför med 1"];
 var GEN={
+ lines:function(){var g=pick([sameDen,sameNum,halfPair,onePair]),q=g();
+  var F=[];q.choices.forEach(function(c){var m=/<span>(\d+)<\/span><span>(\d+)<\/span>/.exec(c.h);F.push([+m[1],+m[2]]);});
+  return withLines(q,F);},
  den:sameDen, num:sameNum, half:halfPair, one:onePair,
  strat:function(){var t=ri(0,3),q=[sameDen,sameNum,halfPair,onePair][t]();
   return {lbl:"Vilken strategi?",key:"s"+q.key,kind:"mc",q:"Vilken strategi fungerar för att jämföra "+q.q.replace("Vilket bråk är störst? &nbsp; ","")+"?",lines:[],
@@ -221,6 +229,7 @@ var GEN={
    explain:why+" Rätt ordning: <b>"+txt(sorted)+"</b>."+pic(sorted,t===2)};}
 };
 var LEVELS=[
+ {id:"lines",name:"Med tallinjer",gen:["lines"]},
  {id:"den",name:"Samma nämnare",gen:["den"]},
  {id:"num",name:"Samma täljare",gen:["num"]},
  {id:"half",name:"Jämför med en halv",gen:["half"]},
