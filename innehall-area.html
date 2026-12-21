@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Areajakten – rektanglar, parallellogram och trianglar</title>
+<title>Areajakten – rektanglar, parallellogram, trianglar och parallelltrapetser</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@600;700;800&display=swap" rel="stylesheet">
@@ -90,7 +90,7 @@ sup{font-size:.6em;line-height:0}
 <body>
 <div class="wrap">
   <h1>Area<mark>jakten</mark></h1>
-  <p class="sub">Beräkna arean av rektanglar, parallellogram och trianglar.</p>
+  <p class="sub">Beräkna arean av rektanglar, parallellogram, trianglar och parallelltrapetser.</p>
   <div class="levels" id="levels" role="group" aria-label="Välj övning"></div>
   <div class="hud">
     <span class="pill">Poäng <b id="score">0</b></span>
@@ -105,6 +105,7 @@ sup{font-size:.6em;line-height:0}
     <div><h3>Rektangel</h3><p>A = b · h. Basen gånger höjden.</p></div>
     <div><h3>Parallellogram</h3><p>A = b · h. Höjden står vinkelrätt mot basen, alltså inte längs den sneda sidan.</p></div>
     <div><h3>Triangel</h3><p>A = b · h / 2. En triangel är hälften av ett parallellogram med samma bas och höjd.</p></div>
+    <div><h3>Parallelltrapets</h3><p>A = (a + b) · h / 2. Två parallella sidor a och b. Lägg ihop dem, gånger höjden, delat med 2 – precis som två trianglar.</p></div>
     <div><h3>Enheter</h3><p>Längder i cm ger area i cm². Räkna baklänges: h = A / b, och för trianglar h = 2 · A / b.</p></div>
   </div>
 </div>
@@ -152,6 +153,21 @@ function shapeSvg(type,b,h,u,o){o=o||{};
   if(o.slant){var sx=(ox+ax)/2,sy=oy-hh/2;s+=lab(sx-10,sy,N(o.slant)+" "+u,"#56627f","end");}}
  return s+'</svg>';
 }
+function trapSvg(a,b,h,u,o){o=o||{};var W=380,H=250,pad=40,s='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="Parallelltrapets">';
+ var sc=Math.min((W-2*pad-40)/b,(H-2*pad-10)/h),bw=b*sc,aw=a*sc,hh=h*sc,ox=(W-bw)/2,oy=(H+hh)/2+4,off=o.off!==undefined?o.off:(bw-aw)*0.3;
+ var lab=function(x,y,t,c,anchor){return '<text x="'+x+'" y="'+y+'" text-anchor="'+(anchor||"middle")+'" style="font:800 17px Bricolage Grotesque,sans-serif;fill:'+(c||"#18223d")+';paint-order:stroke;stroke:#fff;stroke-width:5px">'+t+'</text>';};
+ var P=[[ox,oy],[ox+bw,oy],[ox+off+aw,oy-hh],[ox+off,oy-hh]];
+ s+='<polygon points="'+P.map(function(p){return p.join(",");}).join(" ")+'" fill="#e2f4e8" stroke="#17824a" stroke-width="4" stroke-linejoin="round"/>';
+ var hx=ox+off+aw*0.55;s+='<line x1="'+hx+'" y1="'+(oy-hh)+'" x2="'+hx+'" y2="'+oy+'" stroke="#c2410c" stroke-width="2.6" stroke-dasharray="7 5"/><path d="M'+hx+' '+(oy-14)+' h14 v14" fill="none" stroke="#c2410c" stroke-width="2"/>';
+ s+=lab(ox+bw/2,oy+26,o.hide==="b"?"b = ?":"b = "+N(b)+" "+u)+lab(ox+off+aw/2,oy-hh-12,o.hide==="a"?"a = ?":"a = "+N(a)+" "+u)+lab(hx+18,oy-hh/2+6,o.hide==="h"?"h = ?":"h = "+N(h)+" "+u,"#c2410c","start");
+ return s+'</svg>';}
+function trapQ(back){var u=pick(UNITS),a,b,h;do{a=ri(2,10);b=a+ri(2,8);h=ri(2,10);}while(((a+b)*h)%2);var A=(a+b)*h/2;
+ var off=(b-a)*pick([0.1,0.3,0.5,0.8])*1;
+ if(back){var hide=pick(["h","b"]),ans=hide==="h"?h:b;var o={hide:hide};
+  return {lbl:"Parallelltrapets",q:"Arean av parallelltrapetsen är <b>"+N(A)+" "+u+"²</b>. Hur lång är "+(hide==="h"?"höjden h":"basen b")+"?",vis:trapSvg(a,b,h,u,o),ex:"",kind:"input",unit:u,answer:String(ans),
+   explain:"A = (a + b) · h / 2, så (a + b) · h = 2 · "+N(A)+" = "+N(2*A)+". "+(hide==="h"?"a + b = "+(a+b)+", så h = "+N(2*A)+" / "+(a+b)+" = <b>"+h+" "+u+"</b>.":"a + b = "+N(2*A)+" / "+h+" = "+(a+b)+", så b = "+(a+b)+" − "+a+" = <b>"+b+" "+u+"</b>.")};}
+ return {lbl:"Parallelltrapets",q:"Beräkna arean av parallelltrapetsen.",vis:trapSvg(a,b,h,u,{}),ex:"",kind:"input",unit:u+"²",answer:N(A),
+  explain:"Formeln är <b>A = (a + b) · h / 2</b>: medelvärdet av de parallella sidorna gånger höjden. A = ("+a+" + "+b+") · "+h+" / 2 = "+(a+b)+" · "+h+" / 2 = <b>"+N(A)+" "+u+"²</b>."};}
 function nice(){return pick([ri(2,15),ri(2,15),ri(2,12)+0.5]);}
 function area(t,b,h){var v=t==="tri"?b*h/2:b*h;return Math.round(v*100)/100;}
 var NAMES={rect:"rektangeln",para:"parallellogrammet",tri:"triangeln"};
@@ -165,6 +181,8 @@ var GEN={
  rect:function(){return q1("rect");},
  para:function(){return q1("para");},
  tri:function(){return q1("tri");},
+ trap:function(){return trapQ(false);},
+ trapback:function(){return trapQ(true);},
  back:function(){var t=pick(["rect","para","tri"]),u=pick(UNITS),b=ri(2,14),h=ri(2,14);if(t==="tri"&&(b*h)%2)b++;var A=area(t,b,h),hide=pick(["b","h"]);
   var o={hide:hide};if(t==="tri")o.apex=pick([0.3,0.6]);var ans=hide==="h"?h:b,known=hide==="h"?b:h;
   return {lbl:"Baklänges",q:"Arean av "+NAMES[t]+" är <b>"+N(A)+" "+u+"²</b>. Hur lång är "+(hide==="h"?"höjden h":"basen b")+"?",vis:shapeSvg(t,b,h,u,o),ex:"",kind:"input",unit:u,answer:String(ans),
@@ -174,8 +192,9 @@ var LEVELS=[
  {id:"rect",name:"Rektangel",gen:["rect"]},
  {id:"para",name:"Parallellogram",gen:["para"]},
  {id:"tri",name:"Triangel",gen:["tri"]},
+ {id:"trap",name:"Parallelltrapets",gen:["trap","trap","trapback"]},
  {id:"back",name:"Baklänges",gen:["back"]},
- {id:"mix",name:"Blandat",gen:["rect","para","tri","back"]}
+ {id:"mix",name:"Blandat",gen:["rect","para","tri","trap","back","trapback"]}
 ];
 
 var ROUND=10;
