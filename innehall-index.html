@@ -855,8 +855,8 @@ function(){var d=r(2,7),a=r(0,6),seq=[1,2,3,4].map(function(n){return d*n+a;});
 function(){var d=r(2,6),a=r(1,9),n=pick([10,20,50,100]);
   return{area:"a",topic:"Algebra · Talföljder",link:"#talfoljd",q:"Formeln för en talföljd är "+d+"n + "+a+". Vilket tal står på plats "+n+"?",check:numCheck(d*n+a),
   sol:"Sätt in n = "+n+": "+d+" · "+n+" + "+a+" = "+(d*n+a)+"."};},
-function(){var n=pick([2,3,4,5,6,8,10]),k=r(1,n*2-1);if(k%n===0)k++;var m=pick([2,3,4,5]);
-  return{area:"b",topic:"Bråk · Förlänga",link:"#brak-forlanga",q:"Förläng "+k+"/"+n+" så att nämnaren blir "+(n*m)+". Vad blir täljaren?",check:numCheck(k*m),
+function(){var n=pick([2,3,4,5,6,8,10]),k;do{k=r(1,n*2-1);}while(gcd(k,n)!==1);var m=pick([2,3,4,5]);
+  return{area:"b",topic:"Bråk · Förlänga",link:"#brak-forlanga",q:"Förläng "+k+"/"+n+" så att nämnaren blir "+(n*m)+". Vad blir täljaren?",check:function(v){var t=clean(v).replace(/ /g,""),mm=t.match(/^(\d+)\/(\d+)$/);if(mm)return +mm[2]===n*m?+mm[1]===k*m:(+mm[1]*n===k*+mm[2]&&+mm[2]===n*m);return numCheck(k*m)(v);},
   sol:"Nämnaren har multiplicerats med "+m+". Gör samma med täljaren: "+k+" · "+m+" = "+(k*m)+", alltså "+(k*m)+"/"+(n*m)+"."};},
 function(){var P=[[3,5,3,8],[2,3,3,4],[5,8,1,2],[4,9,1,2],[7,8,5,6],[5,4,6,5],[3,10,1,4],[2,5,3,7]],p=pick(P);if(Math.random()<.5)p=[p[2],p[3],p[0],p[1]];var A=p[0]+"/"+p[1],B=p[2]+"/"+p[3],big=p[0]/p[1]>p[2]/p[3]?A:B;
   return{area:"b",topic:"Bråk · Jämföra",link:"#brak-jamfora",q:"Vilket bråk är störst?",choices:[A,B],answer:big,
