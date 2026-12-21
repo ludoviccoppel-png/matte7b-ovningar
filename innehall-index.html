@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--paper:#f5f7fb;--grid:#dfe6f2;--card:#ffffff;--ink:#18223d;--muted:#56627f;--pen:#1f4fd1;--pen-soft:#e4ebff;--marker:#ffe24d;--on-marker:#18223d;--good:#17824a;--good-soft:#e2f4e8;--line:#cdd6e8;--alg:#6a3fc8;--alg-soft:#eee8fb;--display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;--body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif}
+:root{--paper:#f5f7fb;--grid:#dfe6f2;--card:#ffffff;--ink:#18223d;--muted:#56627f;--pen:#1f4fd1;--pen-soft:#e4ebff;--marker:#ffe24d;--on-marker:#18223d;--good:#17824a;--good-soft:#e2f4e8;--line:#cdd6e8;--alg:#6a3fc8;--alg-soft:#eee8fb;--br:#c2410c;--br-soft:#fdeee3;--pc:#a16207;--pc-soft:#fbf2dc;--display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;--body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:64px}
 body{margin:0;font:15px/1.5 var(--body);color:var(--ink);background:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px}
@@ -90,13 +90,20 @@ td.c,th.c{text-align:center}
 .start-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
 .start-more{margin-left:auto;color:var(--muted);font-size:14px}
 .su-enter{display:block;margin-top:6px;color:var(--muted,#56627f)}.su-enter kbd{font:700 12px inherit;border:1.5px solid currentColor;border-bottom-width:3px;border-radius:5px;padding:0 5px}
+.nav a.b{border-color:var(--br);color:var(--br)}.nav a.p{border-color:var(--pc);color:var(--pc)}
+.b .ic{background:var(--br-soft);color:var(--br)}.p .ic{background:var(--pc-soft);color:var(--pc)}
+.area.b{background:var(--br)}.area.p{background:var(--pc)}.card.b{border-left-color:var(--br)}.card.p{border-left-color:var(--pc)}
+.b th{background:var(--br-soft);color:var(--br)}.p th{background:var(--pc-soft);color:var(--pc)}
+.start-topic.b{color:var(--br)}.start-topic.p{color:var(--pc)}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;font-size:.9em;margin:0 2px}.fr span:first-child{border-bottom:1.5px solid currentColor;padding:0 2px}
+.apps{font-size:14px;margin:10px 0 0}.apps a{font-weight:700}.nl{display:block;margin:6px 0}
 </style>
 </head>
 <body>
 <div class="wrap" id="top">
 <header>
 <h1>Matte 7B <mark>begrepp</mark></h1>
-<p class="sub">Sammanfattning av Tal, Geometri och Algebra. Börja med dagens startuppgift. Klicka sedan i innehållsförteckningen för att hoppa till ett område.</p>
+<p class="sub">Sammanfattning av Tal, Geometri, Algebra, Bråk och Procent. Börja med dagens startuppgift. Klicka sedan i innehållsförteckningen för att hoppa till ett område.</p>
 </header>
 <section class="start" id="startuppgift" aria-live="polite">
 <div class="start-head">
@@ -116,7 +123,7 @@ td.c,th.c{text-align:center}
 <nav class="nav">
 <a class="t" href="#tal">Tal</a>
 <a class="g" href="#geometri">Geometri</a>
-<a class="a" href="#algebra">Algebra</a>
+<a class="a" href="#algebra">Algebra</a> <a class="b" href="#brak">Bråk</a> <a class="p" href="#procent">Procent</a>
 <a class="top" href="#top">↑ Till början</a>
 </nav>
 <section class="toc" aria-label="Innehållsförteckning">
@@ -147,6 +154,28 @@ td.c,th.c{text-align:center}
 <li><a href="#parenteser">Utveckla parenteser</a></li>
 <li><a href="#ekvationer">Ekvationer</a></li>
 <li><a href="#problem">Problemlösning</a></li>
+<li><a href="#monster">Mönster och talföljder</a></li>
+<li><a href="#talfoljd">Formel för en talföljd</a></li>
+</ol>
+</div>
+<div class="box b">
+<h3><span class="ic">½</span>Bråk</h3>
+<ol>
+<li><a href="#brak-tallinje">Bråk på tallinjen</a></li>
+<li><a href="#brak-jamfora">Jämföra bråk</a></li>
+<li><a href="#brak-forlanga">Förlänga och förkorta</a></li>
+<li><a href="#brak-addera">Addera och subtrahera</a></li>
+<li><a href="#brak-decimal">Bråkform och decimalform</a></li>
+</ol>
+</div>
+<div class="box p">
+<h3><span class="ic">%</span>Procent</h3>
+<ol>
+<li><a href="#procent-hundradelar">Procent är hundradelar</a></li>
+<li><a href="#procent-av">Procent av ett tal</a></li>
+<li><a href="#procent-andel">Hur många procent?</a></li>
+<li><a href="#procent-forandring">Höjning och sänkning</a></li>
+<li><a href="#procent-overslag">Överslag</a></li>
 </ol>
 </div>
 </section>
@@ -468,6 +497,185 @@ td.c,th.c{text-align:center}
 <p><b>Svar:</b> Ali har 40 kr och Sara har 60 kr.</p>
 </section>
 
+<section class="card a" id="monster">
+<h3>Mönster och talföljder</h3>
+<p>En <b>talföljd</b> är tal i en bestämd ordning. Varje tal kallas ett <b>element</b>. I ett mönster med figurer blir antalet i varje figur en talföljd.</p>
+<table>
+<thead><tr><th>Figur n</th><th>1</th><th>2</th><th>3</th><th>4</th><th>…</th><th>10</th></tr></thead>
+<tbody><tr><td><b>Antal stickor</b></td><td>4</td><td>7</td><td>10</td><td>13</td><td>…</td><td>31</td></tr></tbody>
+</table>
+<table>
+<thead><tr><th>Begrepp</th><th>Förklaring</th><th>Exempel</th></tr></thead>
+<tbody>
+<tr><td><b>Ökning</b></td><td>Hur mycket talet ökar från en figur till nästa</td><td class="ex">4, 7, 10, 13 ökar med 3</td></tr>
+<tr><td><b>Aritmetisk talföljd</b></td><td>Talföljd som ökar (eller minskar) lika mycket varje gång</td><td class="ex">5, 9, 13, 17 …</td></tr>
+<tr><td><b>Kvadrattal</b></td><td>Ökningen är inte lika stor – den växer</td><td class="ex">1, 4, 9, 16 … (n · n)</td></tr>
+<tr><td><b>Fortsätta mönstret</b></td><td>Lägg till ökningen igen</td><td class="ex">13 + 3 = 16</td></tr>
+</tbody>
+</table>
+<div class="note tip"><b>Tips:</b> Gör alltid en tabell. Titta på skillnaden mellan talen – är den samma varje gång?</div>
+</section>
+
+<section class="card a" id="talfoljd">
+<h3>Formel för en talföljd</h3>
+<p>En aritmetisk talföljd kan skrivas med en formel: <b>tal = ökning · n + tal<sub>0</sub></b>, där tal<sub>0</sub> är talet <i>före</i> det första (”figur 0”).</p>
+<div class="calc">4, 7, 10, 13 …<br>ökning = 3, tal<sub>0</sub> = 4 − 3 = 1<br>tal = 3n + 1</div>
+<table>
+<thead><tr><th>Fråga</th><th>Så gör du</th><th>Exempel (3n + 1)</th></tr></thead>
+<tbody>
+<tr><td><b>Figur 100?</b></td><td>Sätt in n = 100 i formeln</td><td class="ex">3 · 100 + 1 = 301</td></tr>
+<tr><td><b>Vilken figur har 64?</b></td><td>Lös ekvationen</td><td class="ex">3n + 1 = 64 ger n = 21</td></tr>
+<tr><td><b>Kontroll</b></td><td>Pröva formeln på en figur du kan räkna</td><td class="ex">n = 2: 3 · 2 + 1 = 7 ✓</td></tr>
+</tbody>
+</table>
+<div class="note warn"><b>Se upp:</b> Figur 10 är inte 2 · figur 5. Med 3n + 1 är figur 5 = 16 men figur 10 = 31.</div>
+</section>
+
+
+<div class="area b" id="brak"><span class="ic">½</span><div><h2>Bråk</h2><p>Bråk är tal – de har en plats på tallinjen</p></div></div>
+
+<section class="card b" id="brak-tallinje">
+<h3>Bråk på tallinjen</h3>
+<p>Ett bråk är ett tal. <b>Nämnaren</b> säger hur många delar sträckan från 0 till 1 är delad i. <b>Täljaren</b> säger hur många sådana delar vi går.</p>
+<svg class="nl" viewBox="0 0 560 86" width="100%" style="max-width:560px" font-family="sans-serif" role="img" aria-label="Tallinje"><line x1="16" y1="40" x2="542" y2="40" stroke="#18223d" stroke-width="2"/><path d="M542,35 L550,40 L542,45" fill="#18223d"/><line x1="24.0" y1="30" x2="24.0" y2="50" stroke="#18223d" stroke-width="2"/><text x="24.0" y="68" text-anchor="middle" font-size="14" font-weight="700" fill="#18223d">0</text><line x1="87.2" y1="34" x2="87.2" y2="46" stroke="#18223d" stroke-width="1.2"/><line x1="150.5" y1="34" x2="150.5" y2="46" stroke="#18223d" stroke-width="1.2"/><line x1="213.8" y1="34" x2="213.8" y2="46" stroke="#18223d" stroke-width="1.2"/><line x1="277.0" y1="30" x2="277.0" y2="50" stroke="#18223d" stroke-width="2"/><text x="277.0" y="68" text-anchor="middle" font-size="14" font-weight="700" fill="#18223d">1</text><line x1="340.2" y1="34" x2="340.2" y2="46" stroke="#18223d" stroke-width="1.2"/><line x1="403.5" y1="34" x2="403.5" y2="46" stroke="#18223d" stroke-width="1.2"/><line x1="466.8" y1="34" x2="466.8" y2="46" stroke="#18223d" stroke-width="1.2"/><line x1="530.0" y1="30" x2="530.0" y2="50" stroke="#18223d" stroke-width="2"/><text x="530.0" y="68" text-anchor="middle" font-size="14" font-weight="700" fill="#18223d">2</text><circle cx="213.8" cy="40" r="5" fill="#c2410c"/><text x="213.8" y="24" text-anchor="middle" font-size="13" font-weight="800" fill="#c2410c">3/4</text><circle cx="340.2" cy="40" r="5" fill="#c2410c"/><text x="340.2" y="24" text-anchor="middle" font-size="13" font-weight="800" fill="#c2410c">5/4 = 1 1/4</text></svg>
+<table>
+<thead><tr><th>Begrepp</th><th>Förklaring</th><th>Exempel</th></tr></thead>
+<tbody>
+<tr><td><b>Täljare och nämnare</b></td><td>Täljaren står över bråkstrecket, nämnaren under</td><td>I <span class="fr"><span>3</span><span>4</span></span> är 3 täljare och 4 nämnare</td></tr>
+<tr><td><b>Bråk större än 1</b></td><td>Täljaren är större än nämnaren – punkten ligger efter 1</td><td><span class="fr"><span>5</span><span>4</span></span> = 1 <span class="fr"><span>1</span><span>4</span></span></td></tr>
+<tr><td><b>Blandad form</b></td><td>Heltal och bråk tillsammans</td><td>2 <span class="fr"><span>1</span><span>3</span></span> = <span class="fr"><span>7</span><span>3</span></span></td></tr>
+</tbody>
+</table>
+<p class="apps">Öva: <a href="brak-pilen.html">Bråkpilen →</a></p>
+</section>
+
+<section class="card b" id="brak-jamfora">
+<h3>Jämföra bråk</h3>
+<table>
+<thead><tr><th>Strategi</th><th>Så tänker du</th><th>Exempel</th></tr></thead>
+<tbody>
+<tr><td><b>Samma nämnare</b></td><td>Lika stora delar – flest delar är störst</td><td><span class="fr"><span>5</span><span>8</span></span> &gt; <span class="fr"><span>3</span><span>8</span></span></td></tr>
+<tr><td><b>Samma täljare</b></td><td>Lika många delar – större delar (mindre nämnare) är störst</td><td><span class="fr"><span>3</span><span>5</span></span> &gt; <span class="fr"><span>3</span><span>8</span></span></td></tr>
+<tr><td><b>Jämför med en halv</b></td><td>Är bråket mer eller mindre än <span class="fr"><span>1</span><span>2</span></span>?</td><td><span class="fr"><span>4</span><span>9</span></span> &lt; <span class="fr"><span>1</span><span>2</span></span> &lt; <span class="fr"><span>5</span><span>8</span></span></td></tr>
+<tr><td><b>Jämför med 1</b></td><td>Hur mycket fattas till 1?</td><td><span class="fr"><span>7</span><span>8</span></span> &gt; <span class="fr"><span>5</span><span>6</span></span> (fattas <span class="fr"><span>1</span><span>8</span></span> och <span class="fr"><span>1</span><span>6</span></span>)</td></tr>
+<tr><td><b>Gemensam nämnare</b></td><td>Förläng båda så att de får samma nämnare</td><td><span class="fr"><span>2</span><span>3</span></span> = <span class="fr"><span>8</span><span>12</span></span> &gt; <span class="fr"><span>3</span><span>4</span></span>? Nej: <span class="fr"><span>3</span><span>4</span></span> = <span class="fr"><span>9</span><span>12</span></span></td></tr>
+</tbody>
+</table>
+<p class="apps">Öva: <a href="jamfor-brak.html">Jämföra bråk →</a></p>
+</section>
+
+<section class="card b" id="brak-forlanga">
+<h3>Förlänga och förkorta</h3>
+<p>Att förlänga eller förkorta ändrar inte värdet – det är <b>samma punkt</b> på tallinjen, bara med finare eller grövre indelning.</p>
+<svg class="nl" viewBox="0 0 560 86" width="100%" style="max-width:560px" font-family="sans-serif" role="img" aria-label="Tallinje"><line x1="16" y1="40" x2="542" y2="40" stroke="#18223d" stroke-width="2"/><path d="M542,35 L550,40 L542,45" fill="#18223d"/><line x1="24.0" y1="30" x2="24.0" y2="50" stroke="#18223d" stroke-width="2"/><text x="24.0" y="68" text-anchor="middle" font-size="14" font-weight="700" fill="#18223d">0</text><line x1="108.3" y1="34" x2="108.3" y2="46" stroke="#18223d" stroke-width="1.2"/><line x1="192.7" y1="34" x2="192.7" y2="46" stroke="#18223d" stroke-width="1.2"/><line x1="277.0" y1="34" x2="277.0" y2="46" stroke="#18223d" stroke-width="1.2"/><line x1="361.3" y1="34" x2="361.3" y2="46" stroke="#18223d" stroke-width="1.2"/><line x1="445.7" y1="34" x2="445.7" y2="46" stroke="#18223d" stroke-width="1.2"/><line x1="530.0" y1="30" x2="530.0" y2="50" stroke="#18223d" stroke-width="2"/><text x="530.0" y="68" text-anchor="middle" font-size="14" font-weight="700" fill="#18223d">1</text><circle cx="361.3" cy="40" r="5" fill="#c2410c"/><text x="361.3" y="24" text-anchor="middle" font-size="13" font-weight="800" fill="#c2410c">2/3 = 4/6</text></svg>
+<table>
+<thead><tr><th>Begrepp</th><th>Förklaring</th><th>Exempel</th></tr></thead>
+<tbody>
+<tr><td><b>Förlänga</b></td><td>Multiplicera täljare och nämnare med samma tal</td><td><span class="fr"><span>2</span><span>3</span></span> = <span class="fr"><span>2 · 2</span><span>3 · 2</span></span> = <span class="fr"><span>4</span><span>6</span></span></td></tr>
+<tr><td><b>Förkorta</b></td><td>Dividera täljare och nämnare med samma tal</td><td><span class="fr"><span>12</span><span>16</span></span> = <span class="fr"><span>12 / 4</span><span>16 / 4</span></span> = <span class="fr"><span>3</span><span>4</span></span></td></tr>
+<tr><td><b>Enklaste form</b></td><td>Bråket går inte att förkorta mer</td><td><span class="fr"><span>3</span><span>4</span></span></td></tr>
+</tbody>
+</table>
+<p class="apps">Öva: <a href="forkorta.html">Förkorta och förlänga →</a></p> 
+</section>
+
+<section class="card b" id="brak-addera">
+<h3>Addera och subtrahera bråk</h3>
+<p>Som när man jämför: man kan bara räkna ihop delar som är <b>lika stora</b>. Addition är ett hopp framåt på tallinjen, subtraktion ett hopp bakåt.</p>
+<table>
+<thead><tr><th>Fall</th><th>Så gör du</th><th>Exempel</th></tr></thead>
+<tbody>
+<tr><td><b>Samma nämnare</b></td><td>Räkna ihop täljarna. Nämnaren ändras inte.</td><td><span class="fr"><span>3</span><span>8</span></span> + <span class="fr"><span>2</span><span>8</span></span> = <span class="fr"><span>5</span><span>8</span></span></td></tr>
+<tr><td><b>Olika nämnare</b></td><td>Förläng först till gemensam nämnare</td><td><span class="fr"><span>1</span><span>2</span></span> + <span class="fr"><span>1</span><span>3</span></span> = <span class="fr"><span>3</span><span>6</span></span> + <span class="fr"><span>2</span><span>6</span></span> = <span class="fr"><span>5</span><span>6</span></span></td></tr>
+<tr><td><b>Subtraktion</b></td><td>Samma sak, men hoppa bakåt</td><td><span class="fr"><span>3</span><span>4</span></span> − <span class="fr"><span>1</span><span>3</span></span> = <span class="fr"><span>9</span><span>12</span></span> − <span class="fr"><span>4</span><span>12</span></span> = <span class="fr"><span>5</span><span>12</span></span></td></tr>
+</tbody>
+</table>
+<div class="note warn"><b>Se upp:</b> Lägg aldrig ihop nämnarna. <span class="fr"><span>3</span><span>8</span></span> + <span class="fr"><span>2</span><span>8</span></span> är inte <span class="fr"><span>5</span><span>16</span></span> – åttondelarna blir inte mindre av att man har fler.</div>
+<p class="apps">Öva: <a href="brak-plus-minus.html">Bråkhoppen →</a></p>
+</section>
+
+<section class="card b" id="brak-decimal">
+<h3>Bråkform och decimalform</h3>
+<p>Bråk med nämnaren 10, 100 eller 1 000 kan skrivas direkt i decimalform. Andra bråk förlänger eller förkortar man först – eller dividerar.</p>
+<table>
+<thead><tr><th>Så gör du</th><th>Exempel</th></tr></thead>
+<tbody>
+<tr><td>Tiondelar och hundradelar</td><td><span class="fr"><span>7</span><span>10</span></span> = 0,7 &nbsp; <span class="fr"><span>35</span><span>100</span></span> = 0,35</td></tr>
+<tr><td>Förläng till 10 eller 100</td><td><span class="fr"><span>3</span><span>5</span></span> = <span class="fr"><span>6</span><span>10</span></span> = 0,6 &nbsp; <span class="fr"><span>1</span><span>4</span></span> = <span class="fr"><span>25</span><span>100</span></span> = 0,25</td></tr>
+<tr><td>Dividera täljaren med nämnaren</td><td><span class="fr"><span>1</span><span>3</span></span> = 1 / 3 ≈ 0,33</td></tr>
+</tbody>
+</table>
+<p class="apps">Öva: <a href="brak-decimal.html">Bråk och decimaler →</a></p>
+</section>
+
+<div class="area p" id="procent"><span class="ic">%</span><div><h2>Procent</h2><p>Procent betyder hundradelar</p></div></div>
+
+<section class="card p" id="procent-hundradelar">
+<h3>Procent är hundradelar</h3>
+<p>1 % = <span class="fr"><span>1</span><span>100</span></span> = 0,01. Det hela är 100 %. Samma tal kan skrivas i bråkform, decimalform och procentform.</p>
+<svg class="nl" viewBox="0 0 560 86" width="100%" style="max-width:560px" font-family="sans-serif" role="img" aria-label="Tallinje"><line x1="16" y1="40" x2="542" y2="40" stroke="#18223d" stroke-width="2"/><path d="M542,35 L550,40 L542,45" fill="#18223d"/><line x1="24.0" y1="30" x2="24.0" y2="50" stroke="#18223d" stroke-width="2"/><text x="24.0" y="68" text-anchor="middle" font-size="14" font-weight="700" fill="#18223d">0 %</text><line x1="150.5" y1="34" x2="150.5" y2="46" stroke="#18223d" stroke-width="1.2"/><line x1="277.0" y1="34" x2="277.0" y2="46" stroke="#18223d" stroke-width="1.2"/><line x1="403.5" y1="34" x2="403.5" y2="46" stroke="#18223d" stroke-width="1.2"/><line x1="530.0" y1="30" x2="530.0" y2="50" stroke="#18223d" stroke-width="2"/><text x="530.0" y="68" text-anchor="middle" font-size="14" font-weight="700" fill="#18223d">100 %</text><circle cx="150.5" cy="40" r="5" fill="#a16207"/><text x="150.5" y="24" text-anchor="middle" font-size="13" font-weight="800" fill="#a16207">1/4 = 25 %</text><circle cx="403.5" cy="40" r="5" fill="#a16207"/><text x="403.5" y="24" text-anchor="middle" font-size="13" font-weight="800" fill="#a16207">0,75 = 75 %</text></svg>
+<table>
+<thead><tr><th>Bråkform</th><th>Hundradelar</th><th>Decimalform</th><th>Procentform</th></tr></thead>
+<tbody>
+<tr><td><span class="fr"><span>1</span><span>2</span></span></td><td><span class="fr"><span>50</span><span>100</span></span></td><td>0,5</td><td>50 %</td></tr>
+<tr><td><span class="fr"><span>1</span><span>4</span></span></td><td><span class="fr"><span>25</span><span>100</span></span></td><td>0,25</td><td>25 %</td></tr>
+<tr><td><span class="fr"><span>1</span><span>5</span></span></td><td><span class="fr"><span>20</span><span>100</span></span></td><td>0,2</td><td>20 %</td></tr>
+<tr><td><span class="fr"><span>1</span><span>10</span></span></td><td><span class="fr"><span>10</span><span>100</span></span></td><td>0,1</td><td>10 %</td></tr>
+<tr><td><span class="fr"><span>3</span><span>2</span></span></td><td><span class="fr"><span>150</span><span>100</span></span></td><td>1,5</td><td>150 %</td></tr>
+</tbody>
+</table>
+<div class="note tip"><b>Tips:</b> Förläng till hundradelar: <span class="fr"><span>3</span><span>4</span></span> = <span class="fr"><span>3 · 25</span><span>4 · 25</span></span> = <span class="fr"><span>75</span><span>100</span></span> = 75 %. Går det inte? Förkorta först: <span class="fr"><span>6</span><span>8</span></span> = <span class="fr"><span>3</span><span>4</span></span>.</div>
+<p class="apps">Öva: <a href="procent-hundra.html">Förläng till hundra →</a></p>
+</section>
+
+<section class="card p" id="procent-av">
+<h3>Procent av ett tal</h3>
+<table>
+<thead><tr><th>Procent</th><th>Så tänker du</th><th>Exempel</th></tr></thead>
+<tbody>
+<tr><td><b>10 %</b></td><td>En tiondel – dela med 10</td><td class="ex">10 % av 350 kr = 35 kr</td></tr>
+<tr><td><b>20 %, 30 % …</b></td><td>Räkna ut 10 % och ta det flera gånger</td><td class="ex">30 % av 350 kr = 3 · 35 = 105 kr</td></tr>
+<tr><td><b>25 %, 50 %, 75 %</b></td><td><span class="fr"><span>1</span><span>4</span></span>, <span class="fr"><span>1</span><span>2</span></span> och <span class="fr"><span>3</span><span>4</span></span></td><td class="ex">25 % av 1 dygn = 24 / 4 = 6 h</td></tr>
+<tr><td><b>Svåra procent</b></td><td>Skriv som decimaltal och multiplicera</td><td class="ex">35 % av 900 = 0,35 · 900 = 315</td></tr>
+</tbody>
+</table>
+<p class="apps">Öva: <a href="procent-tiondelar.html">10 % och 20 % →</a></p>
+</section>
+
+<section class="card p" id="procent-andel">
+<h3>Hur många procent?</h3>
+<p>Skriv <b>delen</b> av <b>det hela</b> som ett bråk. Förläng eller förkorta till hundradelar – då står procenten i täljaren.</p>
+<div class="calc">50 kr av 200 kr: <span class="fr"><span>50</span><span>200</span></span> = <span class="fr"><span>25</span><span>100</span></span> = 25 %<br>12 av 40: <span class="fr"><span>12</span><span>40</span></span> = <span class="fr"><span>3</span><span>10</span></span> = <span class="fr"><span>30</span><span>100</span></span> = 30 %</div>
+<div class="note tip"><b>Jämföra andelar:</b> 38 av 50 = 76 % och 210 av 300 = 70 %. Gör om till procent – då ser du vilken andel som är störst.</div>
+<p class="apps">Öva: <a href="procent-andel.html">Hur många procent? →</a></p>
+</section>
+
+<section class="card p" id="procent-forandring">
+<h3>Höjning och sänkning</h3>
+<p>Det man har från början är alltid <b>100 %</b>. Vid en sänkning går man bakåt på tallinjen, vid en höjning förbi 100 %.</p>
+<table>
+<thead><tr><th>Förändring</th><th>Nya priset är</th><th>Exempel</th></tr></thead>
+<tbody>
+<tr><td><b>Rabatt 35 %</b></td><td>100 % − 35 % = 65 % = 0,65</td><td class="ex">900 · 0,65 = 585 kr</td></tr>
+<tr><td><b>Höjning 6 %</b></td><td>100 % + 6 % = 106 % = 1,06</td><td class="ex">2 500 · 1,06 = 2 650 kr</td></tr>
+<tr><td><b>Två ändringar</b></td><td>Multiplicera två gånger</td><td class="ex">4 000 · 1,15 · 1,15 = 5 290 kr</td></tr>
+</tbody>
+</table>
+<div class="note warn"><b>Se upp:</b> 20 % ner och sedan 20 % upp ger inte samma pris: 100 · 0,8 · 1,2 = 96. Den andra ändringen räknas på det nya priset.</div>
+<p class="apps">Öva: <a href="procent-hoj-sank.html">Höjning och sänkning →</a></p> &nbsp; <p class="apps">Öva också: <a href="procent-nytt-pris.html">Nya priset →</a></p>
+</section>
+
+<section class="card p" id="procent-overslag">
+<h3>Överslag med procent</h3>
+<ol class="steps">
+<li>Byt procenten mot ett vänligt bråk: 52 % ≈ 50 % = <span class="fr"><span>1</span><span>2</span></span>.</li>
+<li>Avrunda beloppet: 1 485 kr ≈ 1 500 kr.</li>
+<li>Räkna i huvudet: <span class="fr"><span>1</span><span>2</span></span> av 1 500 kr = 750 kr.</li>
+</ol>
+<div class="note tip"><b>Rimligt?</b> Gör alltid ett överslag när du räknar på miniräknaren.</div>
+<p class="apps">Öva: <a href="procent-overslag.html">Överslag →</a></p>
+</section>
+
 <p class="foot"><a href="#top">↑ Till början</a></p>
 </div>
 <script>
@@ -490,7 +698,7 @@ function isPrime(n){if(n<2)return false;for(var i=2;i*i<=n;i++)if(n%i===0)return
 function frac(n,d){var g=gcd(n,d);n/=g;d/=g;if(d===1)return String(n);if(n>d){var h=Math.floor(n/d);return h+" "+(n-h*d)+"/"+d;}return n+"/"+d;}
 function clean(s){return String(s).trim().toLowerCase().replace(/−|–/g,"-").replace(/\s+/g," ");}
 function parseNum(s){
-  s=clean(s).replace(/(kr|cm²|cm2|dm²|dm2|m²|m2|mm²|mm2|cm³|cm3|dm³|dm3|liter|l|cm|dm|m|°|grader)$/,"").trim();
+  s=clean(s).replace(/(kr|cm²|cm2|dm²|dm2|m²|m2|mm²|mm2|cm³|cm3|dm³|dm3|liter|l|cm|dm|m|°|grader|%|h|timmar)$/,"").trim();
   s=s.replace(/(\d) (?=\d{3}\b)/g,"$1").replace(",",".");
   if(/^-?\d+(\.\d+)?$/.test(s))return parseFloat(s);
   var m=s.match(/^(-?\d+) (\d+)\/(\d+)$/);
@@ -621,6 +829,45 @@ function(){var a=r(2,9),x=r(2,12),b=r(1,15);var c=a*x+b;
 function(){var x=r(15,60),d=pick([10,15,20,25,30]);var s=2*x+d;var who=pick([["Ali","Sara"],["Elsa","Noah"],["Liam","Maja"]]);
   return{area:"a",topic:"Algebra · Problemlösning",link:"#problem",q:who[0]+" har x kr. "+who[1]+" har "+d+" kr mer än "+who[0]+". Tillsammans har de "+s+" kr. Hur mycket har "+who[0]+"?",check:numCheck(x),unit:"kr",
   sol:"x + (x + "+d+") = "+s+" ger 2x + "+d+" = "+s+", 2x = "+(s-d)+" och x = "+x+". "+who[0]+" har "+x+" kr och "+who[1]+" "+(x+d)+" kr."};}
+,
+function(){var d=r(3,9),a=r(1,6),k=r(2,7),s0=a,first=a+d,seq=[1,2,3,4].map(function(n){return d*n+a;});
+  return{area:"a",topic:"Algebra · Talföljder",link:"#monster",q:"Talföljden är "+seq.join(", ")+" … Vilket är nästa tal?",check:numCheck(d*5+a),
+  sol:"Talen ökar med "+d+" varje gång. "+seq[3]+" + "+d+" = "+(d*5+a)+"."};},
+function(){var d=r(2,7),a=r(0,6),seq=[1,2,3,4].map(function(n){return d*n+a;});
+  return{area:"a",topic:"Algebra · Formel för en talföljd",link:"#talfoljd",q:"Skriv en formel för talföljden "+seq.join(", ")+" …  (använd n)",check:function(s){return exprCheck(function(x){return d*x+a;},false)(String(s).replace(/n/gi,"x"));},
+  sol:"Ökningen är "+d+". Talet före det första: "+seq[0]+" − "+d+" = "+a+". Formel: "+d+"n"+(a?" + "+a:"")+"."};},
+function(){var d=r(2,6),a=r(1,9),n=pick([10,20,50,100]);
+  return{area:"a",topic:"Algebra · Talföljder",link:"#talfoljd",q:"Formeln för en talföljd är "+d+"n + "+a+". Vilket tal står på plats "+n+"?",check:numCheck(d*n+a),
+  sol:"Sätt in n = "+n+": "+d+" · "+n+" + "+a+" = "+(d*n+a)+"."};},
+function(){var n=pick([2,3,4,5,6,8,10]),k=r(1,n*2-1);if(k%n===0)k++;var m=pick([2,3,4,5]);
+  return{area:"b",topic:"Bråk · Förlänga",link:"#brak-forlanga",q:"Förläng "+k+"/"+n+" så att nämnaren blir "+(n*m)+". Vad blir täljaren?",check:numCheck(k*m),
+  sol:"Nämnaren har multiplicerats med "+m+". Gör samma med täljaren: "+k+" · "+m+" = "+(k*m)+", alltså "+(k*m)+"/"+(n*m)+"."};},
+function(){var P=[[3,5,3,8],[2,3,3,4],[5,8,1,2],[4,9,1,2],[7,8,5,6],[5,4,6,5],[3,10,1,4],[2,5,3,7]],p=pick(P);if(Math.random()<.5)p=[p[2],p[3],p[0],p[1]];var A=p[0]+"/"+p[1],B=p[2]+"/"+p[3],big=p[0]/p[1]>p[2]/p[3]?A:B;
+  return{area:"b",topic:"Bråk · Jämföra",link:"#brak-jamfora",q:"Vilket bråk är störst?",choices:[A,B],answer:big,
+  sol:"Gemensam nämnare "+(p[1]*p[3])+": "+A+" = "+(p[0]*p[3])+"/"+(p[1]*p[3])+" och "+B+" = "+(p[2]*p[1])+"/"+(p[1]*p[3])+". Störst: "+big+"."};},
+function(){var n=pick([5,6,7,8,9,10,12]),a=r(1,n-2),b=r(1,n-a-1);var minus=Math.random()<.4;if(minus){var t=a+b;a=t;}
+  var res=minus?a-b:a+b;
+  return{area:"b",topic:"Bråk · Samma nämnare",link:"#brak-addera",q:a+"/"+n+(minus?" − ":" + ")+b+"/"+n+" = ?",check:numCheck(res/n),
+  sol:"Samma nämnare – räkna bara täljarna: "+a+(minus?" − ":" + ")+b+" = "+res+". Svar: "+res+"/"+n+(gcd(res,n)>1?" = "+frac(res,n):"")+"."};},
+function(){var P=[[1,2,1,3],[1,2,1,4],[2,3,1,6],[3,4,1,8],[1,3,1,4],[2,5,1,10],[3,4,2,3],[5,6,1,3]],p=pick(P),m=p[1]*p[3]/gcd(p[1],p[3]),A=p[0]*m/p[1],B=p[2]*m/p[3],minus=Math.random()<.4&&A>B;
+  var res=minus?A-B:A+B;
+  return{area:"b",topic:"Bråk · Olika nämnare",link:"#brak-addera",q:p[0]+"/"+p[1]+(minus?" − ":" + ")+p[2]+"/"+p[3]+" = ?",check:numCheck(res/m),
+  sol:"Gemensam nämnare "+m+": "+A+"/"+m+(minus?" − ":" + ")+B+"/"+m+" = "+res+"/"+m+(gcd(res,m)>1?" = "+frac(res,m):"")+"."};},
+function(){var P=[[3,5],[1,4],[3,4],[7,10],[1,2],[2,5],[9,20],[3,20],[4,25]],p=pick(P),v=p[0]/p[1];
+  return{area:"b",topic:"Bråk · Decimalform",link:"#brak-decimal",q:"Skriv "+p[0]+"/"+p[1]+" i decimalform.",check:numCheck(v),
+  sol:p[1]===10?p[0]+"/10 = "+sv(v):"Förläng till hundradelar: "+p[0]+"/"+p[1]+" = "+Math.round(v*100)+"/100 = "+sv(v)+"."};},
+function(){var P=[[1,2],[1,4],[3,4],[1,5],[2,5],[3,10],[7,20],[6,8],[9,12],[3,2]],p=pick(P),g=gcd(p[0],p[1]),a=p[0]/g,b=p[1]/g,v=p[0]*100/p[1];
+  return{area:"p",topic:"Procent · Bråk till procent",link:"#procent-hundradelar",q:"Hur många procent är "+p[0]+"/"+p[1]+"?",check:numCheck(v),unit:"%",
+  sol:(g>1?"Förkorta först: "+p[0]+"/"+p[1]+" = "+a+"/"+b+". ":"")+"Förläng till hundradelar: "+a+"/"+b+" = "+v+"/100 = "+v+" %."};},
+function(){var p=pick([10,20,30,40,25,50,75,5]),X=pick([40,60,80,120,200,300,350,500,600,1200]);if((X*p)%100)X=200;var v=X*p/100;
+  return{area:"p",topic:"Procent · Procent av",link:"#procent-av",q:"Hur mycket är "+p+" % av "+sv(X)+" kr?",check:numCheck(v),unit:"kr",
+  sol:(p%10===0?"10 % = "+sv(X/10)+" kr, så "+p+" % = "+(p/10)+" · "+sv(X/10)+" = "+sv(v)+" kr.":p+" % = "+frac(p,100)+", och "+sv(X)+" · "+frac(p,100)+" = "+sv(v)+" kr.")};},
+function(){var P=[[50,200],[12,25],[30,50],[9,300],[12,40],[18,60],[60,80],[7,20]],p=pick(P),v=p[0]*100/p[1];
+  return{area:"p",topic:"Procent · Hur många procent?",link:"#procent-andel",q:"Hur många procent är "+p[0]+" kr av "+p[1]+" kr?",check:numCheck(v),unit:"%",
+  sol:p[0]+"/"+p[1]+" = "+v+"/100 = "+v+" %."};},
+function(){var p=pick([10,20,25,30,40,15,35]),X=pick([200,400,600,800,1000,1200]),up=Math.random()<.4;if(up)p=pick([10,20,25,5]);var v=X*(up?100+p:100-p)/100;
+  return{area:"p",topic:"Procent · "+(up?"Höjning":"Sänkning"),link:"#procent-forandring",q:up?"En vara kostar "+sv(X)+" kr. Priset höjs med "+p+" %. Vad blir det nya priset?":"En jacka kostar "+sv(X)+" kr. Du får "+p+" % rabatt. Vad blir det nya priset?",check:numCheck(v),unit:"kr",
+  sol:"Nya priset är "+(up?100+p:100-p)+" % = "+sv((up?100+p:100-p)/100)+" av det gamla. "+sv(X)+" · "+sv((up?100+p:100-p)/100)+" = "+sv(v)+" kr."};}
 ];
 var cur,tries,done,last=-1,solShown=false;
 var $=function(id){return document.getElementById(id);};
