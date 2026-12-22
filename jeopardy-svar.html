@@ -90,7 +90,7 @@ function connect(code){
   peer.on("error",function(err){
     clearTimeout(timer);
     if(err&&err.type==="peer-unavailable")askCode("Hittade ingen tavla med koden "+code+". Kontrollera koden.");
-    else askCode("Det gick inte att ansluta ("+(err&&err.type||"fel")+"). Nätverket kan blockera anslutningen.");
+    else askCode("Det gick inte att ansluta ("+(err&&(err.message||err.type)||"fel")+").");
   });
 }
 function chooseTeam(){

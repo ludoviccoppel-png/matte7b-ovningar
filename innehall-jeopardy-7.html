@@ -233,7 +233,7 @@ function tryOpen(n){
   peer.on("open",function(){NET.peer=peer;NET.code=code;$("netBtn").hidden=true;netPanel();});
   peer.on("error",function(err){
     if(err&&err.type==="unavailable-id"&&n<5){try{peer.destroy();}catch(e){}tryOpen(n+1);return;}
-    if(!NET.peer){$("net").innerHTML='<div class="st">Anslutningen fungerar inte på det här nätverket ('+esc(err&&err.type||"fel")+'). Spela som vanligt på tavlan.</div>';$("netBtn").disabled=false;}
+    if(!NET.peer){$("net").innerHTML='<div class="st">Anslutningen fungerar inte ('+esc(err&&(err.message||err.type)||"fel")+'). Spela som vanligt på tavlan.</div>';$("netBtn").disabled=false;}
     else netStatus("Problem med anslutningen: "+(err&&err.type||"okänt fel"));
   });
   peer.on("disconnected",function(){try{peer.reconnect();}catch(e){}});

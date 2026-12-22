@@ -2,7 +2,24 @@
    Samma gränssnitt som PeerJS-delarna som Jeopardy använder: new Peer(id), peer.on(...), peer.connect(id), conn.send/on. */
 (function(){
 "use strict";
-var DB=window.FBDB||"https://matte7b-8b4fd-default-rtdb.europe-west1.firebasedatabase.app";
+var CAND=window.FBDB?[window.FBDB]:["https://matte7b-8b4fd-default-rtdb.europe-west1.firebasedatabase.app","https://matte7b-8b4fd-default-rtdb.firebaseio.com","https://matte7b-8b4fd-default-rtdb.asia-southeast1.firebasedatabase.app"];
+var DB=CAND[0],ready=null,lastErr="";
+/* Hitta vilken databasadress som svarar */
+function findDB(){
+  if(ready)return ready;
+  ready=new Promise(function(res,rej){
+    var i=0;
+    (function next(){
+      if(i>=CAND.length){ready=null;rej(new Error(lastErr||"ingen databas svarar"));return;}
+      var u=CAND[i++];
+      fetch(u+"/jp/0000/host.json",{cache:"no-store"}).then(function(r){
+        if(r.ok){DB=u;res(u);}else{lastErr="HTTP "+r.status+(r.status===401||r.status===403?" (databasens regler stoppar)":r.status===404?" (databasen finns inte)":"");
+          if(r.status===401||r.status===403){DB=u;rej(new Error(lastErr));ready=null;return;} next();}
+      }).catch(function(e){lastErr="nätverket nådde inte "+u.replace("https://","");next();});
+    })();
+  });
+  return ready;
+}
 var PREFIX="matte7b-jp-", STALE=3*3600*1000, PING=15000, DEAD=50000;
 
 function Emitter(){this._h={};}
@@ -11,8 +28,8 @@ Emitter.prototype.emit=function(e){var a=Array.prototype.slice.call(arguments,1)
 
 function url(p){return DB+"/jp/"+p+".json";}
 function req(method,p,body){
-  return fetch(url(p),{method:method,headers:{"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body)})
-    .then(function(r){if(!r.ok)throw new Error("http-"+r.status);return r.json();});
+  return findDB().then(function(){return fetch(url(p),{method:method,headers:{"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body)})
+    .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status+(r.status===401||r.status===403?" (databasens regler stoppar)":""));return r.json();});});
 }
 function codeOf(id){return String(id||"").replace(PREFIX,"");}
 function rid(){return Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);}
@@ -27,6 +44,7 @@ function listen(path,onMsg,onErr){
     else{ var k=d.path.replace(/^\//,"").split("/")[0]; if(k&&!seen[k]&&d.data!==null){seen[k]=1;onMsg(k,d.data);} }
   }
   try{ es=new EventSource(url(path)); }catch(e){ if(onErr)onErr(e); return {close:function(){}}; }
+  es.onerror=function(){ if(es.readyState===2&&onErr)onErr(new Error("strömmen stängdes")); };
   es.addEventListener("put",handle); es.addEventListener("patch",function(ev){
     var d; try{d=JSON.parse(ev.data);}catch(e){return;}
     if(d&&d.data&&typeof d.data==="object")Object.keys(d.data).sort().forEach(function(k){if(!seen[k]&&d.data[k]!==null){seen[k]=1;onMsg(k,d.data[k]);}});
@@ -60,7 +78,7 @@ function Peer(id){
           Object.keys(self.conns).forEach(function(c){var x=self.conns[c]; if(x.open&&Date.now()-x.last>DEAD)x.close();});
         },PING);
       });
-    }).catch(function(e){ self.emit("error",{type:"network",message:String(e)}); });
+    }).catch(function(e){ self.emit("error",{type:"network",message:String(e&&e.message||e)}); });
   } else { /* lag-enhet */
     this.cid=rid(); setTimeout(function(){self.id=self.cid;self.emit("open",self.cid);},0);
   }
@@ -82,7 +100,7 @@ Peer.prototype.connect=function(id){
     c.send({t:"hello"}); c.open=true; c.emit("open");
     c._t=setInterval(function(){ if(c.open)c.send({t:"ping"}); },PING);
     window.addEventListener("pagehide",function(){ try{navigator.sendBeacon&&0;}catch(e){} });
-  }).catch(function(e){ self.emit("error",{type:"network",message:String(e)}); });
+  }).catch(function(e){ self.emit("error",{type:"network",message:String(e&&e.message||e)}); });
   return c;
 };
 Peer.prototype.reconnect=function(){};
