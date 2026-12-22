@@ -30,6 +30,7 @@ canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
 .sw{width:36px;height:36px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--ink);cursor:pointer;padding:0}
 .sw.on{box-shadow:0 0 0 3px var(--acc)}
 .sp{flex:1}
+textarea{width:100%;font:600 20px inherit;font-family:inherit;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;resize:vertical}
 .st{font-size:14px;color:#555;margin-top:8px;min-height:20px}
 .err{background:#fee2e2;color:#7f1d1d;border-radius:12px;padding:10px 12px;margin-top:12px;font-size:15px}
 .wait[hidden]{display:none}
@@ -95,11 +96,14 @@ function pad(){
   view('<div class="q" id="q"></div><div class="pad"><canvas id="cv" width="'+W+'" height="'+H+'"></canvas><div class="wait" id="wait" hidden></div></div>'+
     '<div class="tools">'+["#18223d","#1f4fd1","#d23b2b","#17824a"].map(function(c,i){return '<button class="sw'+(i===0?' on':'')+'" type="button" data-c="'+c+'" style="background:'+c+'" aria-label="Färg"></button>';}).join("")+
     '<button class="btn ghost" id="er" type="button">Sudd</button><span class="sp"></span><button class="btn acc" id="clr" type="button">Radera tavlan</button></div>'+
-    '<div class="st" id="st">Skriv ditt svar. Läraren ser din tavla.</div>');
+    '<label for="tx" style="margin-top:12px">Skriv med tangentbordet</label><textarea id="tx" rows="2" maxlength="300" placeholder="Skriv ditt svar här …"></textarea>'+
+    '<div class="st" id="st">Rita eller skriv ditt svar. Läraren ser din tavla.</div>');
+  var tx=$("tx"),tt=null; tx.addEventListener("input",function(){clearTimeout(tt);$("st").textContent="Skriver …";tt=setTimeout(function(){push(false);},600);});
+  tx.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();clearTimeout(tt);push(false);}});
   cv=$("cv"); cx=cv.getContext("2d"); blank();
   document.querySelectorAll(".sw").forEach(function(b){b.onclick=function(){color=b.dataset.c;erasing=false;document.querySelectorAll(".sw").forEach(function(x){x.classList.toggle("on",x===b);});$("er").classList.remove("acc");};});
   $("er").onclick=function(){erasing=!erasing;this.classList.toggle("acc",erasing);};
-  $("clr").onclick=function(){blank();push(true);};
+  $("clr").onclick=function(){blank();S.drawn=false;$("tx").value="";push(true);};
   function pos(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
   cv.addEventListener("pointerdown",function(e){e.preventDefault();cv.setPointerCapture(e.pointerId);drawing=true;last=pos(e);dot(last);});
   cv.addEventListener("pointermove",function(e){if(!drawing)return;e.preventDefault();var p=pos(e);line(last,p);last=p;});
@@ -108,16 +112,17 @@ function pad(){
 }
 function blank(){cx.fillStyle="#fff";cx.fillRect(0,0,W,H);S.dirty=true;}
 function style(){cx.strokeStyle=erasing?"#fff":color;cx.fillStyle=cx.strokeStyle;cx.lineWidth=erasing?40:size;cx.lineCap="round";cx.lineJoin="round";}
-function dot(p){style();cx.beginPath();cx.arc(p.x,p.y,cx.lineWidth/2,0,Math.PI*2);cx.fill();S.dirty=true;}
+function dot(p){S.drawn=true;style();cx.beginPath();cx.arc(p.x,p.y,cx.lineWidth/2,0,Math.PI*2);cx.fill();S.dirty=true;}
 function line(a,b){style();cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke();S.dirty=true;}
 function snapshot(){var c=document.createElement("canvas");c.width=450;c.height=300;var g=c.getContext("2d");g.drawImage(cv,0,0,450,300);return c.toDataURL("image/png");}
 function push(empty){
   if(!S.seat)return;
   if(S.sending){S.again=true;return;}
   S.sending=true;
-  var body={img:empty?"":snapshot(),round:S.round,ts:Date.now()};
+  var txt=$("tx")?$("tx").value.trim():"";
+  var body={img:(empty||!S.drawn)?"":snapshot(),text:empty?"":txt,round:S.round,ts:Date.now()};
   FB.req("PUT",S.code+"/board/"+S.seat,body).then(function(){
-    S.sending=false; $("st").textContent=empty?"Tavlan är tom.":"Skickat ✓"; if(S.again){S.again=false;push(false);}
+    S.sending=false; $("st").textContent=(empty||(!body.img&&!body.text))?"Tavlan är tom.":"Skickat ✓"; if(S.again){S.again=false;push(false);}
   }).catch(function(e){S.sending=false;$("st").textContent="Kunde inte skicka ("+(e&&e.message||e)+"). Försöker igen när du ritar.";});
 }
 function watchState(){
@@ -129,7 +134,7 @@ function watchState(){
   function apply(st){
     st=st||{};
     $("q").textContent=st.q||"";
-    if(typeof st.round==="number"&&st.round!==S.round){ var first=S.round===0&&!S.started; S.round=st.round; if(!first){blank();push(true);} }
+    if(typeof st.round==="number"&&st.round!==S.round){ var first=S.round===0&&!S.started; S.round=st.round; if(!first){blank();S.drawn=false;if($("tx"))$("tx").value="";push(true);} }
     S.started=true;
     var w=$("wait"); if(st.lock){w.hidden=false;w.textContent="Läraren har låst tavlorna.";} else w.hidden=true;
   }

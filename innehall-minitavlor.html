@@ -33,9 +33,15 @@ h1{margin:0;font-size:30px}h1 mark{background:none;color:var(--acc)}
 .hidden .tile img{filter:blur(18px)}
 .zoom{position:fixed;inset:0;background:#0b1020ee;display:none;align-items:center;justify-content:center;z-index:20;padding:30px;cursor:zoom-out}
 .zoom.show{display:flex}
-.zoom img{max-width:100%;max-height:100%;background:#fff;border-radius:14px}
+.zoom img{max-width:100%;max-height:70vh;background:#fff;border-radius:14px}
 .zoom .n{position:absolute;top:18px;left:24px;color:#fff;font-size:26px;font-weight:800}
 .st{font-size:14px;color:#555;margin-top:8px}
+.tile .tx{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:26px 10px 10px;font-weight:800;font-size:clamp(14px,2.2vw,30px);line-height:1.2;word-break:break-word;overflow:hidden}
+.tile .tx.strip{inset:auto 0 0 0;padding:4px 8px;font-size:clamp(12px,1.4vw,18px);background:#fdf2f8ee;border-top:1px solid var(--line)}
+.hidden .tile .tx{filter:blur(10px)}
+.zc{display:flex;flex-direction:column;align-items:center;gap:14px;max-width:100%;max-height:100%}
+.zt{background:#fff;border-radius:14px;padding:16px 24px;font-size:clamp(24px,4vw,56px);font-weight:800;text-align:center;max-width:90vw;word-break:break-word}
+.zt[hidden],#zi[hidden]{display:none}
 .err{background:#fee2e2;color:#7f1d1d;border-radius:12px;padding:10px 12px;margin-top:12px}
 label.sz{display:flex;gap:6px;align-items:center;font-size:14px}
 </style>
@@ -46,7 +52,7 @@ label.sz{display:flex;gap:6px;align-items:center;font-size:14px}
   <p class="sub">Eleverna svarar på sin mobil eller dator – du ser allas tavlor här. Upp till 30 elever, som nummer.</p>
   <div id="app"></div>
 </div>
-<div class="zoom" id="zoom"><div class="n" id="zn"></div><img id="zi" alt="Förstorad minitavla"></div>
+<div class="zoom" id="zoom"><div class="n" id="zn"></div><div class="zc"><img id="zi" alt="Förstorad minitavla"><div class="zt" id="zt"></div></div></div>
 <script src="fbpeer.js"></script>
 <script>
 (function(){
@@ -120,18 +126,18 @@ function pollSeats(){FB.req("GET",S.code+"/seat").then(function(v){S.seats=v||{}
 function live(n){var t=S.seats[n];return t&&Date.now()-t.ts<45000;}
 function draw(){
   var g=$("grid"); if(!g)return;
-  var nums=[];for(var i=1;i<=30;i++){if(live(i)||(S.boards[i]&&S.boards[i].img))nums.push(i);}
+  var nums=[];for(var i=1;i<=30;i++){if(live(i)||(S.boards[i]&&(S.boards[i].img||S.boards[i].text)))nums.push(i);}
   var c=0;for(i=1;i<=30;i++)if(live(i))c++;
-  var answered=nums.filter(function(n){return S.boards[n]&&S.boards[n].img&&S.boards[n].round===S.round;}).length;
+  var answered=nums.filter(function(n){var b=S.boards[n];return b&&(b.img||b.text)&&b.round===S.round;}).length;
   $("cnt").textContent=c+" anslutna · "+answered+" har skrivit";
   if(S.anon){ if(!S.order)S.order={}; nums.forEach(function(n){if(S.order[n]===undefined)S.order[n]=Math.random();}); nums.sort(function(a,b){return S.order[a]-S.order[b];}); }
   g.classList.toggle("hidden",S.hide);
   g.innerHTML=nums.map(function(n){
-    var b=S.boards[n],has=b&&b.img&&b.round===S.round,lab=S.anon?"":'<span class="n">'+n+'</span>';
+    var b=S.boards[n],has=b&&(b.img||b.text)&&b.round===S.round,lab=S.anon?"":'<span class="n">'+n+'</span>';
     if(!has)return '<div class="tile empty'+(live(n)?'':' off')+'">'+lab+(live(n)?'tom':'inte ansluten')+'</div>';
-    return '<div class="tile'+(b._new&&Date.now()-b._new<1500?' new':'')+'" data-n="'+n+'">'+lab+'<img alt="Minitavla" src="'+b.img+'"></div>';
+    return '<div class="tile'+(b._new&&Date.now()-b._new<1500?' new':'')+(b.img?'':' txt')+'" data-n="'+n+'">'+lab+(b.img?'<img alt="Minitavla" src="'+b.img+'">':'')+(b.text?'<div class="tx'+(b.img?' strip':'')+'">'+esc(b.text)+'</div>':'')+'</div>';
   }).join("")||'<div class="st">Inga elever har anslutit än.</div>';
-  g.querySelectorAll(".tile[data-n]").forEach(function(t){t.onclick=function(){if(S.hide)return;var n=t.dataset.n;$("zi").src=S.boards[n].img;$("zn").textContent=S.anon?"":"Nr "+n;$("zoom").classList.add("show");};});
+  g.querySelectorAll(".tile[data-n]").forEach(function(t){t.onclick=function(){if(S.hide)return;var n=t.dataset.n,b=S.boards[n];$("zi").hidden=!b.img;if(b.img)$("zi").src=b.img;$("zt").textContent=b.text||"";$("zt").hidden=!b.text;$("zn").textContent=S.anon?"":"Nr "+n;$("zoom").classList.add("show");};});
 }
 $("zoom").onclick=function(){this.classList.remove("show");};
 document.addEventListener("keydown",function(e){if(e.key==="Escape")$("zoom").classList.remove("show");});
