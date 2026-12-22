@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jeopardy åk 7 – tal, geometri, algebra och mönster</title>
+<style>
+:root{--board:#0b1f7a;--tile:#1336b8;--tile2:#0f2c96;--gold:#ffcf3f;--ink:#18223d;--muted:#56627f;--paper:#f5f7fb}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font:16px/1.4 "Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;color:var(--ink);background:transparent}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 14px 24px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;margin-bottom:12px}
+h1{margin:0;font-size:30px;letter-spacing:-.5px}
+h1 mark{background:var(--gold);padding:0 6px;border-radius:6px}
+.sub{margin:2px 0 0;color:var(--muted);font-size:14px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:700 14px inherit;font-family:inherit;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:10px;padding:7px 13px;cursor:pointer}
+.btn:hover{background:#eef2ff}
+.btn.gold{background:var(--gold)}
+.btn.warn{border-color:#b42318;color:#b42318}
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;background:var(--board);padding:8px;border-radius:16px;box-shadow:0 6px 0 #06124d}
+.cat{background:var(--tile2);color:#fff;font-weight:800;text-align:center;padding:12px 6px;border-radius:9px;font-size:15px;text-transform:uppercase;letter-spacing:.4px;min-height:64px;display:flex;align-items:center;justify-content:center;line-height:1.15}
+.tile{background:var(--tile);color:var(--gold);font-weight:900;font-size:clamp(22px,3.6vw,38px);border:0;border-radius:9px;height:clamp(58px,9vw,86px);cursor:pointer;text-shadow:2px 2px 0 #000a;font-family:inherit}
+.tile:hover{filter:brightness(1.18)}
+.tile.used{background:#0a1a5e;color:transparent;text-shadow:none;cursor:default}
+.tile.used:hover{filter:none}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.team{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:8px 10px;text-align:center}
+.team input{font:700 15px inherit;font-family:inherit;border:0;border-bottom:1.5px dashed #b6bfd6;text-align:center;width:100%;background:transparent;color:var(--ink)}
+.team .pts{font-size:30px;font-weight:900;margin:2px 0}
+.team .pts.neg{color:#b42318}
+.team .adj{display:flex;gap:6px;justify-content:center}
+.team .adj button{font:700 13px inherit;font-family:inherit;border:1.5px solid #b6bfd6;background:#f5f7fb;border-radius:8px;padding:2px 8px;cursor:pointer}
+.setup{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);margin-top:10px;flex-wrap:wrap}
+.setup select{font:inherit;padding:3px 6px;border-radius:8px}
+/* modal */
+.ov{position:fixed;inset:0;background:var(--board);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;padding:22px 18px;z-index:10;overflow:auto}
+.ov.show{display:flex}
+.ov .meta{font-weight:800;color:var(--gold);letter-spacing:.5px;text-transform:uppercase;font-size:16px}
+.ov .q{font-size:clamp(24px,4vw,44px);font-weight:800;text-align:center;max-width:900px;margin:22px 0 10px;line-height:1.25}
+.ov .a{font-size:clamp(22px,3.4vw,38px);font-weight:900;color:var(--gold);text-align:center;margin:8px 0 6px;min-height:1.3em}
+.ov .ex{font-size:16px;opacity:.9;text-align:center;max-width:760px}
+.ov .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.ov .btn{border-color:#fff}
+.ov .score{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.ov .score div{background:#ffffff14;border-radius:12px;padding:8px 10px;text-align:center;min-width:140px}
+.ov .score b{display:block;margin-bottom:6px}
+.ov .score button{font:800 14px inherit;font-family:inherit;border:0;border-radius:8px;padding:6px 10px;margin:0 2px;cursor:pointer}
+.ok{background:#22c55e;color:#04220f}.no{background:#f87171;color:#3b0707}
+.timer{font-size:22px;font-weight:900;color:#fff;background:#ffffff1f;border-radius:999px;padding:4px 16px;margin-top:6px}
+.timer.low{color:var(--gold)}
+.dd{font-size:clamp(34px,7vw,72px);font-weight:900;color:var(--gold);text-shadow:3px 3px 0 #000;margin-top:10vh;animation:pop .6s}
+@keyframes pop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+.wager{width:90px;font:700 15px inherit;font-family:inherit;border-radius:8px;border:0;padding:4px 6px;text-align:center;margin-bottom:6px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.85em;line-height:1.05;margin:0 3px}
+.fr span:first-child{border-bottom:3px solid currentColor;padding:0 3px}
+.hint{font-size:13px;color:var(--muted);margin-top:8px}
+.net{margin-top:12px;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:10px 14px}
+.net .code{font-size:34px;font-weight:900;letter-spacing:4px;background:var(--gold);border-radius:10px;padding:0 12px;display:inline-block}
+.net .url{font-weight:700;word-break:break-all}
+.net .st{font-size:14px;color:var(--muted);margin-top:6px}
+.net .chips span{display:inline-block;border-radius:999px;padding:2px 10px;margin:4px 4px 0 0;font-size:13px;font-weight:700;background:#e6edfd}
+.net .chips span.off{background:#eee;color:#888}
+.ovstat{margin-top:10px;font-size:16px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.ovstat span{background:#ffffff1f;border-radius:999px;padding:3px 12px;font-weight:700}
+.ovstat span.in{background:#22c55e;color:#04220f}
+.ov .score .ta{display:block;font-size:18px;font-weight:800;color:#fff;background:#ffffff22;border-radius:8px;padding:4px 8px;margin:0 0 6px;min-height:1.4em;word-break:break-word}
+.ov .score .ta.none{opacity:.5;font-weight:400;font-size:14px}
+.verd{display:block;font-weight:900;font-size:17px;border-radius:8px;padding:3px 8px;margin-bottom:6px}
+.verd.r{background:#22c55e;color:#04220f}.verd.f{background:#f87171;color:#3b0707}
+.ov .score button.chg{background:#ffffff26;color:#fff;font-weight:700;font-size:12px}
+@media (max-width:640px){.cat{font-size:11px;min-height:54px;padding:6px 3px}.board{gap:4px;padding:5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div><h1>Jeopardy <mark>åk 7</mark></h1><p class="sub">Tal, geometri, algebra och mönster · välj en ruta, läs frågan och visa svaret</p></div>
+    <div class="tools">
+      <button class="btn gold" id="final" type="button">Finalfråga</button>
+      <a class="btn" id="full" href="innehall-jeopardy-7.html" target="_top">Visa utan meny ⤢</a>
+      <button class="btn warn" id="reset" type="button">Nytt spel</button>
+    </div>
+  </div>
+  <div class="board" id="board" aria-label="Spelplan"></div>
+  <div class="teams" id="teams"></div>
+  <div class="setup">Antal lag:
+    <select id="nteams" aria-label="Antal lag"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select>
+    <span>· Klicka på lagnamnet för att ändra det.</span>
+  </div>
+  <div class="setup"><button class="btn" id="netBtn" type="button">Lagen svarar på egna enheter</button><span>Lagen skriver sina svar på dator eller telefon.</span></div>
+  <div class="net" id="net" hidden></div>
+  <p class="hint">Tangenter i frågerutan: <b>mellanslag</b> visar svaret, <b>Esc</b> stänger. En ruta på spelplanen ger dubbla poäng!</p>
+</div>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="ovq">
+  <div class="meta" id="ovmeta"></div>
+  <div class="timer" id="timer" hidden></div><div class="ovstat" id="ovstat"></div>
+  <div class="q" id="ovq"></div>
+  <div class="a" id="ova"></div>
+  <div class="ex" id="ovex"></div>
+  <div class="row">
+    <button class="btn" type="button" id="bTime">Starta 30 s</button>
+    <button class="btn gold" type="button" id="bShow">Visa svar</button>
+    <button class="btn" type="button" id="bClose">Stäng</button>
+  </div>
+  <div class="score" id="ovscore"></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+function fr(a,b){return '<span class="fr"><span>'+a+'</span><span>'+b+'</span></span>';}
+var CATS=[
+ {name:"Tal",qs:[
+  ["Avrunda 3 467 till hundratal.","3 500","Titta på tiotalssiffran: 6 ≥ 5, så vi avrundar uppåt."],
+  ["0,3 · 1 000 = ?","300","Kommat flyttas tre steg åt höger."],
+  ["Vilket är det minsta primtalet som är större än 20?","23","21 = 3 · 7 och 22 = 2 · 11, men 23 är bara delbart med 1 och sig självt."],
+  ["2³ + 3² = ?","17","2³ = 8 och 3² = 9. 8 + 9 = 17"],
+  ["Ett tal är delbart med både 3 och 4. Det ligger mellan 40 och 50. Vilket är talet?","48","Delbart med 3 och 4 betyder delbart med 12: 12, 24, 36, 48."]]},
+ {name:"Geometri",qs:[
+  ["En kvadrat har sidan 6 cm. Vilken omkrets har den?","24 cm","4 · 6 = 24"],
+  ["En triangel har basen 10 cm och höjden 4 cm. Vilken area har den?","20 cm²","10 · 4 / 2 = 20"],
+  ["Två vinklar i en triangel är 50° och 70°. Hur stor är den tredje?","60°","180° − 50° − 70° = 60°"],
+  ["Hur många cm² är 3 dm²?","300 cm²","1 dm² = 10 cm · 10 cm = 100 cm²"],
+  ["En kub har sidan 4 cm. Hur stor är dess begränsningsarea?","96 cm²","En sida: 4 · 4 = 16 cm². Sex sidor: 6 · 16 = 96 cm²."]]},
+ {name:"Algebra",qs:[
+  ["Vad är värdet av 3x + 2 om x = 5?","17","3 · 5 + 2 = 17"],
+  ["Förenkla: 5a + 3 − 2a + 4","3a + 7","5a − 2a = 3a och 3 + 4 = 7."],
+  ["Lös ekvationen: x + 9 = 23","x = 14","23 − 9 = 14"],
+  ["Lös ekvationen: 5x − 4 = 26","x = 6","5x = 30, så x = 6."],
+  ["Utveckla och förenkla: 3(x + 2) − x","2x + 6","3x + 6 − x = 2x + 6"]]},
+ {name:"Mönster",qs:[
+  ["Vilket är nästa tal? 4, 9, 14, 19, …","24","Talen ökar med 5 varje gång."],
+  ["Vilket är nästa tal? 1, 4, 9, 16, …","25","Kvadrattalen: 5 · 5 = 25."],
+  ["Talföljden är 7, 10, 13, 16, … Vilket är tal nummer 10?","34","Ökningen är 3. Formel: 3n + 4. 3 · 10 + 4 = 34"],
+  ["Skriv en formel för talföljden 5, 7, 9, 11, …","2n + 3","Ökningen är 2. Talet före det första är 5 − 2 = 3."],
+  ["Formeln för en talföljd är 4n − 1. Vilket nummer har talet 79?","20","4n − 1 = 79 → 4n = 80 → n = 20"]]}
+];
+var ACC={
+ "0-0":["3500"],"0-1":["300"],"0-2":["23"],"0-3":["17"],"0-4":["48"],
+ "1-0":["24"],"1-1":["20"],"1-2":["60"],"1-3":["300"],"1-4":["96"],
+ "2-0":["17"],"2-1":["3a+7","7+3a"],"2-2":["14"],"2-3":["6"],"2-4":["2x+6","6+2x"],
+ "3-0":["24"],"3-1":["25"],"3-2":["34"],"3-3":["2n+3","3+2n"],"3-4":["20"],
+ "final":["21"]};
+function canon(s){
+  s=String(s||"").toLowerCase().replace(/[−–]/g,"-").replace(/[·*]/g,"").replace(/\s+/g,"").replace(/,/g,".");
+  s=s.replace(/^svar:?/,"").replace(/^(x|n|a)=/,"").replace(/^(figur|nummer|talnummer)/,"");
+  var u=/(°c|grader|grad|cm²|cm2|cm³|cm3|dm³|dm3|m²|m2|liter|grader|°|kr|poäng|var|st|cm|l|\.)$/;
+  for(var k=0;k<4;k++)s=s.replace(u,"");
+  return s;
+}
+function num(s){ var m=/^(-?\d+(?:\.\d+)?)(?:\/(\d+(?:\.\d+)?))?$/.exec(s); if(!m)return NaN; return m[2]?(+m[1])/(+m[2]):+m[1]; }
+function judge(k,text){
+  var acc=ACC[k], t=canon(text); if(!acc||!t)return false;
+  if(acc.all){ var ns=(String(text).match(/-?\d+(?:[.,]\d+)?/g)||[]).map(function(x){return +x.replace(",",".");});
+    return acc.all.every(function(v){return ns.indexOf(v)>=0;}) && ns.length===acc.all.length; }
+  if(acc.range){ var v=num(t.replace(/^≈|^ca\.?|^ungefär/,"")); return v>=acc.range[0]&&v<=acc.range[1]; }
+  return acc.some(function(a){ var ca=canon(a); if(ca===t)return true; var x=num(ca),y=num(t); return !isNaN(x)&&!isNaN(y)&&Math.abs(x-y)<1e-9; });
+}
+var FINAL=["Tändstickor läggs i ett mönster: figur 1 har 5 stickor, figur 2 har 9 och figur 3 har 13. Vilken figur har 85 stickor?","Figur 21","Ökningen är 4. Formel: 4n + 1. 4n + 1 = 85 → 4n = 84 → n = 21."];
+var VALS=[100,200,300,400,500];
+var KEY="m7-jeopardy-7";
+var st=load()||fresh(4);
+function fresh(n){var t=[];for(var i=0;i<n;i++)t.push({name:"Lag "+(i+1),pts:0});
+  return {teams:t,used:{},dd:Math.floor(Math.random()*CATS.length)+"-"+(2+Math.floor(Math.random()*3)),finalDone:false};}
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY));return s&&s.teams?s:null;}catch(e){return null;}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+
+function drawBoard(){
+  var h="";
+  CATS.forEach(function(c){h+='<div class="cat">'+c.name+'</div>';});
+  for(var r=0;r<5;r++)for(var c=0;c<CATS.length;c++){
+    var k=c+"-"+r,u=st.used[k];
+    h+='<button class="tile'+(u?' used':'')+'" type="button" data-k="'+k+'" '+(u?'disabled aria-label="Använd"':'aria-label="'+esc(CATS[c].name)+' för '+VALS[r]+' poäng"')+'>'+VALS[r]+'</button>';
+  }
+  $("board").innerHTML=h;
+  $("board").querySelectorAll(".tile:not(.used)").forEach(function(b){b.onclick=function(){openQ(b.dataset.k);};});
+}
+function drawTeams(){
+  var h="";
+  st.teams.forEach(function(t,i){
+    h+='<div class="team"><input value="'+esc(t.name)+'" data-i="'+i+'" aria-label="Lagnamn"><div class="pts'+(t.pts<0?' neg':'')+'">'+t.pts+'</div>'+
+      '<div class="adj"><button type="button" data-i="'+i+'" data-d="-100">−100</button><button type="button" data-i="'+i+'" data-d="100">+100</button></div></div>';
+  });
+  $("teams").innerHTML=h;
+  $("teams").querySelectorAll("input").forEach(function(inp){inp.oninput=function(){st.teams[+inp.dataset.i].name=inp.value;save();if(netOn()){bcast(teamsMsg());netPanel();}};});
+  $("teams").querySelectorAll(".adj button").forEach(function(b){b.onclick=function(){st.teams[+b.dataset.i].pts+= +b.dataset.d;save();drawTeams();};});
+  $("nteams").value=String(st.teams.length);
+}
+$("nteams").onchange=function(){
+  var n=+this.value;
+  while(st.teams.length<n)st.teams.push({name:"Lag "+(st.teams.length+1),pts:0});
+  st.teams.length=n;save();drawTeams();
+  if(netOn()){NET.conns.forEach(function(c){if(c.team>=n)c.team=-1;});bcast(teamsMsg());netPanel();}
+};
+
+
+/* ---- lagens enheter (PeerJS) ---- */
+var PEERJS="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js",PREFIX="matte7b-jp-";
+var NET={peer:null,code:null,conns:[],answers:{},qid:null,locked:false};
+function netOn(){return !!NET.peer;}
+function loadPeer(cb){ if(window.Peer)return cb(true); var sc=document.createElement("script"); sc.src=PEERJS; sc.onload=function(){cb(!!window.Peer);}; sc.onerror=function(){cb(false);}; document.head.appendChild(sc); }
+function names(){return st.teams.map(function(t){return t.name;});}
+function taken(){return st.teams.map(function(t,i){return NET.conns.some(function(c){return c.team===i&&c.conn.open;});});}
+function send(c,m){try{if(c.conn.open)c.conn.send(m);}catch(e){}}
+function bcast(m){NET.conns.forEach(function(c){send(c,m);});}
+function toTeam(i,m){NET.conns.forEach(function(c){if(c.team===i)send(c,m);});}
+function teamsMsg(){return {t:"teams",names:names(),taken:taken()};}
+function netPanel(){
+  var el=$("net"); if(!netOn()){el.hidden=true;return;}
+  el.hidden=false;
+  var url=new URL("jeopardy-svar.html",location.href).href.replace(/innehall-/,"");
+  var tk=taken();
+  el.innerHTML='<div>Lagen går till <span class="url">'+esc(url)+'</span> och skriver koden <span class="code">'+esc(NET.code||"…")+'</span></div>'+
+    '<div class="chips">'+st.teams.map(function(t,i){return '<span class="'+(tk[i]?'':'off')+'">'+esc(t.name)+(tk[i]?' ✓ ansluten':' – inte ansluten')+'</span>';}).join("")+'</div>'+
+    '<div class="st" id="netst">'+(NET.code?'Redo. Öppna en fråga så kan lagen svara.':'Startar …')+'</div>';
+}
+function netStatus(t){var e=$("netst");if(e)e.textContent=t;}
+function startNet(){
+  $("netBtn").disabled=true; $("net").hidden=false; $("net").innerHTML='<div class="st">Startar anslutningen …</div>';
+  loadPeer(function(ok){
+    if(!ok){$("net").innerHTML='<div class="st">Kunde inte ladda anslutningstjänsten (cdn.jsdelivr.net). Spela som vanligt på tavlan.</div>';$("netBtn").disabled=false;return;}
+    tryOpen(0);
+  });
+}
+function tryOpen(n){
+  var code=String(1000+Math.floor(Math.random()*9000));
+  var peer=new Peer(PREFIX+code);
+  peer.on("open",function(){NET.peer=peer;NET.code=code;$("netBtn").hidden=true;netPanel();});
+  peer.on("error",function(err){
+    if(err&&err.type==="unavailable-id"&&n<5){try{peer.destroy();}catch(e){}tryOpen(n+1);return;}
+    if(!NET.peer){$("net").innerHTML='<div class="st">Anslutningen fungerar inte på det här nätverket ('+esc(err&&err.type||"fel")+'). Spela som vanligt på tavlan.</div>';$("netBtn").disabled=false;}
+    else netStatus("Problem med anslutningen: "+(err&&err.type||"okänt fel"));
+  });
+  peer.on("disconnected",function(){try{peer.reconnect();}catch(e){}});
+  peer.on("connection",function(conn){
+    var c={conn:conn,team:-1}; NET.conns.push(c);
+    conn.on("open",function(){send(c,teamsMsg());});
+    conn.on("data",function(m){onData(c,m);});
+    conn.on("close",function(){NET.conns=NET.conns.filter(function(x){return x!==c;});netPanel();bcast(teamsMsg());refreshStat();});
+  });
+}
+function onData(c,m){
+  if(!m||typeof m!=="object")return;
+  if(m.t==="join"){
+    var i=+m.team; if(!(i>=0&&i<st.teams.length))return;
+    c.team=i; send(c,{t:"joined",team:i,name:st.teams[i].name,pts:st.teams[i].pts});
+    netPanel(); bcast(teamsMsg());
+    if(cur&&NET.qid&&!NET.locked)send(c,qMsg());
+    refreshStat(); return;
+  }
+  if(m.t==="ans"&&c.team>=0&&NET.qid&&m.id===NET.qid&&!NET.locked){
+    var a=NET.answers[NET.qid]=NET.answers[NET.qid]||{};
+    a[c.team]={text:String(m.text||"").slice(0,120),wager:Math.max(0,Math.min(100000,Math.round(+m.wager||0)))};
+    send(c,{t:"got"}); refreshStat();
+  }
+}
+function qMsg(){return {t:"q",id:NET.qid,cat:cur.final?"Finalfråga":cur.cat,val:cur.val,html:cur.q[0],final:!!cur.final,pts:0};}
+function netQuestion(){ if(!netOn()||!cur)return; NET.qid=cur.k+"-"+Date.now(); NET.locked=false; NET.answers[NET.qid]={};
+  NET.conns.forEach(function(c){var m=qMsg(); if(c.team>=0)m.pts=st.teams[c.team].pts; send(c,m);}); refreshStat(); }
+function refreshStat(){
+  var el=$("ovstat"); if(!el)return;
+  if(!netOn()||!cur||!NET.qid){el.innerHTML="";return;}
+  var a=NET.answers[NET.qid]||{},tk=taken();
+  el.innerHTML=st.teams.map(function(t,i){ if(!tk[i]&&!a[i])return ''; return '<span class="'+(a[i]?'in':'')+'">'+esc(t.name)+(a[i]?' ✓ svar inkommet':' …')+'</span>';}).join("");
+}
+function netAnswer(i){return netOn()&&NET.qid&&NET.answers[NET.qid]?NET.answers[NET.qid][i]:null;}
+
+/* ---- frågeruta ---- */
+var cur=null,timerId=null;
+function showOv(){ $("ov").classList.add("show"); try{if(window.frameElement)window.frameElement.scrollIntoView({block:"start"});}catch(e){} }
+function openQ(k){
+  var p=k.split("-"),c=+p[0],r=+p[1],q=CATS[c].qs[r];
+  cur={k:k,val:VALS[r]*(k===st.dd?2:1),q:q,cat:CATS[c].name,final:false};
+  stopTimer();
+  if(k===st.dd){
+    $("ovmeta").textContent=""; $("ovq").innerHTML='<div class="dd">DUBBLA POÄNG!</div>'; $("ova").innerHTML=""; $("ovex").innerHTML="";
+    $("ovscore").innerHTML=""; toggleBtns(false); showOv();
+    setTimeout(function(){ if(cur&&cur.k===k) fillQ(); },1600);
+  } else { fillQ(); showOv(); }
+}
+function toggleBtns(on){["bTime","bShow"].forEach(function(id){$(id).hidden=!on;});}
+function fillQ(){
+  toggleBtns(true);
+  $("ovmeta").textContent=cur.final?"Finalfråga":cur.cat+" · "+cur.val+" poäng"+(cur.k===st.dd?" (dubbla)":"");
+  $("ovq").innerHTML=cur.q[0]; $("ova").innerHTML=""; $("ovex").innerHTML="";
+  $("bShow").textContent="Visa svar";
+  $("ovscore").innerHTML=cur.final?wagerHTML():"";
+  hookWagers();
+  netQuestion();
+}
+function wagerHTML(){
+  return st.teams.map(function(t,i){return '<div><b>'+esc(t.name)+' ('+t.pts+')</b><span class="ta none" data-ta="'+i+'" hidden></span><input class="wager" type="number" min="0" step="100" value="0" data-i="'+i+'" aria-label="Insats för '+esc(t.name)+'"><br>'+
+   '<button class="ok" type="button" data-i="'+i+'" data-r="1">Rätt</button><button class="no" type="button" data-i="'+i+'" data-r="-1">Fel</button></div>';}).join("");
+}
+function hookWagers(){
+  $("ovscore").querySelectorAll("button[data-r]").forEach(function(b){b.onclick=function(){
+    var i=+b.dataset.i,box=b.parentNode,w;
+    if(cur.final){w=Math.max(0,Math.round(+box.querySelector(".wager").value||0));}
+    else w=cur.val;
+    st.teams[i].pts+=w*(+b.dataset.r);save();drawTeams();
+    if(netOn())toTeam(i,{t:"result",ok:+b.dataset.r>0,delta:w*(+b.dataset.r),pts:st.teams[i].pts});
+    box.querySelectorAll("button").forEach(function(x){x.disabled=true;x.style.opacity=".45";});
+    b.style.opacity="1"; b.style.outline="3px solid #fff";
+  };});
+}
+function grade(i,ok,w,first){
+  var g=cur.grades[i], t=st.teams[i], a=netAnswer(i);
+  var delta=cur.final?(ok?w:-w):(ok?w:0);
+  if(g){ t.pts-=g.delta; }
+  t.pts+=delta; cur.grades[i]={ok:ok,delta:delta,w:w}; save(); drawTeams();
+  if(netOn())toTeam(i,{t:"result",ok:ok,delta:delta,pts:t.pts});
+  var box=$("ovscore").querySelector('[data-box="'+i+'"]');
+  box.innerHTML='<b>'+esc(t.name)+(cur.final?' (insats '+w+')':'')+'</b>'+(a?'<span class="ta">'+esc(a.text||"(tomt)")+'</span>':'<span class="ta none">inget svar</span>')+
+    '<span class="verd '+(ok?'r':'f')+'">'+(ok?'✓ Rätt ':'✗ Fel ')+(delta>0?'+':'')+(delta<0?'−'+Math.abs(delta):delta)+'</span>'+
+    '<button class="chg" type="button">Ändra till '+(ok?'fel':'rätt')+'</button>';
+  box.querySelector(".chg").onclick=function(){grade(i,!ok,w,false);};
+}
+function showAnswer(){
+  if(!cur)return;
+  $("ova").innerHTML=cur.q[1]; $("ovex").innerHTML=cur.q[2]||"";
+  stopTimer();
+  if(netOn()&&NET.qid){NET.locked=true; bcast({t:"reveal",ans:cur.q[1]});}
+  cur.grades={};
+  var tk=netOn()?taken():[];
+  var auto=function(i){return netOn()&&(netAnswer(i)||tk[i]);};
+  if(!cur.final){
+    $("ovscore").innerHTML=st.teams.map(function(t,i){
+      if(auto(i))return '<div data-box="'+i+'"></div>';
+      return '<div><b>'+esc(t.name)+'</b><button class="ok" type="button" data-i="'+i+'" data-r="1">+'+cur.val+'</button><button class="no" type="button" data-i="'+i+'" data-r="-1">−'+cur.val+'</button></div>';}).join("");
+    hookWagers();
+  } else if(netOn()){
+    st.teams.forEach(function(t,i){ if(netAnswer(i)){ var box=$("ovscore").querySelector('.wager[data-i="'+i+'"]').parentNode; box.setAttribute("data-box",i); box.innerHTML=""; } });
+  }
+  st.teams.forEach(function(t,i){
+    var box=$("ovscore").querySelector('[data-box="'+i+'"]'); if(!box)return;
+    var a=netAnswer(i), ok=!!a&&judge(cur.k,a.text);
+    var w=cur.final?Math.min(a?a.wager:0,Math.max(0,t.pts)):cur.val;
+    grade(i,ok,w,true);
+  });
+  refreshStat();
+  $("bShow").hidden=true; $("bTime").hidden=true;
+}
+function closeQ(){
+  if(!cur)return;
+  if(!cur.final){st.used[cur.k]=1;}else st.finalDone=true;
+  save(); cur=null; stopTimer();
+  if(netOn()){NET.qid=null; NET.conns.forEach(function(c){send(c,{t:"idle",pts:c.team>=0?st.teams[c.team].pts:0});}); refreshStat();} $("ov").classList.remove("show"); drawBoard(); $("board").focus&&0;
+}
+function startTimer(){
+  stopTimer(); var t=30,el=$("timer"); el.hidden=false; el.textContent=t+" s"; el.classList.remove("low");
+  timerId=setInterval(function(){t--; el.textContent=t>0?t+" s":"Tiden är slut!"; if(t<=10)el.classList.add("low"); if(t<=0)stopTimer(true);},1000);
+}
+function stopTimer(keep){ if(timerId)clearInterval(timerId); timerId=null; if(!keep)$("timer").hidden=true; }
+$("bShow").onclick=showAnswer; $("bClose").onclick=closeQ; $("bTime").onclick=startTimer;
+document.addEventListener("keydown",function(e){
+  if(!cur)return;
+  if(e.target&&e.target.tagName==="INPUT")return;
+  if(e.key==="Escape"){e.preventDefault();closeQ();}
+  else if(e.key===" "||e.key==="Enter"){e.preventDefault(); if(!$("bShow").hidden)showAnswer(); else closeQ();}
+});
+$("final").onclick=function(){ cur={k:"final",val:0,q:FINAL,cat:"Final",final:true}; stopTimer(); fillQ(); showOv(); };
+var armed=0;
+$("reset").onclick=function(){
+  var b=this;
+  if(Date.now()-armed>3000){armed=Date.now(); b.textContent="Klicka igen för att börja om"; setTimeout(function(){b.textContent="Nytt spel";},3000); return;}
+  var names=st.teams.map(function(t){return t.name;});
+  st=fresh(st.teams.length); st.teams.forEach(function(t,i){t.name=names[i];});
+  save(); drawBoard(); drawTeams(); b.textContent="Nytt spel"; armed=0;
+};
+if(window.top===window.self) $("full").hidden=true;
+$("netBtn").onclick=startNet;
+drawBoard(); drawTeams();
+})();
+</script>
+</body>
+</html>
