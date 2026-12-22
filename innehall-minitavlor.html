@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minitavlor – lärarvy</title>
+<style>
+:root{--ink:#18223d;--acc:#be185d;--soft:#fdf2f8;--line:#e5e7eb}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.4 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:#f6f7fb}
+.wrap{max-width:1400px;margin:0 auto;padding:18px 16px 40px}
+h1{margin:0;font-size:30px}h1 mark{background:none;color:var(--acc)}
+.sub{color:#555;margin:2px 0 14px}
+.btn{font:700 15px inherit;font-family:inherit;border:2px solid var(--ink);border-radius:11px;padding:8px 13px;background:#fff;color:var(--ink);cursor:pointer;white-space:nowrap}
+.btn.dark{background:var(--ink);color:#fff}.btn.acc{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.start{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:22px;max-width:640px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:16px;padding:12px 14px;position:sticky;top:0;z-index:5}
+.join{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.code{font:900 42px/1 ui-monospace,monospace;letter-spacing:6px;color:var(--acc)}
+.url{font-weight:700;word-break:break-all}
+.cnt{font-weight:700;background:var(--soft);border-radius:10px;padding:6px 10px}
+.qrow{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.qrow input{flex:1;min-width:240px;font:600 18px inherit;font-family:inherit;border:2px solid var(--ink);border-radius:11px;padding:9px 12px}
+.qshow{font-size:28px;font-weight:800;margin:14px 0 4px;min-height:1px}
+.grid{display:grid;gap:12px;margin-top:14px;grid-template-columns:repeat(var(--cols,5),1fr)}
+.tile{background:#fff;border:2px solid var(--ink);border-radius:12px;overflow:hidden;position:relative;cursor:zoom-in;aspect-ratio:3/2}
+.tile img{width:100%;height:100%;object-fit:contain;display:block}
+.tile .n{position:absolute;left:6px;top:6px;background:var(--ink);color:#fff;font-weight:800;border-radius:8px;padding:1px 8px;font-size:14px}
+.tile.empty{border-style:dashed;border-color:#b6bac6;display:flex;align-items:center;justify-content:center;color:#8a90a0;font-size:14px}
+.tile.off{opacity:.45}
+.tile.new{box-shadow:0 0 0 3px var(--acc)}
+.hidden .tile img{filter:blur(18px)}
+.zoom{position:fixed;inset:0;background:#0b1020ee;display:none;align-items:center;justify-content:center;z-index:20;padding:30px;cursor:zoom-out}
+.zoom.show{display:flex}
+.zoom img{max-width:100%;max-height:100%;background:#fff;border-radius:14px}
+.zoom .n{position:absolute;top:18px;left:24px;color:#fff;font-size:26px;font-weight:800}
+.st{font-size:14px;color:#555;margin-top:8px}
+.err{background:#fee2e2;color:#7f1d1d;border-radius:12px;padding:10px 12px;margin-top:12px}
+label.sz{display:flex;gap:6px;align-items:center;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Mini<mark>tavlor</mark></h1>
+  <p class="sub">Eleverna svarar på sin mobil eller dator – du ser allas tavlor här. Upp till 30 elever, som nummer.</p>
+  <div id="app"></div>
+</div>
+<div class="zoom" id="zoom"><div class="n" id="zn"></div><img id="zi" alt="Förstorad minitavla"></div>
+<script src="fbpeer.js"></script>
+<script>
+(function(){
+"use strict";
+var KEY="m7-minitavlor";
+var S={code:null,round:1,q:"",lock:false,anon:false,hide:false,cols:5,boards:{},seats:{},order:null,timer:null,watch:null};
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({code:S.code,round:S.round,anon:S.anon,cols:S.cols,ts:Date.now()}));}catch(e){}}
+function load(){try{return JSON.parse(localStorage.getItem(KEY));}catch(e){return null;}}
+var joinUrl=new URL("minitavla.html",location.href).href.replace(/innehall-/,"");
+
+function startView(err){
+  var old=load(), canResume=old&&old.code&&Date.now()-old.ts<4*3600*1000;
+  $("app").innerHTML='<div class="start"><p><b>Så går det till</b></p><ol><li>Starta minitavlorna – du får en kod.</li><li>Eleverna går till <span class="url">'+esc(joinUrl)+'</span>, skriver koden och väljer sitt nummer (1–30).</li><li>Visa frågan på tavlan (skriv den gärna i rutan). Eleverna ritar och skriver sitt svar.</li><li>Klicka <b>Ny fråga</b> så töms alla tavlor.</li></ol>'+
+    '<button class="btn acc" id="go" type="button">Starta minitavlor</button>'+(canResume?' <button class="btn" id="resume" type="button">Fortsätt med kod '+esc(old.code)+'</button>':'')+
+    (err?'<div class="err">'+esc(err)+'</div>':'')+'</div>';
+  $("go").onclick=function(){this.disabled=true;create(0);};
+  if(canResume)$("resume").onclick=function(){S.code=old.code;S.round=old.round||1;S.anon=!!old.anon;S.cols=old.cols||5;
+    FB.req("PATCH",S.code+"/host",{ts:Date.now(),mt:true}).then(run).catch(function(e){startView("Det gick inte att ansluta ("+(e&&e.message||e)+").");});};
+}
+function create(n){
+  var code=String(1000+Math.floor(Math.random()*9000));
+  FB.req("GET",code+"/host").then(function(h){
+    if(h&&h.ts&&Date.now()-h.ts<4*3600*1000&&n<6)return create(n+1);
+    return FB.req("PUT",code,{host:{ts:Date.now(),mt:true},state:{round:1,q:"",lock:false}}).then(function(){S.code=code;S.round=1;S.q="";S.lock=false;save();run();});
+  }).catch(function(e){startView("Det gick inte att starta ("+(e&&e.message||e)+"). Kontrollera nätverket.");});
+}
+function run(){
+  $("app").innerHTML='<div class="bar"><div class="join"><div><div class="st" style="margin:0">Elevernas adress</div><div class="url">'+esc(joinUrl)+'</div></div><div><div class="st" style="margin:0">Kod</div><div class="code">'+esc(S.code)+'</div></div><div class="cnt" id="cnt">0 anslutna</div></div>'+
+    '<span style="flex:1"></span>'+
+    '<button class="btn acc" id="new" type="button">Ny fråga – töm alla tavlor</button>'+
+    '<button class="btn" id="hide" type="button">Dölj tavlor</button>'+
+    '<button class="btn" id="anon" type="button">Anonymisera</button>'+
+    '<button class="btn" id="lock" type="button">Lås tavlor</button>'+
+    '<label class="sz">Storlek <input type="range" id="cols" min="2" max="8" value="'+S.cols+'" style="direction:rtl"></label>'+
+    '<button class="btn" id="stop" type="button">Avsluta</button>'+
+    '<div class="qrow" style="flex-basis:100%"><input id="qin" placeholder="Fråga (valfritt) – visas också på elevernas skärm" maxlength="200"><button class="btn dark" id="qset" type="button">Visa fråga</button></div></div>'+
+    '<div class="qshow" id="qshow"></div><div class="grid" id="grid"></div><div class="st" id="st"></div>';
+  $("new").onclick=newRound;
+  $("hide").onclick=function(){S.hide=!S.hide;this.classList.toggle("on",S.hide);this.textContent=S.hide?"Visa tavlor":"Dölj tavlor";draw();};
+  $("anon").onclick=function(){S.anon=!S.anon;S.order=null;this.classList.toggle("on",S.anon);this.textContent=S.anon?"Visa nummer":"Anonymisera";save();draw();};
+  $("lock").onclick=function(){S.lock=!S.lock;this.classList.toggle("on",S.lock);this.textContent=S.lock?"Lås upp":"Lås tavlor";FB.req("PATCH",S.code+"/state",{lock:S.lock}).catch(fail);};
+  $("cols").oninput=function(){S.cols=+this.value;$("grid").style.setProperty("--cols",S.cols);save();};
+  $("grid").style.setProperty("--cols",S.cols);
+  $("qset").onclick=setQ; $("qin").onkeydown=function(e){if(e.key==="Enter")setQ();};
+  $("stop").onclick=function(){if(!confirmStop())return;stop();};
+  if(S.anon){$("anon").classList.add("on");$("anon").textContent="Visa nummer";}
+  watch(); pollSeats(); clearInterval(S.timer);
+  S.timer=setInterval(function(){pollSeats();FB.req("PATCH",S.code+"/host",{ts:Date.now()}).catch(function(){});},10000);
+}
+function confirmStop(){var b=$("stop");if(b.dataset.sure){return true;}b.dataset.sure="1";b.textContent="Klicka igen för att avsluta";setTimeout(function(){if(b){delete b.dataset.sure;b.textContent="Avsluta";}},3000);return false;}
+function stop(){clearInterval(S.timer);if(S.watch)S.watch.close();FB.req("DELETE",S.code).catch(function(){});try{localStorage.removeItem(KEY);}catch(e){}S.code=null;S.boards={};startView();}
+function fail(e){$("st").textContent="Problem med anslutningen: "+(e&&e.message||e);}
+function setQ(){S.q=$("qin").value.trim();$("qshow").textContent=S.q;FB.req("PATCH",S.code+"/state",{q:S.q}).catch(fail);}
+function newRound(){
+  S.round++; S.order=null; save();
+  FB.req("PATCH",S.code+"/state",{round:S.round}).then(function(){return FB.req("DELETE",S.code+"/board");}).catch(fail);
+  S.boards={}; draw();
+}
+function watch(){
+  if(S.watch)S.watch.close();
+  S.watch=FB.watch(S.code+"/board",function(path,data){
+    if(path==="/"){S.boards={};if(data)Object.keys(data).forEach(function(k){S.boards[k]=data[k];});}
+    else{var k=path.replace(/^\//,"").split("/")[0];if(path.split("/").length>2){FB.req("GET",S.code+"/board/"+k).then(function(v){if(v)S.boards[k]=v;else delete S.boards[k];draw();});return;}
+      if(data===null)delete S.boards[k];else{S.boards[k]=data;S.boards[k]._new=Date.now();}}
+    draw();
+  },function(e){fail(e);});
+}
+function pollSeats(){FB.req("GET",S.code+"/seat").then(function(v){S.seats=v||{};draw();}).catch(function(){});}
+function live(n){var t=S.seats[n];return t&&Date.now()-t.ts<45000;}
+function draw(){
+  var g=$("grid"); if(!g)return;
+  var nums=[];for(var i=1;i<=30;i++){if(live(i)||(S.boards[i]&&S.boards[i].img))nums.push(i);}
+  var c=0;for(i=1;i<=30;i++)if(live(i))c++;
+  var answered=nums.filter(function(n){return S.boards[n]&&S.boards[n].img&&S.boards[n].round===S.round;}).length;
+  $("cnt").textContent=c+" anslutna · "+answered+" har skrivit";
+  if(S.anon){ if(!S.order)S.order={}; nums.forEach(function(n){if(S.order[n]===undefined)S.order[n]=Math.random();}); nums.sort(function(a,b){return S.order[a]-S.order[b];}); }
+  g.classList.toggle("hidden",S.hide);
+  g.innerHTML=nums.map(function(n){
+    var b=S.boards[n],has=b&&b.img&&b.round===S.round,lab=S.anon?"":'<span class="n">'+n+'</span>';
+    if(!has)return '<div class="tile empty'+(live(n)?'':' off')+'">'+lab+(live(n)?'tom':'inte ansluten')+'</div>';
+    return '<div class="tile'+(b._new&&Date.now()-b._new<1500?' new':'')+'" data-n="'+n+'">'+lab+'<img alt="Minitavla" src="'+b.img+'"></div>';
+  }).join("")||'<div class="st">Inga elever har anslutit än.</div>';
+  g.querySelectorAll(".tile[data-n]").forEach(function(t){t.onclick=function(){if(S.hide)return;var n=t.dataset.n;$("zi").src=S.boards[n].img;$("zn").textContent=S.anon?"":"Nr "+n;$("zoom").classList.add("show");};});
+}
+$("zoom").onclick=function(){this.classList.remove("show");};
+document.addEventListener("keydown",function(e){if(e.key==="Escape")$("zoom").classList.remove("show");});
+startView();
+})();
+</script>
+</body>
+</html>

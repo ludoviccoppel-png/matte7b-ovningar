@@ -106,4 +106,14 @@ Peer.prototype.connect=function(id){
 Peer.prototype.reconnect=function(){};
 Peer.prototype.destroy=function(){ this.destroyed=true; if(this._es)this._es.close(); if(this._t)clearInterval(this._t); };
 window.Peer=Peer; window.FBPeer=Peer;
+/* Enkel åtkomst för andra sidor (minitavlor) */
+window.FB={findDB:findDB,req:req,url:url,
+  /* Lyssna på en sökväg: cb(relPath,data) för varje ändring ("/" = hela) */
+  watch:function(path,cb,onErr){var es=null,closed=false;
+    findDB().then(function(){ if(closed)return; es=new EventSource(url(path));
+      var h=function(ev){var d;try{d=JSON.parse(ev.data);}catch(e){return;} if(d)cb(d.path,d.data,ev.type);};
+      es.addEventListener("put",h);es.addEventListener("patch",h);
+      es.onerror=function(){if(es.readyState===2&&onErr)onErr(new Error("strömmen stängdes"));};
+    }).catch(function(e){if(onErr)onErr(e);});
+    return {close:function(){closed=true;if(es)es.close();}};}};
 })();

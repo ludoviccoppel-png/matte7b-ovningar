@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Minitavla</title>
+<style>
+:root{--ink:#18223d;--acc:#be185d;--bg:#fdf2f8}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.4 "Segoe UI",system-ui,sans-serif;overscroll-behavior:none}
+.wrap{max-width:760px;margin:0 auto;padding:14px 12px 24px}
+h1{margin:0;font-size:24px}h1 span{color:var(--acc)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.num{background:var(--acc);color:#fff;font-weight:900;border-radius:12px;padding:4px 12px;font-size:20px}
+.card{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:16px;margin-top:10px}
+label{display:block;font-weight:700;margin-bottom:6px}
+input.code{width:100%;font:800 34px inherit;font-family:inherit;letter-spacing:8px;text-align:center;border:2px solid var(--ink);border-radius:12px;padding:10px}
+.btn{font:800 17px inherit;font-family:inherit;border:0;border-radius:12px;padding:11px 14px;background:var(--ink);color:#fff;cursor:pointer}
+.btn.wide{display:block;width:100%;margin-top:12px;font-size:19px;padding:13px}
+.btn.acc{background:var(--acc)}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+.seats{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px}
+.seats button{font:800 18px inherit;font-family:inherit;border:2px solid var(--ink);border-radius:10px;padding:10px 0;background:#fff;color:var(--ink);cursor:pointer}
+.seats button:disabled{opacity:.3;cursor:default}
+.q{font-size:20px;font-weight:700;margin:2px 0 8px;min-height:1px}
+.pad{position:relative;background:#fff;border:2px solid var(--ink);border-radius:14px;overflow:hidden;touch-action:none}
+canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.sw{width:36px;height:36px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--ink);cursor:pointer;padding:0}
+.sw.on{box-shadow:0 0 0 3px var(--acc)}
+.sp{flex:1}
+.st{font-size:14px;color:#555;margin-top:8px;min-height:20px}
+.err{background:#fee2e2;color:#7f1d1d;border-radius:12px;padding:10px 12px;margin-top:12px;font-size:15px}
+.wait[hidden]{display:none}
+.wait{position:absolute;inset:0;background:#ffffffe6;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:20px;padding:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1>Mini<span>tavla</span></h1><div class="num" id="num" hidden></div></div>
+  <div id="view"></div>
+</div>
+<script src="fbpeer.js"></script>
+<script>
+(function(){
+"use strict";
+var S={code:null,seat:0,cid:Math.random().toString(36).slice(2,10),round:0,dirty:false,sending:false,again:false,hb:null,w:null};
+var W=900,H=600;
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v);}catch(e){}}
+function view(h){$("view").innerHTML=h;}
+
+function askCode(err){
+  var pre=(new URLSearchParams(location.search).get("kod"))||ss("mt-code")||"";
+  view('<div class="card"><label for="code">Skriv koden som syns på tavlan</label><input class="code" id="code" inputmode="numeric" maxlength="4" autocomplete="off" value="'+esc(pre)+'">'+
+    '<button class="btn wide acc" id="go" type="button">Anslut</button>'+(err?'<div class="err">'+esc(err)+'</div>':'')+'</div>');
+  var inp=$("code"); inp.focus();
+  function go(){var c=inp.value.replace(/\D/g,""); if(c.length!==4){inp.focus();return;} connect(c);}
+  $("go").onclick=go; inp.onkeydown=function(e){if(e.key==="Enter")go();};
+}
+function connect(code){
+  view('<div class="card">Ansluter …</div>');
+  FB.req("GET",code+"/host").then(function(h){
+    if(!h||!h.mt||!h.ts||Date.now()-h.ts>4*3600*1000){askCode("Hittade inga minitavlor med koden "+code+". Kontrollera koden.");return;}
+    S.code=code; ss("mt-code",code); chooseSeat();
+  }).catch(function(e){askCode("Det gick inte att ansluta ("+(e&&e.message||e)+").");});
+}
+function chooseSeat(){
+  FB.req("GET",S.code+"/seat").then(function(seats){
+    seats=seats||{}; var mine=+ss("mt-seat-"+S.code)||0;
+    var h='<div class="card"><label>Vilket nummer har du?</label><div class="seats">';
+    for(var i=1;i<=30;i++){var t=seats[i],busy=t&&t.cid!==S.cid&&Date.now()-t.ts<45000&&i!==mine;
+      h+='<button type="button" data-i="'+i+'"'+(busy?' disabled':'')+'>'+i+'</button>';}
+    h+='</div><div class="st">Grå nummer är redan tagna.</div></div>';
+    view(h);
+    $("view").querySelectorAll(".seats button").forEach(function(b){b.onclick=function(){takeSeat(+b.dataset.i);};});
+  }).catch(function(e){askCode("Det gick inte att ansluta ("+(e&&e.message||e)+").");});
+}
+function takeSeat(n){
+  FB.req("GET",S.code+"/seat/"+n).then(function(t){
+    if(t&&t.cid!==S.cid&&Date.now()-t.ts<45000&&(+ss("mt-seat-"+S.code))!==n){chooseSeat();return;}
+    return FB.req("PUT",S.code+"/seat/"+n,{cid:S.cid,ts:Date.now()}).then(function(){
+      S.seat=n; ss("mt-seat-"+S.code,String(n)); $("num").hidden=false; $("num").textContent="Nr "+n;
+      S.hb=setInterval(function(){FB.req("PATCH",S.code+"/seat/"+n,{cid:S.cid,ts:Date.now()}).catch(function(){});},15000);
+      pad(); watchState();
+    });
+  }).catch(function(e){askCode("Det gick inte att ansluta ("+(e&&e.message||e)+").");});
+}
+
+/* ---- ritytan ---- */
+var cv,cx,color="#18223d",size=9,erasing=false,drawing=false,last=null;
+function pad(){
+  view('<div class="q" id="q"></div><div class="pad"><canvas id="cv" width="'+W+'" height="'+H+'"></canvas><div class="wait" id="wait" hidden></div></div>'+
+    '<div class="tools">'+["#18223d","#1f4fd1","#d23b2b","#17824a"].map(function(c,i){return '<button class="sw'+(i===0?' on':'')+'" type="button" data-c="'+c+'" style="background:'+c+'" aria-label="Färg"></button>';}).join("")+
+    '<button class="btn ghost" id="er" type="button">Sudd</button><span class="sp"></span><button class="btn acc" id="clr" type="button">Radera tavlan</button></div>'+
+    '<div class="st" id="st">Skriv ditt svar. Läraren ser din tavla.</div>');
+  cv=$("cv"); cx=cv.getContext("2d"); blank();
+  document.querySelectorAll(".sw").forEach(function(b){b.onclick=function(){color=b.dataset.c;erasing=false;document.querySelectorAll(".sw").forEach(function(x){x.classList.toggle("on",x===b);});$("er").classList.remove("acc");};});
+  $("er").onclick=function(){erasing=!erasing;this.classList.toggle("acc",erasing);};
+  $("clr").onclick=function(){blank();push(true);};
+  function pos(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+  cv.addEventListener("pointerdown",function(e){e.preventDefault();cv.setPointerCapture(e.pointerId);drawing=true;last=pos(e);dot(last);});
+  cv.addEventListener("pointermove",function(e){if(!drawing)return;e.preventDefault();var p=pos(e);line(last,p);last=p;});
+  function end(){if(!drawing)return;drawing=false;push(false);}
+  cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);cv.addEventListener("pointerleave",end);
+}
+function blank(){cx.fillStyle="#fff";cx.fillRect(0,0,W,H);S.dirty=true;}
+function style(){cx.strokeStyle=erasing?"#fff":color;cx.fillStyle=cx.strokeStyle;cx.lineWidth=erasing?40:size;cx.lineCap="round";cx.lineJoin="round";}
+function dot(p){style();cx.beginPath();cx.arc(p.x,p.y,cx.lineWidth/2,0,Math.PI*2);cx.fill();S.dirty=true;}
+function line(a,b){style();cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke();S.dirty=true;}
+function snapshot(){var c=document.createElement("canvas");c.width=450;c.height=300;var g=c.getContext("2d");g.drawImage(cv,0,0,450,300);return c.toDataURL("image/png");}
+function push(empty){
+  if(!S.seat)return;
+  if(S.sending){S.again=true;return;}
+  S.sending=true;
+  var body={img:empty?"":snapshot(),round:S.round,ts:Date.now()};
+  FB.req("PUT",S.code+"/board/"+S.seat,body).then(function(){
+    S.sending=false; $("st").textContent=empty?"Tavlan är tom.":"Skickat ✓"; if(S.again){S.again=false;push(false);}
+  }).catch(function(e){S.sending=false;$("st").textContent="Kunde inte skicka ("+(e&&e.message||e)+"). Försöker igen när du ritar.";});
+}
+function watchState(){
+  FB.watch(S.code+"/state",function(path,data){
+    var st=null;
+    if(path==="/")st=data||{}; else return FB.req("GET",S.code+"/state").then(apply);
+    apply(st);
+  },function(){ $("st").textContent="Anslutningen bröts. Ladda om sidan."; });
+  function apply(st){
+    st=st||{};
+    $("q").textContent=st.q||"";
+    if(typeof st.round==="number"&&st.round!==S.round){ var first=S.round===0&&!S.started; S.round=st.round; if(!first){blank();push(true);} }
+    S.started=true;
+    var w=$("wait"); if(st.lock){w.hidden=false;w.textContent="Läraren har låst tavlorna.";} else w.hidden=true;
+  }
+}
+askCode();
+var pre=new URLSearchParams(location.search).get("kod"); if(pre&&/^\d{4}$/.test(pre))connect(pre);
+})();
+</script>
+</body>
+</html>
