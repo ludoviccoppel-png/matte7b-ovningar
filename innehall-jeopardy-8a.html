@@ -207,7 +207,7 @@ $("nteams").onchange=function(){
 
 
 /* ---- lagens enheter (PeerJS) ---- */
-var PEERJS="fbpeer.js",PREFIX="matte7b-jp-";
+var PEERJS="fbpeer.js?v=3",PREFIX="matte7b-jp-";
 var NET={peer:null,code:null,conns:[],answers:{},qid:null,locked:false};
 function netOn(){return !!NET.peer;}
 function loadPeer(cb){ if(window.Peer)return cb(true); var sc=document.createElement("script"); sc.src=PEERJS; sc.onload=function(){cb(!!window.Peer);}; sc.onerror=function(){cb(false);}; document.head.appendChild(sc); }

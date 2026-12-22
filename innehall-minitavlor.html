@@ -53,7 +53,7 @@ label.sz{display:flex;gap:6px;align-items:center;font-size:14px}
   <div id="app"></div>
 </div>
 <div class="zoom" id="zoom"><div class="n" id="zn"></div><div class="zc"><img id="zi" alt="Förstorad minitavla"><div class="zt" id="zt"></div></div></div>
-<script src="fbpeer.js"></script>
+<script src="fbpeer.js?v=3"></script>
 <script>
 (function(){
 "use strict";
@@ -101,6 +101,7 @@ function run(){
   $("qset").onclick=setQ; $("qin").onkeydown=function(e){if(e.key==="Enter")setQ();};
   $("stop").onclick=function(){if(!confirmStop())return;stop();};
   if(S.anon){$("anon").classList.add("on");$("anon").textContent="Visa nummer";}
+  FB.req("GET",S.code+"/state").then(function(st){if(st&&typeof st.round==="number"&&st.round>S.round){S.round=st.round;save();}if(st&&st.q){S.q=st.q;$("qshow").textContent=st.q;$("qin").value=st.q;}}).catch(function(){});
   watch(); pollSeats(); clearInterval(S.timer);
   S.timer=setInterval(function(){pollSeats();FB.req("PATCH",S.code+"/host",{ts:Date.now()}).catch(function(){});},10000);
 }
@@ -128,12 +129,12 @@ function draw(){
   var g=$("grid"); if(!g)return;
   var nums=[];for(var i=1;i<=30;i++){if(live(i)||(S.boards[i]&&(S.boards[i].img||S.boards[i].text)))nums.push(i);}
   var c=0;for(i=1;i<=30;i++)if(live(i))c++;
-  var answered=nums.filter(function(n){var b=S.boards[n];return b&&(b.img||b.text)&&b.round===S.round;}).length;
+  var answered=nums.filter(function(n){var b=S.boards[n];return b&&(b.img||b.text);}).length;
   $("cnt").textContent=c+" anslutna · "+answered+" har skrivit";
   if(S.anon){ if(!S.order)S.order={}; nums.forEach(function(n){if(S.order[n]===undefined)S.order[n]=Math.random();}); nums.sort(function(a,b){return S.order[a]-S.order[b];}); }
   g.classList.toggle("hidden",S.hide);
   g.innerHTML=nums.map(function(n){
-    var b=S.boards[n],has=b&&(b.img||b.text)&&b.round===S.round,lab=S.anon?"":'<span class="n">'+n+'</span>';
+    var b=S.boards[n],has=b&&(b.img||b.text),lab=S.anon?"":'<span class="n">'+n+'</span>';
     if(!has)return '<div class="tile empty'+(live(n)?'':' off')+'">'+lab+(live(n)?'tom':'inte ansluten')+'</div>';
     return '<div class="tile'+(b._new&&Date.now()-b._new<1500?' new':'')+(b.img?'':' txt')+'" data-n="'+n+'">'+lab+(b.img?'<img alt="Minitavla" src="'+b.img+'">':'')+(b.text?'<div class="tx'+(b.img?' strip':'')+'">'+esc(b.text)+'</div>':'')+'</div>';
   }).join("")||'<div class="st">Inga elever har anslutit än.</div>';
