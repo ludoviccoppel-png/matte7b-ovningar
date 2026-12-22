@@ -248,6 +248,7 @@ function onData(c,m){
   if(!m||typeof m!=="object")return;
   if(m.t==="join"){
     var i=+m.team; if(!(i>=0&&i<st.teams.length))return;
+    if(NET.conns.some(function(x){return x!==c&&x.team===i&&x.conn.open;})){send(c,teamsMsg());return;}
     c.team=i; send(c,{t:"joined",team:i,name:st.teams[i].name,pts:st.teams[i].pts});
     netPanel(); bcast(teamsMsg());
     if(cur&&NET.qid&&!NET.locked)send(c,qMsg());

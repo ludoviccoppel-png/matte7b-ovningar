@@ -94,7 +94,7 @@ function connect(code){
   });
 }
 function chooseTeam(){
-  var saved=+ss("jp-team-"+S.code);
+  var sv=ss("jp-team-"+S.code),saved=(sv===null||sv===undefined||sv==="")?-1:+sv;
   var h='<div class="card"><label>Vilket lag är ni?</label><div class="teams">'+S.names.map(function(n,i){
     return '<button type="button" data-i="'+i+'"'+(S.taken[i]&&i!==saved?' disabled':'')+'>'+esc(n)+(S.taken[i]&&i!==saved?' ✓':'')+'</button>';}).join("")+'</div>'+
     '<div class="msg small">Lag med ✓ har redan anslutit från en annan enhet.</div></div>';
