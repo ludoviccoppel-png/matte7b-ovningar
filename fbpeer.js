@@ -2,7 +2,7 @@
    Samma gränssnitt som PeerJS-delarna som Jeopardy använder: new Peer(id), peer.on(...), peer.connect(id), conn.send/on. */
 (function(){
 "use strict";
-var CAND=window.FBDB?[window.FBDB]:["https://matte7b-8b4fd-default-rtdb.europe-west1.firebasedatabase.app","https://matte7b-8b4fd-default-rtdb.firebaseio.com","https://matte7b-8b4fd-default-rtdb.asia-southeast1.firebasedatabase.app"];
+var CAND=window.FBDB?[window.FBDB]:["https://matte7b-c3b39-default-rtdb.europe-west1.firebasedatabase.app","https://matte7b-c3b39-default-rtdb.firebaseio.com","https://matte7b-c3b39-default-rtdb.asia-southeast1.firebasedatabase.app"];
 var DB=CAND[0],ready=null,lastErr="";
 /* Hitta vilken databasadress som svarar */
 function findDB(){
