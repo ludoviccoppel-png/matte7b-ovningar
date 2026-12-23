@@ -891,8 +891,10 @@ function fb(cls,txt){var e=$("su-fb");e.className="start-fb "+cls;e.textContent=
 function showSol(){var e=$("su-sol");e.innerHTML="<b>Lösning:</b> "+cur.sol+'<br><small class="su-enter">Tryck <kbd>Enter</kbd> för nästa uppgift.</small>';e.hidden=false;$("su-show").hidden=true;solShown=true;}
 function finish(ok){done=true;if(ok){fb("ok",pick(["Snyggt, rätt!","Helt rätt!","Rätt svar, bra jobbat!"]));showSol();}}
 function newTask(){
-  var i;do{i=Math.floor(Math.random()*T.length);}while(i===last&&T.length>1);last=i;
-  cur=T[i]();tries=0;done=false;solShown=false;
+  /* Områden som är med i startuppgiften just nu. Lägg till "b" (bråk) och "p" (procent) när de ska vara med. */
+  var AREAS=["t","g","a"],i,tries2=0;
+  do{do{i=Math.floor(Math.random()*T.length);}while(i===last&&T.length>1);cur=T[i]();tries2++;}while(AREAS.indexOf(cur.area)<0&&tries2<200);
+  last=i;tries=0;done=false;solShown=false;
   var tp=$("su-topic");tp.textContent=cur.topic;tp.className="start-topic "+cur.area;
   $("su-q").textContent=cur.q;
   $("su-fb").hidden=true;$("su-sol").hidden=true;$("su-show").hidden=true;
