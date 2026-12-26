@@ -102,6 +102,11 @@ h1 mark{background:linear-gradient(transparent 55%,var(--marker) 55%,var(--marke
 .tipbox.show{display:block}
 .tipbox b{color:var(--acc)}
 
+.films{margin:18px 0 6px}.films h3{font-size:20px;margin:0 0 10px}
+.fgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.fv{aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;border:2px solid var(--ink,#18223d)}
+.fv iframe{width:100%;height:100%;border:0;display:block}
+.fl{font-size:13px;color:#667;margin:8px 0 0}.fl a{color:inherit;font-weight:700}
 </style>
 </head>
 <body>
@@ -118,6 +123,7 @@ h1 mark{background:linear-gradient(transparent 55%,var(--marker) 55%,var(--marke
     <div class="task"><span class="lbl" id="lbl"></span><span class="qn" id="qn"></span></div>
     <div class="body" id="body"></div>
   </div>
+  <section class="films"><h3>Film</h3><div class="fgrid"><div class="fv"><iframe src="https://www.youtube-nocookie.com/embed/ot3uLJEF3fw?rel=0" title="Film 1" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div></div><p class="fl">Syns inte filmen? Öppna på YouTube: <a href="https://www.youtube.com/watch?v=ot3uLJEF3fw" target="_blank" rel="noopener">film 1 ↗</a></p></section>
   <div class="theory">
     <div><h3>Nämnaren</h3><p>Nämnaren talar om hur många lika stora delar ett helt steg på tallinjen är delat i. I <span class="fr"><span>3</span><span>4</span></span> är det 4 delar.</p></div>
     <div><h3>Täljaren</h3><p>Täljaren talar om hur många sådana delar man går från 0. <span class="fr"><span>3</span><span>4</span></span> är 3 av 4 delar.</p></div>
