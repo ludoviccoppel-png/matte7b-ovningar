@@ -93,7 +93,14 @@ function initAuth(){
     });
   });
 }
-function login(){sdk().then(function(){var p=new firebase.auth.GoogleAuthProvider();return firebase.auth().signInWithPopup(p);}).catch(function(e){bar("Inloggningen misslyckades ("+(e&&e.code||e)+").");});}
+function login(){sdk().then(function(){var p=new firebase.auth.GoogleAuthProvider();return firebase.auth().signInWithPopup(p);}).catch(function(e){var c=(e&&e.code)||String(e);var M={
+ "auth/unauthorized-domain":"Domänen är inte godkänd. Lägg till ludoviccoppel-png.github.io under Authentication → Settings → Authorized domains.",
+ "auth/operation-not-allowed":"Google-inloggning är inte påslagen. Slå på Google under Authentication → Sign-in method.",
+ "auth/configuration-not-found":"Authentication är inte startat i Firebase. Klicka Authentication → Get started och slå på Google.",
+ "auth/popup-blocked":"Webbläsaren blockerade inloggningsfönstret. Tillåt popup-fönster för sidan.",
+ "auth/popup-closed-by-user":"Inloggningsfönstret stängdes innan du var klar.",
+ "auth/cancelled-popup-request":"Inloggningsfönstret stängdes. Försök igen."};
+ bar("Inloggningen misslyckades: "+(M[c]||c));});}
 function logout(){if(window.firebase&&firebase.auth)firebase.auth().signOut();token=null;ls("tok",null);bar("Utloggad.");}
 function getTok(){ if(token)return token; try{var o=JSON.parse(ls("tok")||"null");if(o&&o.exp>Date.now())return o.t;}catch(e){} return null; }
 function toggle(k){
