@@ -12,7 +12,10 @@ var LS="m7-pub-";
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(LS+k);if(v===null)localStorage.removeItem(LS+k);else localStorage.setItem(LS+k,v);}catch(e){return null;}}
 var q=new URLSearchParams(location.search);
 if(q.has("editera")){ls("edit",q.get("editera")==="av"?null:"1");}
-var EDIT=ls("edit")==="1";
+var WANT=ls("edit")==="1";
+function okTok(){try{var o=JSON.parse(ls("tok")||"null");return !!(o&&o.ok&&o.exp>Date.now());}catch(e){return false;}}
+/* Lärarläget visas bara för inloggad lärare (konto som får skriva i databasen) */
+var EDIT=WANT&&okTok();
 var STATE={},loaded=false;
 
 function keyOf(a){
@@ -54,6 +57,7 @@ function apply(){
       var tx=on?"Publicerad":"Dold"; if(b.textContent!==tx)b.textContent=tx;
       b.title=on?"Klicka för att dölja för eleverna":"Klicka för att publicera för eleverna";
     } else {
+      a.classList.remove("pub-off"); var ob=a.querySelector(".pub-btn"); if(ob)ob.remove();
       a.classList.toggle("pub-hide",!on);
     }
   });
@@ -88,8 +92,14 @@ function initAuth(){
   return sdk().then(function(){
     if(!firebase.apps.length)firebase.initializeApp(CFG);
     firebase.auth().onAuthStateChanged(function(u){
-      if(u){u.getIdToken().then(function(t){token=t;ls("tok",JSON.stringify({t:t,exp:Date.now()+50*60*1000}));bar("Inloggad som "+(u.email||"lärare")+". Klicka på Publicerad/Dold för att ändra.");});}
-      else{token=null;ls("tok",null);bar("Grått = dolt för eleverna. Logga in för att ändra.");}
+      if(u){u.getIdToken().then(function(t){
+          /* prova att skriva – bara lärarkontot får det enligt databasens regler */
+          return fetch(DB+"/pub/check.json?auth="+encodeURIComponent(t),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(Date.now())}).then(function(r){
+            if(r.ok){token=t;ls("tok",JSON.stringify({t:t,ok:1,exp:Date.now()+50*60*1000}));setEdit(true);bar("Inloggad som "+(u.email||"lärare")+". Grått = dolt för eleverna. Klicka på Publicerad/Dold för att ändra.");}
+            else{token=null;ls("tok",null);setEdit(false);bar("Kontot "+(u.email||"")+" har inte behörighet till lärarläget.");}
+          });
+        }).catch(function(){setEdit(false);bar("Kunde inte kontrollera inloggningen.");});}
+      else{token=null;ls("tok",null);setEdit(false);bar("Logga in för att se och ändra vad som är publicerat.");}
     });
   });
 }
@@ -101,8 +111,10 @@ function login(){sdk().then(function(){var p=new firebase.auth.GoogleAuthProvide
  "auth/popup-closed-by-user":"Inloggningsfönstret stängdes innan du var klar.",
  "auth/cancelled-popup-request":"Inloggningsfönstret stängdes. Försök igen."};
  bar("Inloggningen misslyckades: "+(M[c]||c));});}
-function logout(){if(window.firebase&&firebase.auth)firebase.auth().signOut();token=null;ls("tok",null);bar("Utloggad.");}
-function getTok(){ if(token)return token; try{var o=JSON.parse(ls("tok")||"null");if(o&&o.exp>Date.now())return o.t;}catch(e){} return null; }
+function logout(){if(window.firebase&&firebase.auth)firebase.auth().signOut();token=null;ls("tok",null);setEdit(false);bar("Utloggad.");}
+function setEdit(v){ if(EDIT===v)return; EDIT=v; apply();
+  document.querySelectorAll("iframe").forEach(function(f){try{f.contentWindow.location.reload();}catch(e){}}); }
+function getTok(){ if(token)return token; try{var o=JSON.parse(ls("tok")||"null");if(o&&o.ok&&o.exp>Date.now())return o.t;}catch(e){} return null; }
 function toggle(k){
   var t=getTok();
   if(!t){ if(inIframe()){alert("Logga in med Google i lärarlägets ruta längst ner på sidan först.");} else bar("Logga in med Google först för att kunna ändra."); return; }
@@ -114,7 +126,8 @@ function toggle(k){
 }
 function start(){
   load();
-  if(EDIT){ apply(); if(!inIframe()){bar("Grått = dolt för eleverna.");initAuth().catch(function(){bar("Kunde inte ladda Googles inloggning.");});} }
+  apply();
+  if(WANT&&!inIframe()){bar("Kontrollerar inloggning …");initAuth().catch(function(){bar("Kunde inte ladda Googles inloggning.");});}
   /* länkar som läggs till senare (t.ex. menyer som byggs om) */
   var tm=null; mo=new MutationObserver(function(){ if(!loaded)return; clearTimeout(tm); tm=setTimeout(apply,50); }); mo.observe(document.body,{childList:true,subtree:true});
 }
