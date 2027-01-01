@@ -30,21 +30,18 @@
 </div>
 <script>
 (function(){
-var ctl=document.getElementById("ctl"),P=new SB.Plot(document.getElementById("pl"),{xmin:0,xmax:8,ymin:-10,ymax:40,xstep:1,ystep:5,xname:"n",yname:"a"});
+var ctl=document.getElementById("ctl"),P=new SB.Plot(document.getElementById("pl"),{xmin:0,xmax:6,ymin:-30,ymax:35,xstep:1,ystep:5,ylab:5,xname:"n",yname:"a"});
 var k=3,m=2,show=true,sa0=true,sline=true,target=null;
-var sk=SB.slider(ctl,{name:"ökning",cls:"k",min:-5,max:6,value:k,on:function(v){k=v;draw();}});
-var sm=SB.slider(ctl,{name:"a₀",cls:"m",min:-6,max:12,value:m,on:function(v){m=v;draw();}});
+var sk=SB.slider(ctl,{name:"ökning",cls:"k",min:-4,max:4,value:k,on:function(v){k=v;draw();}});
+var sm=SB.slider(ctl,{name:"a₀",cls:"m",min:-5,max:10,value:m,on:function(v){m=v;draw();}});
 ctl.insertBefore(sk.el,ctl.firstChild);ctl.insertBefore(sm.el,sk.el.nextSibling);
 function tg(id,f){var b=document.getElementById(id);b.onclick=function(){var on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);f(on);draw();};}
 tg("tShow",function(v){show=v;});tg("tA0",function(v){sa0=v;});tg("tLine",function(v){sline=v;});
 function draw(){
-  var vals=[];for(var n=0;n<=8;n++)vals.push(k*n+m);
-  var lo=Math.min(0,Math.min.apply(null,vals)),hi=Math.max(10,Math.max.apply(null,vals));
-  var st=hi-lo>45?10:5;lo=Math.floor(lo/st)*st;hi=Math.ceil((hi+1)/st)*st;
-  P.set({ymin:lo,ymax:hi,ystep:st/ (st==10?2:1),ylab:st});P.clear();
+  var n,hi=35;P.clear();
   if(sline)P.line(k,m,{dash:true,color:"#6a3fc8",w:2.5,op:.8});
   if(show){P.tri(1,k+m,1,k,"#17824a","1 steg",(k>=0?"+":"")+SB.fmt(k));}
-  for(n=1;n<=8;n++)P.dot(n,k*n+m);
+  for(n=1;n<=6;n++)P.dot(n,k*n+m);
   if(sa0){P.dot(0,m,{color:"#c2410c",r:7});P.text(0,m,"a₀ = "+SB.fmt(m),{dx:10,dy:m>=hi-3?16:-8,color:"#c2410c"});}
   document.getElementById("eq").innerHTML='a = <span class="k">'+SB.fmt(k)+'</span> · n '+(m<0?'− <span class="m">'+SB.fmt(-m):'+ <span class="m">'+SB.fmt(m))+'</span>';
   var s=[];for(n=1;n<=5;n++)s.push(SB.fmt(k*n+m));
@@ -52,10 +49,10 @@ function draw(){
   var h='<table class="t"><tr><th>n</th>',r='<tr><th>a</th>';for(n=0;n<=6;n++){h+='<td>'+n+'</td>';r+='<td'+(n===0?' style="color:#c2410c;font-weight:800"':'')+'>'+SB.fmt(k*n+m)+'</td>';}
   document.getElementById("tab").innerHTML=h+'</tr>'+r+'</tr></table>';
   document.getElementById("expl").innerHTML=k===0?'<b class="t">Ökningen är 0</b>Alla tal är lika stora – linjen är vågrät.':
-   '<b class="t">'+(k>0?'Ökningen är '+SB.fmt(k):'Ökningen är '+SB.fmt(k)+' – talen minskar')+'</b>För varje steg åt höger går linjen '+SB.fmt(Math.abs(k))+(k>0?' upp':' ner')+'. Linjen skär y-axeln i a₀ = '+SB.fmt(m)+'. Tal nummer 10 är '+SB.fmt(k)+' · 10 '+(m<0?'− '+SB.fmt(-m):'+ '+SB.fmt(m))+' = '+SB.fmt(10*k+m)+'.';
+   '<b class="t">'+(k>0?'Ökningen är '+SB.fmt(k):'Ökningen är '+SB.fmt(k)+' – talen minskar')+'</b>'+(k<0?'Talföljden <b>minskar</b> – ökningen är negativ och linjen lutar nedåt. ':'')+'För varje steg åt höger går linjen '+SB.fmt(Math.abs(k))+(k>0?' upp':' ner')+'. Linjen skär y-axeln i a₀ = '+SB.fmt(m)+'. Tal nummer 10 är '+SB.fmt(k)+' · 10 '+(m<0?'− '+SB.fmt(-m):'+ '+SB.fmt(m))+' = '+SB.fmt(10*k+m)+'.';
   if(target){var fb=document.getElementById("fb");if(k===target.k&&m===target.m){fb.className="fb ok";fb.textContent="Rätt! a = "+SB.term(k,m,"n")+". Ökningen är "+SB.fmt(k)+" och a₀ = "+SB.fmt(m)+".";document.getElementById("chal").textContent="Ny utmaning";}else{fb.className="fb info";fb.textContent="Ställ in ökningen och a₀ så att talföljden blir den som står ovanför tabellen.";}}
 }
-function newT(){var kk,mm;do{kk=Math.floor(Math.random()*11)-4;mm=Math.floor(Math.random()*15)-4;}while(kk===0||(kk===k&&mm===m));var s=[];for(var n=1;n<=4;n++)s.push(SB.fmt(kk*n+mm));target={k:kk,m:mm,s:s.join(", ")+", …"};}
+function newT(){var kk,mm;do{kk=Math.random()<0.45?-(1+Math.floor(Math.random()*4)):1+Math.floor(Math.random()*4);mm=Math.floor(Math.random()*16)-5;if(kk<0&&mm<4)mm+=8;}while(kk===k&&mm===m);var s=[];for(var n=1;n<=4;n++)s.push(SB.fmt(kk*n+mm));target={k:kk,m:mm,s:s.join(", ")+", …"};}
 document.getElementById("chal").onclick=function(){newT();document.getElementById("free").hidden=false;document.getElementById("modeLbl").textContent="Utmaning";this.textContent="Ny utmaning";draw();};
 document.getElementById("free").onclick=function(){target=null;this.hidden=true;document.getElementById("fb").className="fb";document.getElementById("modeLbl").textContent="Fri undersökning";document.getElementById("chal").textContent="Utmaning: hitta formeln";draw();};
 draw();

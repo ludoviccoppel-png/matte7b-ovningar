@@ -20,12 +20,12 @@
 <div class="eq" id="eq"></div>
 <div class="tog"><button class="chip" id="tDisc" aria-pressed="false">Diskret (bara hela x ≥ 0)</button><button class="chip" id="tTri" aria-pressed="true">Visa lutningen</button></div>
 <div id="facts"></div>
-<table class="t"><tr><th>Talföljd</th><td>a</td><td>n</td><td>ökning</td><td>a₀</td></tr><tr><th>Linje</th><td>y</td><td>x</td><td style="color:#17824a;font-weight:800">k</td><td style="color:#c2410c;font-weight:800">m</td></tr></table>
+<div class="info" style="--c:#6a3fc8;margin-top:4px"><b class="t">Samma som talföljden</b>Formeln för en talföljd är <b>a = ökning · n + a₀</b>. Räta linjens ekvation är samma formel med andra bokstäver:<table class="t" style="margin-top:6px"><tr><th>Talföljd</th><td>a</td><td>n</td><td style="color:#17824a;font-weight:800">ökning</td><td style="color:#c2410c;font-weight:800">a₀</td></tr><tr><th>Linje</th><td>y</td><td>x</td><td style="color:#17824a;font-weight:800">k</td><td style="color:#c2410c;font-weight:800">m</td></tr></table><div id="asseq" style="margin-top:6px"></div></div>
 </div></div>
 <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="chal">Utmaning: träffa linjen</button><button class="btn sec" id="free" hidden>Tillbaka till fri undersökning</button></div>
 <div class="fb" id="fb"></div>
 </div></div>
-<div class="theory"><details open><summary>Kom ihåg</summary><p><b>k</b> = lutningen = hur mycket y ökar när x ökar med 1 (samma som ökningen i en talföljd). Är k negativt lutar linjen nedåt, är k = 0 är linjen vågrät.</p><p><b>m</b> = där linjen skär y-axeln, alltså y-värdet när x = 0 (samma som a<sub>0</sub>).</p><p>Är m = 0 går linjen genom origo och sambandet är <b>proportionellt</b>: y = kx.</p><p><b>Diskret</b> samband (bara hela tal, t.ex. antal) ritas med punkter och streckad linje. <b>Kontinuerligt</b> samband (t.ex. tid, vikt, längd) ritas med heldragen linje.</p></details></div>
+<div class="theory"><details open><summary>Kom ihåg</summary><p><b>k</b> = lutningen = hur mycket y ökar när x ökar med 1. Det är samma sak som <b>ökningen</b> i en talföljd. En talföljd som minskar, t.ex. 12, 10, 8, …, har negativ ökning (k = −2). Är k negativt lutar linjen nedåt, är k = 0 är linjen vågrät.</p><p><b>m</b> = där linjen skär y-axeln, alltså y-värdet när x = 0. Det är samma sak som <b>a<sub>0</sub></b> – talet nummer 0 i talföljden, startvärdet.</p><p>Är m = 0 går linjen genom origo och sambandet är <b>proportionellt</b>: y = kx.</p><p><b>Diskret</b> samband (bara hela tal, t.ex. antal) ritas med punkter och streckad linje. <b>Kontinuerligt</b> samband (t.ex. tid, vikt, längd) ritas med heldragen linje.</p></details></div>
 </div>
 <script>
 (function(){
@@ -49,9 +49,11 @@ function draw(){
   f.push('<div class="info" style="--c:#c2410c;margin-top:6px"><b class="t">m = '+SB.fmt(m)+'</b>Linjen skär y-axeln i punkten (0, '+SB.fmt(m)+').</div>');
   f.push('<div class="info" style="--c:#1f4fd1;margin-top:6px"><b class="t">'+(m===0?'Proportionellt':'Inte proportionellt')+'</b>'+(m===0?'Linjen går genom origo. Dubbelt så stort x ger dubbelt så stort y.':'Linjen går inte genom origo (m ≠ 0). Sambandet är linjärt men inte proportionellt.')+'</div>');
   document.getElementById("facts").innerHTML=f.join("");
+  var sq=[];for(var n=0;n<=4;n++)sq.push(SB.fmt(k*n+m));
+  document.getElementById("asseq").innerHTML='Som talföljd: a = '+SB.term(k,m,"n")+'<br>a₀ = m = <b style="color:#c2410c">'+SB.fmt(m)+'</b>, ökning = k = <b style="color:#17824a">'+SB.fmt(k)+'</b><br>n = 0, 1, 2, 3, 4 ger &nbsp;<b>'+sq.join(" ; &nbsp;")+'</b>'+(k<0?' – talföljden minskar':'')+'.';
   if(target){var fb=document.getElementById("fb");if(k===target.k&&m===target.m){fb.className="fb ok";fb.textContent="Träff! Linjen är y = "+SB.term(k,m)+".";}else{fb.className="fb info";fb.textContent="Ställ in k och m så att din linje hamnar på den grå linjen. Börja med att läsa av var den grå linjen skär y-axeln.";}}
 }
-function newT(){var ks=[-3,-2,-1.5,-1,-0.5,0.5,1,1.5,2,3],kk,mm;do{kk=ks[Math.floor(Math.random()*ks.length)];mm=Math.floor(Math.random()*13)-6;}while(kk===k&&mm===m);target={k:kk,m:mm};}
+function newT(){var ks=[-3,-2.5,-2,-1.5,-1,-0.5,0.5,1,1.5,2,3],kk,mm;do{kk=ks[Math.floor(Math.random()*ks.length)];mm=Math.floor(Math.random()*13)-6;}while(kk===k&&mm===m);target={k:kk,m:mm};}
 document.getElementById("chal").onclick=function(){newT();document.getElementById("free").hidden=false;document.getElementById("modeLbl").textContent="Utmaning";this.textContent="Ny linje";draw();};
 document.getElementById("free").onclick=function(){target=null;this.hidden=true;document.getElementById("fb").className="fb";document.getElementById("modeLbl").textContent="Fri undersökning";document.getElementById("chal").textContent="Utmaning: träffa linjen";draw();};
 draw();

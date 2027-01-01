@@ -21,7 +21,7 @@
 <div id="steps"></div>
 </div></div>
 </div></div>
-<div class="theory"><details open><summary>Kom ihåg</summary><p>Ta två punkter på linjen. <b>k</b> = <span class="fr"><span>skillnad i y</span><span>skillnad i x</span></span>. Räkna alltid i samma ordning: (y<sub>B</sub> − y<sub>A</sub>) / (x<sub>B</sub> − x<sub>A</sub>).</p><p><b>m</b> läser du av där linjen skär y-axeln. Du kan också räkna: m = y<sub>A</sub> − k · x<sub>A</sub>.</p></details></div>
+<div class="theory"><details open><summary>Kom ihåg</summary><p>Ta två punkter på linjen. <b>k</b> = <span class="fr"><span>skillnad i y</span><span>skillnad i x</span></span>. Räkna alltid i samma ordning: (y<sub>B</sub> − y<sub>A</sub>) / (x<sub>B</sub> − x<sub>A</sub>).</p><p><b>m</b> läser du av där linjen skär y-axeln. Du kan också räkna: <b>m = y<sub>A</sub> − k · x<sub>A</sub></b>. Tanken: punkten A ligger x<sub>A</sub> steg till höger om y-axeln. På varje steg åt höger ökar y med k, så på vägen från y-axeln till A har y ökat med k · x<sub>A</sub>. Går vi tillbaka till y-axeln tar vi bort den ökningen: y<sub>A</sub> − k · x<sub>A</sub>.</p><p>Exempel: A = (2, 7) och k = 3. m = 7 − 3 · 2 = 1. Om k är negativt blir det plus: A = (2, 4) och k = −2 ger m = 4 − (−2) · 2 = 8.</p></details></div>
 </div>
 <script>
 (function(){
@@ -32,11 +32,12 @@ function draw(){
   P.clear();var dx=B.x-A.x,dy=B.y-A.y;
   if(dx!==0){var k=dy/dx,m=A.y-k*A.x;P.line(k,m);
     var lx=A.x<B.x?A:B,rx=A.x<B.x?B:A;P.tri(lx.x,lx.y,rx.x-lx.x,rx.y-lx.y,"#17824a","skillnad i x = "+SB.fmt(Math.abs(dx)),"skillnad i y = "+SB.fmt(rx.y-lx.y));
+    if(A.x!==0&&m>=-4&&m<=20){P.seg(0,m,A.x,m,{color:"#c2410c",w:2,dash:true});P.seg(A.x,m,A.x,A.y,{color:"#c2410c",w:2,dash:true});P.text(A.x,(m+A.y)/2,"k · "+SB.fmt(A.x)+" = "+SB.fmt(Math.round(k*A.x*100)/100),{dx:A.x>0?-8:8,a:A.x>0?"end":"start",color:"#c2410c",size:13});}
     if(m>=-4&&m<=20){P.dot(0,m,{color:"#c2410c",r:7});P.text(0,m,"m = "+SB.fmt(Math.round(m*100)/100),{dx:-10,a:"end",dy:5,color:"#c2410c"});}
     var mm=A.y*dx-dy*A.x; // m = mm/dx
     document.getElementById("eq").innerHTML=(Number.isInteger(k)&&Number.isInteger(m))?'y = '+SB.term(k,m):'y = '+SB.term(Math.round(k*100)/100,Math.round(m*100)/100)+'<div class="note">(avrundat)</div>';
     document.getElementById("steps").innerHTML='<div class="info" style="--c:#17824a"><b class="t">Lutningen k</b>skillnad i y: '+SB.fmt(B.y)+' − '+SB.fmt(A.y)+' = '+SB.fmt(dy)+'<br>skillnad i x: '+SB.fmt(B.x)+' − '+SB.fmt(A.x)+' = '+SB.fmt(dx)+'<br><span style="font-size:20px;font-weight:800">k = '+frac(dy,dx)+'</span></div>'+
-     '<div class="info" style="--c:#c2410c;margin-top:6px"><b class="t">Där linjen skär y-axeln, m</b>m = '+SB.fmt(A.y)+' − k · '+SB.fmt(A.x)+' = <b>'+frac(mm,dx)+'</b></div>'+
+     '<div class="info" style="--c:#c2410c;margin-top:6px"><b class="t">Där linjen skär y-axeln, m</b>Från A går vi '+SB.fmt(Math.abs(A.x))+' steg '+(A.x>=0?'bakåt':'framåt')+' till y-axeln (x = 0). Varje steg '+(A.x>=0?'bakåt':'framåt')+' ändrar y med '+(A.x>=0?'−k':'+k')+', alltså ändras y med k · '+SB.fmt(A.x)+' totalt (den streckade trappan):<br><b>m = y<sub>A</sub> − k · x<sub>A</sub></b> = '+SB.fmt(A.y)+' − '+frac(dy,dx).replace(/ [=≈].*$/,'')+' · '+SB.fmt(A.x)+' = <b>'+frac(mm,dx)+'</b></div>'+
      '<div class="info" style="--c:#1f4fd1;margin-top:6px"><b class="t">'+(Math.abs(m)<1e-9?'Proportionellt – genom origo':'Inte proportionellt')+'</b>'+(Math.abs(m)<1e-9?'m = 0, så y = kx.':'Linjen går inte genom origo.')+'</div>';
   }else{P.seg(A.x,-4,A.x,20,{color:"#6a3fc8",w:3.5});document.getElementById("eq").innerHTML='x = '+SB.fmt(A.x);document.getElementById("steps").innerHTML='<div class="info"><b class="t">Lodrät linje</b>Skillnaden i x är 0. Man kan inte dela med 0, så lodräta linjer har ingen lutning k och kan inte skrivas som y = kx + m.</div>';}
   [["A",A],["B",B]].forEach(function(p){var c=P.dot(p[1].x,p[1].y,{color:"#18223d",r:10});if(c){c.setAttribute("data-p",p[0]);c.style.cursor="grab";}P.text(p[1].x,p[1].y,p[0]+" ("+SB.fmt(p[1].x)+", "+SB.fmt(p[1].y)+")",{dx:12,dy:-10});});

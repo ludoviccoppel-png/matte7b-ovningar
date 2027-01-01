@@ -13,8 +13,8 @@
 <body>
 <div class="wrap">
 <h1>Lutning och <mark>steg</mark></h1>
-<p class="sub">Dubbelt så många steg åt höger ger dubbelt så stor ökning. Välj antal steg och var trappan ska börja.</p>
-<div class="card"><div class="task"><span class="lbl">Undersök</span><span class="lbl">y = kx + m</span></div><div class="body">
+<p class="sub">Dubbelt så många steg åt höger ger dubbelt så stor ökning (eller minskning). Välj antal steg och var trappan ska börja.</p>
+<div class="card"><div class="task"><span class="lbl">Undersök</span><span class="lbl">a = ökning · n + a₀</span></div><div class="body">
 <div class="cols"><div><svg id="pl"></svg></div>
 <div class="ctl" id="ctl">
 <div class="eq" id="eq"></div>
@@ -25,32 +25,31 @@
 </div></div>
 <div class="info" style="margin-top:10px" id="expl"></div>
 </div></div>
-<div class="theory"><details open><summary>Kom ihåg</summary><p>Lutningen k säger hur mycket y ökar när x ökar med 1. Går man <b>s steg</b> åt höger ökar y med <b>k · s</b> – var man än börjar på linjen.</p><p>Därför kan man ta vilka två punkter som helst på linjen och räkna <span class="fr"><span>skillnad i y</span><span>skillnad i x</span></span> = k.</p></details></div>
+<div class="theory"><details open><summary>Kom ihåg</summary><p>I talföljden a = ökning · n + a<sub>0</sub> ändras a lika mycket för varje steg. Går man <b>s steg</b> åt höger ändras a med <b>ökning · s</b> – var man än börjar.</p><p>Är ökningen negativ (till exempel −3) <b>minskar</b> talen: 3 steg ger 3 · (−3) = −9.</p><p>Därför kan man ta vilka två punkter som helst och räkna <span class="fr"><span>skillnad i a</span><span>skillnad i n</span></span> = ökningen. I räta linjens ekvation y = kx + m kallas ökningen <b>k</b>.</p></details></div>
 </div>
 <script>
 (function(){
-var ctl=document.getElementById("ctl"),P=new SB.Plot(document.getElementById("pl"),{xmin:0,xmax:12,ymin:0,ymax:40,xstep:1,ystep:2,ylab:4});
+var ctl=document.getElementById("ctl"),P=new SB.Plot(document.getElementById("pl"),{xmin:0,xmax:10,ymin:-35,ymax:40,xstep:1,ystep:5,ylab:5,xname:"n",yname:"a"});
 var k=3,m=2,s=2,x0=1,rows=[];
 var first=ctl.firstChild;
 function ins(o){ctl.insertBefore(o.el,first);return o;}
-var sk=ins(SB.slider(ctl,{name:"k",cls:"k",min:-3,max:5,step:0.5,value:k,on:function(v){k=v;rows=[];draw();}}));
-var sm=ins(SB.slider(ctl,{name:"m",cls:"m",min:0,max:20,value:m,on:function(v){m=v;draw();}}));
+var sk=ins(SB.slider(ctl,{name:"ökning",cls:"k",min:-3,max:3,step:0.5,value:k,on:function(v){k=v;rows=[];draw();}}));
+var sm=ins(SB.slider(ctl,{name:"a₀",cls:"m",min:-5,max:10,value:m,on:function(v){m=v;draw();}}));
 var ss=ins(SB.slider(ctl,{name:"steg",min:1,max:10,value:s,on:function(v){s=v;draw();}}));
-var sx=ins(SB.slider(ctl,{name:"start x",min:0,max:11,value:x0,on:function(v){x0=v;draw();}}));
+var sx=ins(SB.slider(ctl,{name:"start n",min:0,max:9,value:x0,on:function(v){x0=v;draw();}}));
 function draw(){
-  var lo=Math.min(0,k*12+m-2),hi=Math.max(20,m+2,k*12+m+2),st=hi-lo>60?5:2;lo=Math.floor(lo/(2*st))*2*st;hi=Math.ceil(hi/(2*st))*2*st;
-  P.set({ymin:lo,ymax:hi,ystep:st,ylab:2*st});P.clear();
-  P.line(k,m,{color:"#6a3fc8"});
-  var xa=Math.min(x0,12-s),ya=k*xa+m;
+  P.clear();
+  P.line(k,m,{color:"#6a3fc8",dash:true,w:2.5});for(var q=0;q<=10;q++)P.dot(q,k*q+m,{r:4});
+  var xa=Math.min(x0,10-s),ya=k*xa+m;
   P.tri(xa,ya,s,k*s,"#17824a",s+(s===1?" steg":" steg"),(k*s>=0?"+":"")+SB.fmt(k*s));
   P.dot(xa,ya,{color:"#17824a"});P.dot(xa+s,ya+k*s,{color:"#17824a"});
   P.dot(0,m,{color:"#c2410c",r:6.5});
-  document.getElementById("eq").innerHTML='y = '+'<span class="k">'+SB.fmt(k)+'</span>x '+(m<0?'− ':'+ ')+'<span class="m">'+SB.fmt(Math.abs(m))+'</span>';
+  document.getElementById("eq").innerHTML='a = <span class="k">'+SB.fmt(k)+'</span> · n '+(m<0?'− ':'+ ')+'<span class="m">'+SB.fmt(Math.abs(m))+'</span>';
   document.getElementById("calc").innerHTML='<span class="fr"><span>'+SB.fmt(k*s)+'</span><span>'+s+'</span></span> = '+SB.fmt(k);
-  var h='<table class="t"><tr><th>steg åt höger</th><th>ökning i y</th><th>ökning per steg</th></tr>';
+  var h='<table class="t"><tr><th>steg åt höger</th><th>ändring av a</th><th>ändring per steg</th></tr>';
   rows.forEach(function(r){h+='<tr><td>'+r[0]+'</td><td>'+SB.fmt(r[1])+'</td><td>'+SB.fmt(r[1]/r[0])+'</td></tr>';});
   document.getElementById("tab").innerHTML=rows.length?h+'</table>':'<p class="note">Lägg till några rader med olika antal steg och jämför.</p>';
-  document.getElementById("expl").innerHTML='<b class="t">'+s+' steg åt höger → '+(k*s>=0?'+':'')+SB.fmt(k*s)+' i y-led</b>'+s+' · '+SB.fmt(k)+' = '+SB.fmt(k*s)+'. Flytta trappan med ”start x” – ökningen blir densamma var du än börjar på linjen. Ökningen per steg är alltid k = '+SB.fmt(k)+'.';
+  document.getElementById("expl").innerHTML='<b class="t">'+s+' steg åt höger → a ändras '+(k*s>=0?'+':'')+SB.fmt(k*s)+'</b>'+s+' · '+(k<0?'('+SB.fmt(k)+')':SB.fmt(k))+' = '+SB.fmt(k*s)+'. '+(k<0?'Ökningen är negativ – talföljden <b>minskar</b> och trappan går nedåt. ':'')+'Flytta trappan med ”start n” – ändringen blir densamma var du än börjar. Ändringen per steg är alltid ökningen '+SB.fmt(k)+'.';
 }
 document.getElementById("add").onclick=function(){if(!rows.some(function(r){return r[0]===s;}))rows.push([s,k*s]);rows.sort(function(a,b){return a[0]-b[0];});draw();};
 document.getElementById("clr").onclick=function(){rows=[];draw();};

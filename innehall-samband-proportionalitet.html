@@ -42,7 +42,7 @@ function crate(){while(C.firstChild)C.removeChild(C.firstChild);var E=SB.el;
   var t=E("text",{x:150,y:26,"text-anchor":"middle","font-size":17,"font-weight":800,"font-family":"Bricolage Grotesque,sans-serif",fill:"#18223d"},C);t.textContent=n+" äpplen"+(b>0?" + låda":" utan låda")+" = "+SB.fmt(w*n+b)+" kg";
 }
 function draw(){
-  var hi=Math.max(6,Math.ceil(w*40+b+1));P.set({ymax:hi,ystep:hi>10?1:0.5,ylab:hi>10?2:1});P.clear();
+  P.clear();
   P.line(w,0,{dash:true,color:"#1f4fd1",w:2.5});P.line(w,b,{dash:true,color:"#c2410c",w:2.5});
   for(var x=0;x<=40;x+=5){P.dot(x,w*x,{color:"#1f4fd1",r:3.5,sw:1});P.dot(x,w*x+b,{color:"#c2410c",r:3.5,sw:1});}
   P.dot(n,w*n,{color:"#1f4fd1",r:7});P.dot(n,w*n+b,{color:"#c2410c",r:7});

@@ -33,9 +33,10 @@ var box=document.getElementById("levels");
 LV.forEach(function(l,i){var b=document.createElement("button");b.className="lv";b.textContent=l[1];b.onclick=function(){lv=i;start();};box.appendChild(b);});
 function R(a){return a[Math.floor(Math.random()*a.length)];}
 function gen(){
-  var t=LV[lv][0],k=R(t==="m"?[-2,-1,1,2,3,0.5]:[-3,-2,-1.5,-1,-0.5,0.5,1,1.5,2,3,4]),m=R([-3,-2,-1,0,1,2,3,4,5,6]);
+  var t=LV[lv][0],k=R(t==="m"?[-2,-1,-0.5,1,2,3,0.5]:[-3,-2.5,-2,-1.5,-1,-0.5,0.5,1,1.5,2,3,4]),m=R([-3,-2,-1,0,1,2,3,4,5,6]);
   if(t==="pr"&&Math.random()<0.45)m=0;
   if(t==="m"&&Math.random()<0.2)m=0;
+  if(k<0&&m<3)m+=6;
   var ys=[];for(var x=0;x<=6;x++)ys.push(k*x+m);
   var lo=Math.floor(Math.min(0,Math.min.apply(null,ys))/2)*2-(Math.min.apply(null,ys)<0?2:0),hi=Math.ceil(Math.max(4,Math.max.apply(null,ys))/2)*2+2;
   var xa=Number.isInteger(k)?R([0,1,2]):R([0,2]),xb=xa+(Number.isInteger(k)?R([2,3,4]):4);
