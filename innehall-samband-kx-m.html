@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>y = kx + m</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="samband.css?v=1">
+<script src="samband.js?v=1"></script>
+</head>
+<body>
+<div class="wrap">
+<h1>Räta linjens ekvation: <mark>y = kx + m</mark></h1>
+<p class="sub">Dra i reglagen. k bestämmer lutningen och m var linjen skär y-axeln.</p>
+<div class="card"><div class="task"><span class="lbl">Undersök</span><span class="lbl" id="modeLbl">Fri undersökning</span></div><div class="body">
+<div class="cols"><div><svg id="pl"></svg></div>
+<div class="ctl" id="ctl">
+<div class="eq" id="eq"></div>
+<div class="tog"><button class="chip" id="tDisc" aria-pressed="false">Diskret (bara hela x ≥ 0)</button><button class="chip" id="tTri" aria-pressed="true">Visa lutningen</button></div>
+<div id="facts"></div>
+<table class="t"><tr><th>Talföljd</th><td>a</td><td>n</td><td>ökning</td><td>a₀</td></tr><tr><th>Linje</th><td>y</td><td>x</td><td style="color:#17824a;font-weight:800">k</td><td style="color:#c2410c;font-weight:800">m</td></tr></table>
+</div></div>
+<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="chal">Utmaning: träffa linjen</button><button class="btn sec" id="free" hidden>Tillbaka till fri undersökning</button></div>
+<div class="fb" id="fb"></div>
+</div></div>
+<div class="theory"><details open><summary>Kom ihåg</summary><p><b>k</b> = lutningen = hur mycket y ökar när x ökar med 1 (samma som ökningen i en talföljd). Är k negativt lutar linjen nedåt, är k = 0 är linjen vågrät.</p><p><b>m</b> = där linjen skär y-axeln, alltså y-värdet när x = 0 (samma som a<sub>0</sub>).</p><p>Är m = 0 går linjen genom origo och sambandet är <b>proportionellt</b>: y = kx.</p><p><b>Diskret</b> samband (bara hela tal, t.ex. antal) ritas med punkter och streckad linje. <b>Kontinuerligt</b> samband (t.ex. tid, vikt, längd) ritas med heldragen linje.</p></details></div>
+</div>
+<script>
+(function(){
+var ctl=document.getElementById("ctl"),P=new SB.Plot(document.getElementById("pl"),{xmin:-6,xmax:6,ymin:-10,ymax:10,xstep:1,ystep:1,xlab:1,ylab:2});
+var k=2,m=3,disc=false,tri=true,target=null;
+var first=ctl.firstChild;
+var sk=SB.slider(ctl,{name:"k",cls:"k",min:-4,max:4,step:0.5,value:k,on:function(v){k=v;draw();}});ctl.insertBefore(sk.el,first);
+var sm=SB.slider(ctl,{name:"m",cls:"m",min:-8,max:8,step:1,value:m,on:function(v){m=v;draw();}});ctl.insertBefore(sm.el,first);
+function tg(id,f){var b=document.getElementById(id);b.onclick=function(){var on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);f(on);draw();};}
+tg("tDisc",function(v){disc=v;});tg("tTri",function(v){tri=v;});
+function draw(){
+  P.clear();
+  if(target)P.line(target.k,target.m,{color:"#9aa3b8",w:7,op:.45});
+  if(disc){P.line(k,m,{dash:true,w:2.5,from:0});for(var x=0;x<=6;x++)P.dot(x,k*x+m);}
+  else P.line(k,m);
+  if(tri&&m+k<=10&&m+k>=-10){P.tri(0,m,1,k,"#17824a","1",(k>=0?"+":"")+SB.fmt(k));}
+  P.dot(0,m,{color:"#c2410c",r:7});P.text(0,m,"m = "+SB.fmt(m),{dx:k>0?-10:10,dy:-9,a:k>0?"end":"start",color:"#c2410c"});
+  document.getElementById("eq").innerHTML='y = <span class="k">'+SB.fmt(k)+'</span>x '+(m<0?'− ':'+ ')+'<span class="m">'+SB.fmt(Math.abs(m))+'</span>'+'<div class="note" style="font-size:15px">förenklat: y = '+SB.term(k,m)+'</div>';
+  var f=[];
+  f.push('<div class="info" style="--c:#17824a"><b class="t">k = '+SB.fmt(k)+'</b>'+(k>0?'Linjen stiger: '+SB.fmt(k)+' upp för varje steg åt höger.':k<0?'Linjen lutar nedåt: '+SB.fmt(-k)+' ner för varje steg åt höger.':'Linjen är vågrät – y ändras inte.')+'</div>');
+  f.push('<div class="info" style="--c:#c2410c;margin-top:6px"><b class="t">m = '+SB.fmt(m)+'</b>Linjen skär y-axeln i punkten (0, '+SB.fmt(m)+').</div>');
+  f.push('<div class="info" style="--c:#1f4fd1;margin-top:6px"><b class="t">'+(m===0?'Proportionellt':'Inte proportionellt')+'</b>'+(m===0?'Linjen går genom origo. Dubbelt så stort x ger dubbelt så stort y.':'Linjen går inte genom origo (m ≠ 0). Sambandet är linjärt men inte proportionellt.')+'</div>');
+  document.getElementById("facts").innerHTML=f.join("");
+  if(target){var fb=document.getElementById("fb");if(k===target.k&&m===target.m){fb.className="fb ok";fb.textContent="Träff! Linjen är y = "+SB.term(k,m)+".";}else{fb.className="fb info";fb.textContent="Ställ in k och m så att din linje hamnar på den grå linjen. Börja med att läsa av var den grå linjen skär y-axeln.";}}
+}
+function newT(){var ks=[-3,-2,-1.5,-1,-0.5,0.5,1,1.5,2,3],kk,mm;do{kk=ks[Math.floor(Math.random()*ks.length)];mm=Math.floor(Math.random()*13)-6;}while(kk===k&&mm===m);target={k:kk,m:mm};}
+document.getElementById("chal").onclick=function(){newT();document.getElementById("free").hidden=false;document.getElementById("modeLbl").textContent="Utmaning";this.textContent="Ny linje";draw();};
+document.getElementById("free").onclick=function(){target=null;this.hidden=true;document.getElementById("fb").className="fb";document.getElementById("modeLbl").textContent="Fri undersökning";document.getElementById("chal").textContent="Utmaning: träffa linjen";draw();};
+draw();
+})();
+</script>
+
+<script src="pub.js?v=4"></script>
+</body>
+</html>

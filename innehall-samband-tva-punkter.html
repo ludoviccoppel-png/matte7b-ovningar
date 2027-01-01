@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Två punkter – hitta k och m</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="samband.css?v=1">
+<script src="samband.js?v=1"></script>
+</head>
+<body>
+<div class="wrap">
+<h1>Två punkter ger <mark>linjen</mark></h1>
+<p class="sub">Dra punkterna A och B. Se hur skillnaden i y och skillnaden i x ger lutningen k – och var linjen skär y-axeln.</p>
+<div class="card"><div class="task"><span class="lbl">Undersök</span><span class="lbl">k = skillnad i y / skillnad i x</span></div><div class="body">
+<div class="cols"><div><svg id="pl"></svg><p class="note">Tips: dra i punkterna. De fastnar på hela koordinater.</p></div>
+<div class="ctl">
+<div class="eq" id="eq"></div>
+<div id="steps"></div>
+</div></div>
+</div></div>
+<div class="theory"><details open><summary>Kom ihåg</summary><p>Ta två punkter på linjen. <b>k</b> = <span class="fr"><span>skillnad i y</span><span>skillnad i x</span></span>. Räkna alltid i samma ordning: (y<sub>B</sub> − y<sub>A</sub>) / (x<sub>B</sub> − x<sub>A</sub>).</p><p><b>m</b> läser du av där linjen skär y-axeln. Du kan också räkna: m = y<sub>A</sub> − k · x<sub>A</sub>.</p></details></div>
+</div>
+<script>
+(function(){
+var P=new SB.Plot(document.getElementById("pl"),{xmin:-2,xmax:10,ymin:-4,ymax:20,xstep:1,ystep:1,xlab:1,ylab:2});
+var A={x:2,y:7},B={x:6,y:19},drag=null;
+function frac(a,b){if(b<0){a=-a;b=-b;}var g=SB.gcd(a,b);a/=g;b/=g;return b===1?SB.fmt(a):'<span class="fr"><span>'+SB.fmt(a)+'</span><span>'+b+'</span></span>'+(Math.abs(a/b*100-Math.round(a/b*100))<1e-9?' = '+SB.fmt(a/b):' ≈ '+SB.fmt(Math.round(a/b*100)/100));}
+function draw(){
+  P.clear();var dx=B.x-A.x,dy=B.y-A.y;
+  if(dx!==0){var k=dy/dx,m=A.y-k*A.x;P.line(k,m);
+    var lx=A.x<B.x?A:B,rx=A.x<B.x?B:A;P.tri(lx.x,lx.y,rx.x-lx.x,rx.y-lx.y,"#17824a","skillnad i x = "+SB.fmt(Math.abs(dx)),"skillnad i y = "+SB.fmt(rx.y-lx.y));
+    if(m>=-4&&m<=20){P.dot(0,m,{color:"#c2410c",r:7});P.text(0,m,"m = "+SB.fmt(Math.round(m*100)/100),{dx:-10,a:"end",dy:5,color:"#c2410c"});}
+    var mm=A.y*dx-dy*A.x; // m = mm/dx
+    document.getElementById("eq").innerHTML=(Number.isInteger(k)&&Number.isInteger(m))?'y = '+SB.term(k,m):'y = '+SB.term(Math.round(k*100)/100,Math.round(m*100)/100)+'<div class="note">(avrundat)</div>';
+    document.getElementById("steps").innerHTML='<div class="info" style="--c:#17824a"><b class="t">Lutningen k</b>skillnad i y: '+SB.fmt(B.y)+' − '+SB.fmt(A.y)+' = '+SB.fmt(dy)+'<br>skillnad i x: '+SB.fmt(B.x)+' − '+SB.fmt(A.x)+' = '+SB.fmt(dx)+'<br><span style="font-size:20px;font-weight:800">k = '+frac(dy,dx)+'</span></div>'+
+     '<div class="info" style="--c:#c2410c;margin-top:6px"><b class="t">Där linjen skär y-axeln, m</b>m = '+SB.fmt(A.y)+' − k · '+SB.fmt(A.x)+' = <b>'+frac(mm,dx)+'</b></div>'+
+     '<div class="info" style="--c:#1f4fd1;margin-top:6px"><b class="t">'+(Math.abs(m)<1e-9?'Proportionellt – genom origo':'Inte proportionellt')+'</b>'+(Math.abs(m)<1e-9?'m = 0, så y = kx.':'Linjen går inte genom origo.')+'</div>';
+  }else{P.seg(A.x,-4,A.x,20,{color:"#6a3fc8",w:3.5});document.getElementById("eq").innerHTML='x = '+SB.fmt(A.x);document.getElementById("steps").innerHTML='<div class="info"><b class="t">Lodrät linje</b>Skillnaden i x är 0. Man kan inte dela med 0, så lodräta linjer har ingen lutning k och kan inte skrivas som y = kx + m.</div>';}
+  [["A",A],["B",B]].forEach(function(p){var c=P.dot(p[1].x,p[1].y,{color:"#18223d",r:10});if(c){c.setAttribute("data-p",p[0]);c.style.cursor="grab";}P.text(p[1].x,p[1].y,p[0]+" ("+SB.fmt(p[1].x)+", "+SB.fmt(p[1].y)+")",{dx:12,dy:-10});});
+}
+var svg=document.getElementById("pl");
+svg.addEventListener("pointerdown",function(e){var d=P.data(e),da=Math.hypot(d.x-A.x,(d.y-A.y)/2),db=Math.hypot(d.x-B.x,(d.y-B.y)/2);drag=da<db?A:B;if(Math.min(da,db)>1.2)drag=null;if(drag){svg.setPointerCapture(e.pointerId);move(e);}});
+function move(e){if(!drag)return;var d=P.data(e),x=Math.max(-2,Math.min(10,Math.round(d.x))),y=Math.max(-4,Math.min(20,Math.round(d.y)));var o=drag===A?B:A;if(x===o.x&&y===o.y)return;if(x!==drag.x||y!==drag.y){drag.x=x;drag.y=y;draw();}}
+svg.addEventListener("pointermove",move);
+svg.addEventListener("pointerup",function(){drag=null;});
+draw();
+})();
+</script>
+
+<script src="pub.js?v=4"></script>
+</body>
+</html>

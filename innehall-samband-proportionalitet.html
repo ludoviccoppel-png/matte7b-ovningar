@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Äpplen i lådan – proportionalitet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="samband.css?v=1">
+<script src="samband.js?v=1"></script>
+</head>
+<body>
+<div class="wrap">
+<h1>Äpplen i lådan – <mark>proportionellt?</mark></h1>
+<p class="sub">Lägg äpplen i lådan. Jämför vikten med och utan låda. När är sambandet proportionellt?</p>
+<div class="card"><div class="task"><span class="lbl">Undersök</span><span class="lbl">vikt = k · antal + m</span></div><div class="body">
+<div class="cols"><div><svg id="pl"></svg></div>
+<div class="ctl" id="ctl">
+<svg id="crate" viewBox="0 0 300 150" style="width:100%;height:auto;display:block"></svg>
+<div class="eq" id="eq" style="font-size:22px"></div>
+<div id="dbl"></div>
+</div></div>
+<div class="info" style="margin-top:10px" id="expl"></div>
+<div id="tab" style="overflow-x:auto;margin-top:8px"></div>
+</div></div>
+<div class="theory"><details open><summary>Kom ihåg</summary><p><b>Proportionellt samband:</b> y = kx. Dubbelt så många äpplen väger dubbelt så mycket. Kvoten <span class="fr"><span>y</span><span>x</span></span> är alltid lika stor (= k), och linjen går genom origo.</p><p><b>Linjärt men inte proportionellt:</b> y = kx + m med m ≠ 0. Varje äpple ökar vikten lika mycket, men lådan (m) är med från början. Linjen skär y-axeln i m.</p><p>Antal äpplen är alltid ett helt tal – sambandet är <b>diskret</b>, därför är linjerna streckade.</p></details></div>
+</div>
+<script>
+(function(){
+var ctl=document.getElementById("ctl"),P=new SB.Plot(document.getElementById("pl"),{xmin:0,xmax:40,ymin:0,ymax:14,xstep:5,ystep:1,ylab:2,xname:"antal äpplen",yname:"kg"});
+var n=10,w=0.15,b=0.8,first=ctl.firstChild;
+function ins(o){ctl.insertBefore(o.el,first);return o;}
+ins(SB.slider(ctl,{name:"äpplen",min:0,max:40,value:n,on:function(v){n=v;draw();}}));
+ins(SB.slider(ctl,{name:"k (kg/st)",cls:"k",min:0.1,max:0.3,step:0.05,value:w,on:function(v){w=Math.round(v*100)/100;draw();}}));
+ins(SB.slider(ctl,{name:"låda m (kg)",cls:"m",min:0,max:2,step:0.1,value:b,on:function(v){b=Math.round(v*10)/10;draw();}}));
+var C=document.getElementById("crate");
+function crate(){while(C.firstChild)C.removeChild(C.firstChild);var E=SB.el;
+  E("rect",{x:20,y:40,width:260,height:100,rx:6,fill:b>0?"#d9a066":"none",stroke:b>0?"#8a5a2b":"#9aa3b8","stroke-width":3,"stroke-dasharray":b>0?"":"6 5"},C);
+  if(b>0)for(var i=1;i<3;i++)E("line",{x1:20,x2:280,y1:40+i*33,y2:40+i*33,stroke:"#8a5a2b","stroke-width":1.5},C);
+  for(var j=0;j<n;j++){var c=j%10,r=Math.floor(j/10);E("circle",{cx:38+c*25,cy:124-r*24,r:11,fill:"#d23b2b",stroke:"#8f1d14","stroke-width":1.5},C);E("line",{x1:38+c*25,y1:113-r*24,x2:41+c*25,y2:108-r*24,stroke:"#5b3a1a","stroke-width":2},C);}
+  var t=E("text",{x:150,y:26,"text-anchor":"middle","font-size":17,"font-weight":800,"font-family":"Bricolage Grotesque,sans-serif",fill:"#18223d"},C);t.textContent=n+" äpplen"+(b>0?" + låda":" utan låda")+" = "+SB.fmt(w*n+b)+" kg";
+}
+function draw(){
+  var hi=Math.max(6,Math.ceil(w*40+b+1));P.set({ymax:hi,ystep:hi>10?1:0.5,ylab:hi>10?2:1});P.clear();
+  P.line(w,0,{dash:true,color:"#1f4fd1",w:2.5});P.line(w,b,{dash:true,color:"#c2410c",w:2.5});
+  for(var x=0;x<=40;x+=5){P.dot(x,w*x,{color:"#1f4fd1",r:3.5,sw:1});P.dot(x,w*x+b,{color:"#c2410c",r:3.5,sw:1});}
+  P.dot(n,w*n,{color:"#1f4fd1",r:7});P.dot(n,w*n+b,{color:"#c2410c",r:7});
+  P.text(36,w*36,"utan låda",{color:"#1f4fd1",dy:20,a:"end"});P.text(4,w*4+b,"med låda",{color:"#c2410c",dy:-12});
+  if(b>0)P.text(0,b,"m = "+SB.fmt(b),{dx:8,dy:16,color:"#c2410c"});
+  crate();
+  document.getElementById("eq").innerHTML='<div style="color:#1f4fd1">utan låda: y = '+SB.fmt(w)+'x</div><div style="color:#c2410c">med låda: y = '+SB.term(w,b)+'</div>';
+  var n2=n*2,y1=w*n+b,y2=w*n2+b,prop=b===0;
+  document.getElementById("dbl").innerHTML=n>0&&n2<=80?'<div class="info" style="--c:'+(prop?'#17824a':'#c2352b')+'"><b class="t">Dubbelt så många äpplen?</b>'+n+' äpplen med låda: '+SB.fmt(y1)+' kg<br>'+n2+' äpplen med låda: '+SB.fmt(y2)+' kg<br>2 · '+SB.fmt(y1)+' = '+SB.fmt(2*y1)+' kg '+(prop?'= ✓ dubbelt så tungt':'≠ '+SB.fmt(y2)+' kg ✗')+'</div>':'<p class="note">Välj minst ett äpple.</p>';
+  document.getElementById("expl").innerHTML=prop?'<b class="t">Proportionellt!</b>Lådan väger 0 kg (m = 0). Då går linjen genom origo och vikten är proportionell mot antalet: dubbelt så många äpplen väger dubbelt så mycket.':'<b class="t">Linjärt men inte proportionellt</b>Varje äpple ökar vikten med '+SB.fmt(w)+' kg (lutningen k), men lådan väger '+SB.fmt(b)+' kg redan från början (m). Sätt lådans vikt till 0 och se vad som händer.';
+  var h='<table class="t"><tr><th>antal x</th>',r1='<tr><th style="color:#1f4fd1">utan låda (kg)</th>',r2='<tr><th style="color:#c2410c">med låda (kg)</th>',r3='<tr><th>med låda: y / x</th>';
+  [5,10,20,40].forEach(function(x){h+='<td>'+x+'</td>';r1+='<td>'+SB.fmt(w*x)+'</td>';r2+='<td>'+SB.fmt(w*x+b)+'</td>';r3+='<td>'+SB.fmt((w*x+b)/x)+'</td>';});
+  document.getElementById("tab").innerHTML=h+'</tr>'+r1+'</tr>'+r2+'</tr>'+r3+'</tr></table><p class="note">I ett proportionellt samband är kvoten y / x lika i alla kolumner.</p>';
+}
+draw();
+})();
+</script>
+
+<script src="pub.js?v=4"></script>
+</body>
+</html>

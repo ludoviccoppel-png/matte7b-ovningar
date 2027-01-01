@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Träna: linjära samband</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="samband.css?v=1">
+<script src="samband.js?v=1"></script>
+</head>
+<body>
+<div class="wrap">
+<h1>Träna: <mark>linjära samband</mark></h1>
+<p class="sub">Läs av m, räkna ut k, skriv ekvationen, välj rätt formel – och avgör om sambandet är proportionellt.</p>
+<div class="levels" id="levels"></div>
+<div class="hud"><span class="pill">Fråga <b id="qn">1</b> / 10</span><span class="pill">Rätt <b id="sc">0</b></span><div class="bar"><i id="bar"></i></div></div>
+<div class="card"><div class="task"><span class="lbl" id="lvlName"></span><span class="lbl" id="stars"></span></div><div class="body">
+<div class="cols"><div><svg id="pl"></svg></div><div>
+<p class="q" id="q"></p><div id="inp"></div>
+<div style="margin-top:10px;display:flex;gap:8px"><button class="btn" id="ok">Svara</button><button class="btn sec" id="next" hidden>Nästa</button></div>
+<div class="fb" id="fb"></div>
+</div></div></div></div>
+<div class="theory"><details><summary>Kom ihåg</summary><p><b>y = kx + m</b>. m läses av där linjen skär y-axeln. k = <span class="fr"><span>skillnad i y</span><span>skillnad i x</span></span>.</p><p>m = 0 → linjen går genom origo → <b>proportionellt</b>. m ≠ 0 → linjärt men inte proportionellt.</p></details></div>
+</div>
+<script>
+(function(){
+var LV=[["m","Läs av m","★"],["k","Beräkna k","★★"],["eq","Skriv ekvationen","★★"],["mc","Välj formel","★★"],["pr","Proportionellt?","★★"]];
+var P=new SB.Plot(document.getElementById("pl"),{xmin:0,xmax:6,ymin:0,ymax:10,xstep:1,ystep:1});
+var lv=0,qn=0,sc=0,cur=null,done=false;
+var box=document.getElementById("levels");
+LV.forEach(function(l,i){var b=document.createElement("button");b.className="lv";b.textContent=l[1];b.onclick=function(){lv=i;start();};box.appendChild(b);});
+function R(a){return a[Math.floor(Math.random()*a.length)];}
+function gen(){
+  var t=LV[lv][0],k=R(t==="m"?[-2,-1,1,2,3,0.5]:[-3,-2,-1.5,-1,-0.5,0.5,1,1.5,2,3,4]),m=R([-3,-2,-1,0,1,2,3,4,5,6]);
+  if(t==="pr"&&Math.random()<0.45)m=0;
+  if(t==="m"&&Math.random()<0.2)m=0;
+  var ys=[];for(var x=0;x<=6;x++)ys.push(k*x+m);
+  var lo=Math.floor(Math.min(0,Math.min.apply(null,ys))/2)*2-(Math.min.apply(null,ys)<0?2:0),hi=Math.ceil(Math.max(4,Math.max.apply(null,ys))/2)*2+2;
+  var xa=Number.isInteger(k)?R([0,1,2]):R([0,2]),xb=xa+(Number.isInteger(k)?R([2,3,4]):4);
+  return {t:t,k:k,m:m,lo:lo,hi:hi,xa:xa,xb:xb};
+}
+var SIT=[["En taxi kostar 40 kr i startavgift och 12 kr per km.",false],["Godis kostar 9 kr per hekto.",true],["Ett ljus är 20 cm och brinner ner 2 cm per timme.",false],["En cykel har 2 hjul. Antal hjul på x cyklar.",true],["Ett gym kostar 300 kr per månad plus 20 kr per besök.",false],["Bensin kostar 21 kr per liter.",true],["En hink väger 0,5 kg tom. Varje liter vatten väger 1 kg.",false],["Lisa tjänar 110 kr i timmen.",true],["Ett paket väger 0,2 kg och varje bok i det väger 0,4 kg.",false],["Ett äpple väger 0,15 kg. Vikten av x äpplen.",true]];
+function draw(showAns){
+  var c=cur;P.set({ymin:c.lo,ymax:c.hi,ystep:c.hi-c.lo>16?2:1,ylab:2});P.clear();
+  if(c.sit&&!showAns)return;
+  P.line(c.k,c.m);
+  if(c.t==="k"||c.t==="eq"){[c.xa,c.xb].forEach(function(x){P.dot(x,c.k*x+c.m,{color:"#18223d",r:7});P.text(x,c.k*x+c.m,"("+x+", "+SB.fmt(c.k*x+c.m)+")",{dx:10,dy:-10});});}
+  if(showAns){P.dot(0,c.m,{color:"#c2410c",r:7});P.tri(c.xa,c.k*c.xa+c.m,c.xb-c.xa,c.k*(c.xb-c.xa),"#17824a",SB.fmt(c.xb-c.xa),SB.fmt(c.k*(c.xb-c.xa)));}
+}
+function start(){qn=0;sc=0;[].forEach.call(box.children,function(b,i){b.setAttribute("aria-pressed",i===lv);});next();}
+function field(id,lab){return '<label>'+lab+' <input id="'+id+'" inputmode="decimal" autocomplete="off"></label>';}
+function next(){
+  if(qn>=10){document.getElementById("q").textContent="Klart! Du fick "+sc+" av 10 rätt.";document.getElementById("inp").innerHTML='<button class="btn" id="again">Kör igen</button>';document.getElementById("again").onclick=start;document.getElementById("ok").hidden=true;document.getElementById("next").hidden=true;return;}
+  qn++;cur=gen();done=false;var c=cur,q="",h="";
+  document.getElementById("lvlName").textContent=LV[lv][1];document.getElementById("stars").textContent=LV[lv][2];
+  if(c.t==="m"){q="Var skär linjen y-axeln? Skriv m.";h='<div class="ans">'+field("a1","m =")+'</div>';}
+  if(c.t==="k"){q="Beräkna lutningen k med hjälp av de två punkterna.";h='<div class="ans">'+field("a1","k =")+'</div>';}
+  if(c.t==="eq"){q="Skriv linjens ekvation.";h='<div class="ans">y = <input id="a1" inputmode="decimal" autocomplete="off" aria-label="k"> x + <input id="a2" inputmode="decimal" autocomplete="off" aria-label="m"></div><p class="note">Är m negativt skriver du till exempel −3 i rutan.</p>';}
+  if(c.t==="mc"){q="Vilken formel hör till linjen?";var opts=[[c.k,c.m],[c.k,-c.m||c.m+2],[-c.k,c.m],[c.m===0?c.k+1:c.m,c.k]];var seen={},o2=[];opts.forEach(function(o){var s=SB.term(o[0],o[1]);if(!seen[s]){seen[s]=1;o2.push(s);}});while(o2.length<4){var s=SB.term(c.k+o2.length,c.m);if(!seen[s]){seen[s]=1;o2.push(s);}}c.right=SB.term(c.k,c.m);o2.sort(function(){return Math.random()-.5;});h='<div class="choices">'+o2.map(function(s){return '<button class="ch" data-v="'+s+'">y = '+s+'</button>';}).join("")+'</div>';}
+  if(c.t==="pr"){var mode=R(["graf","formel","sit"]);c.mode=mode;
+    if(mode==="sit"){var s2=R(SIT);c.sit=s2[0];c.isP=s2[1];q=s2[0]+" Är sambandet proportionellt?";}
+    else if(mode==="formel"){c.sit="formel";c.isP=c.m===0;q="Är sambandet y = "+SB.term(c.k,c.m)+" proportionellt?";}
+    else{c.isP=c.m===0;q="Är sambandet i grafen proportionellt?";}
+    h='<div class="choices"><button class="ch" data-v="1">Proportionellt</button><button class="ch" data-v="0">Linjärt, men inte proportionellt</button></div>';}
+  document.getElementById("q").textContent=q;document.getElementById("inp").innerHTML=h;
+  document.getElementById("ok").hidden=(c.t==="mc"||c.t==="pr");document.getElementById("next").hidden=true;
+  var fb=document.getElementById("fb");fb.className="fb";
+  document.querySelectorAll(".ch").forEach(function(b){b.onclick=function(){check(b);};});
+  var i1=document.getElementById("a1");if(i1){i1.focus();document.querySelectorAll(".ans input").forEach(function(x){x.onkeydown=function(e){if(e.key==="Enter")check();};});}
+  document.getElementById("qn").textContent=qn;document.getElementById("sc").textContent=sc;document.getElementById("bar").style.width=(qn-1)*10+"%";
+  draw(false);
+}
+function close(a,b){return Math.abs(a-b)<1e-6;}
+function check(btn){
+  if(done)return;var c=cur,ok=false,ex="";
+  var d=c.xb-c.xa,dyv=c.k*d;
+  var kex='k = '+SB.fmt(dyv)+' / '+SB.fmt(d)+' = '+SB.fmt(c.k)+'.';
+  if(c.t==="m"){var v=SB.num(document.getElementById("a1").value);if(isNaN(v))return;ok=close(v,c.m);ex="Linjen skär y-axeln i (0, "+SB.fmt(c.m)+"), alltså m = "+SB.fmt(c.m)+".";}
+  if(c.t==="k"){v=SB.num(document.getElementById("a1").value);if(isNaN(v))return;ok=close(v,c.k);ex="Skillnad i y: "+SB.fmt(dyv)+", skillnad i x: "+d+". "+kex;}
+  if(c.t==="eq"){var a=SB.num(document.getElementById("a1").value),b=SB.num(document.getElementById("a2").value);if(isNaN(a)||isNaN(b))return;ok=close(a,c.k)&&close(b,c.m);ex="m = "+SB.fmt(c.m)+" (skär y-axeln). "+kex+" Ekvationen: y = "+SB.term(c.k,c.m)+".";}
+  if(c.t==="mc"){ok=btn.getAttribute("data-v")===c.right;ex="m = "+SB.fmt(c.m)+" och k = "+SB.fmt(c.k)+" ger y = "+c.right+".";document.querySelectorAll(".ch").forEach(function(x){x.disabled=true;if(x.getAttribute("data-v")===c.right)x.classList.add("ok");});if(!ok)btn.classList.add("bad");}
+  if(c.t==="pr"){ok=(btn.getAttribute("data-v")==="1")===c.isP;document.querySelectorAll(".ch").forEach(function(x){x.disabled=true;if((x.getAttribute("data-v")==="1")===c.isP)x.classList.add("ok");});if(!ok)btn.classList.add("bad");
+    ex=c.isP?"Proportionellt: dubbelt så mycket x ger dubbelt så mycket y. Linjen går genom origo (m = 0).":"Inte proportionellt: det finns ett startvärde m ≠ 0, så linjen går inte genom origo.";
+    if(c.mode==="sit")ex=(c.isP?"Proportionellt – inget startvärde, y = kx.":"Linjärt men inte proportionellt – det finns ett startvärde (en fast avgift, en tom hink, lådan …).");}
+  done=true;if(ok)sc++;
+  var fb=document.getElementById("fb");fb.className="fb "+(ok?"ok":"bad");fb.textContent=(ok?"Rätt! ":"Inte riktigt. ")+ex;
+  document.getElementById("ok").hidden=true;document.getElementById("next").hidden=false;document.getElementById("next").focus();
+  document.getElementById("sc").textContent=sc;document.getElementById("bar").style.width=qn*10+"%";
+  if(!(c.t==="pr"&&c.mode==="sit"))draw(true);
+}
+document.getElementById("ok").onclick=function(){check();};
+document.getElementById("next").onclick=next;
+start();
+})();
+</script>
+
+<script src="pub.js?v=4"></script>
+</body>
+</html>

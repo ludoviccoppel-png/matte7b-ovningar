@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Talföljd och graf</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="samband.css?v=1">
+<script src="samband.js?v=1"></script>
+</head>
+<body>
+<div class="wrap">
+<h1>Talföljd och <mark>graf</mark></h1>
+<p class="sub">Ändra ökningen och a<sub>0</sub>. Se hur talföljden, tabellen, formeln och grafen hänger ihop.</p>
+<div class="card"><div class="task"><span class="lbl">Undersök</span><span class="lbl" id="modeLbl">Fri undersökning</span></div><div class="body">
+<div class="cols"><div><svg id="pl"></svg></div>
+<div class="ctl" id="ctl">
+<div class="eq" id="eq"></div>
+<div class="seq" id="seq"></div>
+<div id="tab"></div>
+<div class="tog"><button class="chip" id="tShow" aria-pressed="true">Visa ökningen</button><button class="chip" id="tA0" aria-pressed="true">Visa a₀</button><button class="chip" id="tLine" aria-pressed="true">Streckad linje</button></div>
+</div></div>
+<div class="info" style="margin-top:10px" id="expl"></div>
+<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="chal">Utmaning: hitta formeln</button><button class="btn sec" id="free" hidden>Tillbaka till fri undersökning</button></div>
+<div class="fb" id="fb"></div>
+</div></div>
+<div class="theory"><details open><summary>Kom ihåg</summary><p><b>a = ökning · n + a<sub>0</sub></b>. a är talets värde, n är talets nummer och a<sub>0</sub> är talet nummer 0 – det du får om du går ett steg bakåt från det första talet.</p><p>I grafen sätter vi n på <b>x-axeln</b> (det vi väljer) och a på <b>y-axeln</b> (det vi får). Punkten (3, 11) ligger där x = 3 och y = 11.</p><p>En talföljd finns bara för hela n – därför ritar vi punkter och en <b>streckad</b> linje. Linjen skär y-axeln i a<sub>0</sub>, och för varje steg åt höger går den upp lika mycket som ökningen.</p></details></div>
+</div>
+<script>
+(function(){
+var ctl=document.getElementById("ctl"),P=new SB.Plot(document.getElementById("pl"),{xmin:0,xmax:8,ymin:-10,ymax:40,xstep:1,ystep:5,xname:"n",yname:"a"});
+var k=3,m=2,show=true,sa0=true,sline=true,target=null;
+var sk=SB.slider(ctl,{name:"ökning",cls:"k",min:-5,max:6,value:k,on:function(v){k=v;draw();}});
+var sm=SB.slider(ctl,{name:"a₀",cls:"m",min:-6,max:12,value:m,on:function(v){m=v;draw();}});
+ctl.insertBefore(sk.el,ctl.firstChild);ctl.insertBefore(sm.el,sk.el.nextSibling);
+function tg(id,f){var b=document.getElementById(id);b.onclick=function(){var on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);f(on);draw();};}
+tg("tShow",function(v){show=v;});tg("tA0",function(v){sa0=v;});tg("tLine",function(v){sline=v;});
+function draw(){
+  var vals=[];for(var n=0;n<=8;n++)vals.push(k*n+m);
+  var lo=Math.min(0,Math.min.apply(null,vals)),hi=Math.max(10,Math.max.apply(null,vals));
+  var st=hi-lo>45?10:5;lo=Math.floor(lo/st)*st;hi=Math.ceil((hi+1)/st)*st;
+  P.set({ymin:lo,ymax:hi,ystep:st/ (st==10?2:1),ylab:st});P.clear();
+  if(sline)P.line(k,m,{dash:true,color:"#6a3fc8",w:2.5,op:.8});
+  if(show){P.tri(1,k+m,1,k,"#17824a","1 steg",(k>=0?"+":"")+SB.fmt(k));}
+  for(n=1;n<=8;n++)P.dot(n,k*n+m);
+  if(sa0){P.dot(0,m,{color:"#c2410c",r:7});P.text(0,m,"a₀ = "+SB.fmt(m),{dx:10,dy:m>=hi-3?16:-8,color:"#c2410c"});}
+  document.getElementById("eq").innerHTML='a = <span class="k">'+SB.fmt(k)+'</span> · n '+(m<0?'− <span class="m">'+SB.fmt(-m):'+ <span class="m">'+SB.fmt(m))+'</span>';
+  var s=[];for(n=1;n<=5;n++)s.push(SB.fmt(k*n+m));
+  document.getElementById("seq").innerHTML=(target?'<span class="note">Målet: </span>'+target.s:s.join(", ")+", …");
+  var h='<table class="t"><tr><th>n</th>',r='<tr><th>a</th>';for(n=0;n<=6;n++){h+='<td>'+n+'</td>';r+='<td'+(n===0?' style="color:#c2410c;font-weight:800"':'')+'>'+SB.fmt(k*n+m)+'</td>';}
+  document.getElementById("tab").innerHTML=h+'</tr>'+r+'</tr></table>';
+  document.getElementById("expl").innerHTML=k===0?'<b class="t">Ökningen är 0</b>Alla tal är lika stora – linjen är vågrät.':
+   '<b class="t">'+(k>0?'Ökningen är '+SB.fmt(k):'Ökningen är '+SB.fmt(k)+' – talen minskar')+'</b>För varje steg åt höger går linjen '+SB.fmt(Math.abs(k))+(k>0?' upp':' ner')+'. Linjen skär y-axeln i a₀ = '+SB.fmt(m)+'. Tal nummer 10 är '+SB.fmt(k)+' · 10 '+(m<0?'− '+SB.fmt(-m):'+ '+SB.fmt(m))+' = '+SB.fmt(10*k+m)+'.';
+  if(target){var fb=document.getElementById("fb");if(k===target.k&&m===target.m){fb.className="fb ok";fb.textContent="Rätt! a = "+SB.term(k,m,"n")+". Ökningen är "+SB.fmt(k)+" och a₀ = "+SB.fmt(m)+".";document.getElementById("chal").textContent="Ny utmaning";}else{fb.className="fb info";fb.textContent="Ställ in ökningen och a₀ så att talföljden blir den som står ovanför tabellen.";}}
+}
+function newT(){var kk,mm;do{kk=Math.floor(Math.random()*11)-4;mm=Math.floor(Math.random()*15)-4;}while(kk===0||(kk===k&&mm===m));var s=[];for(var n=1;n<=4;n++)s.push(SB.fmt(kk*n+mm));target={k:kk,m:mm,s:s.join(", ")+", …"};}
+document.getElementById("chal").onclick=function(){newT();document.getElementById("free").hidden=false;document.getElementById("modeLbl").textContent="Utmaning";this.textContent="Ny utmaning";draw();};
+document.getElementById("free").onclick=function(){target=null;this.hidden=true;document.getElementById("fb").className="fb";document.getElementById("modeLbl").textContent="Fri undersökning";document.getElementById("chal").textContent="Utmaning: hitta formeln";draw();};
+draw();
+})();
+</script>
+
+<script src="pub.js?v=4"></script>
+</body>
+</html>
